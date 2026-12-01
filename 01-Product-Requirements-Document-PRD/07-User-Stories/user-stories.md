@@ -33,9 +33,9 @@ All user stories are derived directly from the twelve core features and explicit
 
 ### Epic 3: Live Monitoring & Sensors (`FEAT-03`)
 - **US-03.1 (Telemetry Dashboard)**: As a Farmer, I want to view current temperature, air humidity, and soil moisture readings along with device operational status, so that I can detect adverse environmental spikes `(Source: §3 F3)`.
-- **US-03.2 (Visual Feed Viewing)**: As a Farm Manager, I want to view incoming camera imagery or video feeds from the field, so that I can visually verify crop canopy conditions remotely `(Source: §3 F3)`.
+- **US-03.2 (Visual Feed Viewing)**: As a Farm Manager, I want to view incoming camera imagery from the field (mobile phone camera; video feeds are TBD), so that I can visually verify crop canopy conditions remotely `(Source: §3 F3)`.
 - **US-03.3 (Live Diagnosis Display)**: As an Agronomist, I want to see backend-generated disease results and open full detection details from the monitoring view, so that I can review incoming diagnoses immediately `(Source: §3 F3)`.
-- **US-03.4 (Adaptive Update Cadence)**: As an Embedded Engineer, I want the client telemetry interface to handle real-time, near-real-time, or periodic updates according to communication design, so that device power is preserved `(Source: §3 F3)`.
+- **US-03.4 (Adaptive Update Cadence)**: As an Embedded Engineer, I want the client telemetry interface to poll the backend every 10 to 15 seconds while nodes report every ~5 to 15 minutes, so that device power is preserved `(Source: §3 F3)`.
 
 ---
 

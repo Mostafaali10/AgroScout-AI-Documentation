@@ -16,7 +16,7 @@ Plant disease detection is a cross-cutting capability spanning optical image ing
 
 ```mermaid
 flowchart LR
-    A[Image Capture: Mobile / Camera / Drone] --> B[Metadata Ingestion: GPS + Timestamp]
+    A[Image Capture: Mobile Phone primary / Drone TBD] --> B[Metadata Ingestion: GPS + Timestamp at capture]
     B --> C[Backend Ingestion API]
     C --> D[AI Inference Engine: YOLOv8 Candidate]
     D --> E[Diagnostic Output: Class + Confidence + Bounding Box]
@@ -29,7 +29,7 @@ flowchart LR
 ## 3. Detailed Capability Requirements `[Confirmed / TBD]` (Source: §2, §3, §5, §7)
 
 ### CAP-AI-01: Centralized Backend-Based Inference Pipeline `[Confirmed]` (Source: §2, §5)
-- **Requirement Statement**: The disease detection engine shall execute centrally on the Central Backend. Edge devices (mobile phones and ground cameras) capture and transmit images to the Backend for inference coordination; on-device neural network execution (e.g., local TFLite) is not the primary operational path.
+- **Requirement Statement**: The disease detection engine shall execute centrally on the Central Backend. Edge devices (mobile phones now; drone cameras later, **[TBD]**) capture and transmit images to the Backend for inference coordination; the inference engine shall remain source-agnostic so it can later run on drone imagery `(Decision: 2026-12-01, OQ-01)`; on-device neural network execution (e.g., local TFLite) is not the primary operational path.
 - **Rationale**: Reduces client mobile hardware constraints, prevents device overheating/battery depletion, and centralizes model versioning and weight updates.
 - **Verification**: Code inspection and network tracing confirming image inference executes via backend API requests.
 

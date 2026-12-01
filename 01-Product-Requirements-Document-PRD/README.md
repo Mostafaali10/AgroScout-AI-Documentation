@@ -9,7 +9,7 @@
 
 ## 1. Overview & Directory Structure
 
-This document suite specifies the functional, non-functional, and architectural requirements for the **AgroScout AI** platform. All statements, requirements, and constraints in this directory are derived strictly from the official project source file (`Source File.docx`), without unsubstantiated external assumptions.
+This document suite specifies the functional, non-functional, and architectural requirements for the **AgroScout AI** platform. The requirements and constraints in this directory were originally derived from the official project source file (`Source File.docx`), which remains the baseline reference. It is not a boundary on later edits: team decisions made after the source file are recorded directly in this PRD and cited as `(Decision: <date>, OQ-<nn>)`. Where such a decision differs from the source file, the decision applies.
 
 ```text
 01-Product-Requirements-Document-PRD/
@@ -64,19 +64,20 @@ This document suite specifies the functional, non-functional, and architectural 
 To maintain traceability and compliance with engineering standards, all specifications adhere to the following principles:
 
 ### A. Source Attribution
-Every functional item, constraint, and user requirement must explicitly cite its section in `Source File.docx`:
+Every functional item, constraint, and user requirement must explicitly cite its section in `Source File.docx`, or the recorded team decision it reflects:
 - Example: `(Source: §3 F6)` refers to Section 3, Feature 6 ("Offline Mode & Synchronization").
 - Example: `(Source: §5 Components)` refers to Section 5 ("Ground Nodes & Sensors").
 - Example: `(Source: §7)` refers to Section 7 ("Items Not Yet Finalized").
+- Example: `(Decision: 2026-12-01, OQ-03)` refers to a team decision recorded on that date against open question OQ-03 in `02-Scope/open-questions.md`.
 
 ### B. Certainty Classification Legend
 Each requirement is explicitly tagged with one of three certainty classifications:
 
 | Tag | Definition | Criteria |
 | :--- | :--- | :--- |
-| `[Confirmed]` | Baseline Requirement | Formally affirmed as part of the core system design in `Source File.docx`. |
+| `[Confirmed]` | Baseline Requirement | Formally affirmed as part of the core system design in `Source File.docx` or by a recorded team decision `(Decision: <date>, OQ-<nn>)`. |
 | `[Proposed]` | Recommended / Optional | Identified in the source document as an optional, differentiating, or prioritized recommendation. |
-| `[TBD]` | Open Decision / To Be Decided | Explicitly acknowledged in the source document as pending technical decision, testing, or team confirmation. |
+| `[TBD]` | Open Decision / To Be Decided | Explicitly acknowledged in the source document, or left open by a recorded team decision, as pending technical decision, testing, or team confirmation. |
 
 ### C. Language Nuance & Modality
 In strict adherence to ISO/IEC/IEEE 29148 requirements engineering standards, modal verbs reflect the source document's exact certainty:

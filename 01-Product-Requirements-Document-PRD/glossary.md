@@ -31,7 +31,7 @@
 ## 3. Imaging & Capture Devices
 
 - **ESP32-CAM**: A low-cost camera option under consideration for testing the basic image pipeline (camera → image/stream transfer → app/system → AI → bounding box); limited in image quality and dynamic range `(Source: §5)`.
-- **Mobile Phone Camera**: The built-in smartphone camera utilizing the device's native GPS for direct crop image capture and early workflow validation `(Source: §5)`.
+- **Mobile Phone Camera**: The built-in smartphone camera, the primary camera of the platform, utilizing the device's native GPS. Location is captured at the moment of capture and bound to the detection when it returns as diseased `(Source: §5; Decision: 2026-12-01, OQ-01)`.
 - **Raspberry Pi Zero 2 W + Camera Module 3**: A higher-fidelity camera option under consideration for simulating dedicated drone-mounted capture, offering autofocus, superior quality, and lower latency `(Source: §5)`.
 
 ---

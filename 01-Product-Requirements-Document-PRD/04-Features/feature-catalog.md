@@ -37,11 +37,11 @@ The following twelve features constitute the baseline functional inventory of th
 ### FEAT-03: Live Monitoring `[Confirmed]` (Source: §3 F3)
 - **Objective**: Presents incoming or recently received environmental sensor telemetry and camera visuals.
 - **Key Capabilities**:
-  - Displays near-real-time or periodic readings of ambient air temperature, relative humidity, and soil moisture.
+  - Displays periodic readings (reported every ~5 to 15 minutes) of ambient air temperature, relative humidity, and soil moisture.
   - Reports hardware operational status of connected ground nodes.
-  - Displays incoming optical images or streaming video according to the finalized camera workflow.
+  - Displays incoming optical images from the mobile phone camera. Streaming video is **[TBD]**.
   - Surfaces backend-generated disease analysis results and allows opening full detection records.
-  - Update cadence (continuous, near-real-time, or periodic) adapts to the finalized communication architecture `(Source: §3 F3)`.
+  - The app polls the Backend every 10 to 15 seconds; no MQTT or websockets in the initial release `(Source: §3 F3; Decision: 2026-12-01, OQ-01, OQ-06)`.
 
 ---
 
@@ -118,9 +118,9 @@ The following twelve features constitute the baseline functional inventory of th
 ### FEAT-11: Camera Image + Location Submission `[Confirmed]` (Source: §3 F11)
 - **Objective**: Captures crop imagery and packages it with necessary geographic and temporal metadata for backend analysis.
 - **Key Capabilities**:
-  - Captures or receives a photo of a suspected diseased crop from mobile camera, field camera, or drone import.
+  - Captures a photo of a suspected diseased crop with the mobile phone camera. Field camera and drone import are **[TBD]**.
   - Packages the photo with available native GPS coordinates and capture timestamp.
-  - Dispatches the payload through the agreed mobile/camera/backend communication pipeline for spatial mapping and inference `(Source: §3 F11)`.
+  - Dispatches the payload from the mobile app to the Backend for spatial mapping and inference, and the result returns to the app `(Source: §3 F11; Decision: 2026-12-01, OQ-01, OQ-02)`.
 
 ---
 

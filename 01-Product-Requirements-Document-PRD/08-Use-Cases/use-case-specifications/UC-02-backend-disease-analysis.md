@@ -24,8 +24,8 @@
 3. Backend dispatches an inference request to the AI Vision Engine `(Source: §2)`.
 4. AI Vision Engine analyzes visual patterns, identifies the foliar pathogen class, computes a confidence score, and determines bounding box coordinates for localized leaf lesions `(Source: §1, §5)`.
 5. AI Vision Engine returns diagnostic payload to the Backend `(Source: §2)`.
-6. Backend queries recent telemetry from ground nodes (temperature, air humidity, soil moisture) associated with the target field to provide environmental context `(Source: §2, §3 F4)`.
-7. Backend updates inspection record with pathogen name, confidence score, bounding boxes, and associated sensor readings, transitioning status to `Completed` `(Source: §3 F4, §3 F6)`.
+6. Backend records the diagnostic result from image analysis alone. Ground-node sensor readings follow a separate periodic path and are not linked to the image or the detection `(Source: §2, §3 F4; Decision: 2026-12-01, OQ-03)`.
+7. Backend updates inspection record with pathogen name, confidence score, and bounding boxes, transitioning status to `Completed` `(Source: §3 F4, §3 F6)`.
 8. Flutter mobile application receives updated data and renders:
    - A high-priority alert on the **Dashboard** `(Source: §3 F1)`.
    - An interactive pin at the exact GPS coordinates on the **Farm Map** `(Source: §3 F2)`.
@@ -39,6 +39,6 @@
   1. AI inference engine returns an error or exceeds response timeout threshold.
   2. Backend flags the inspection record status as `Failed` with diagnostic error code `(Source: §3 F6)`.
   3. Mobile client displays failure state in sync queue and offers manual or scheduled retry.
-- **4b. Multi-Modal Interpretation Triggered `[Proposed]`**:
-  1. If agreed sensor-fusion rules are active, the backend correlates high air humidity (>90%) with fungal pathogen detection `(Source: §2, §4 F2)`.
-  2. Backend attaches an elevated risk advisory flag to the record for agronomist review `(Source: §4 F4)`.
+- **4b. Sensor-Derived Risk Path `[Confirmed]`**:
+  1. Independently of image analysis, when periodic ground-node readings show high air humidity (>90%), the backend indicates elevated fungal risk as part of the sensor-derived risk ratio `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
+  2. Backend surfaces an elevated risk advisory flag from this sensor path for agronomist review; it is not attached to an image detection `(Source: §4 F4)`.

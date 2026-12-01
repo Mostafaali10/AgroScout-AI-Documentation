@@ -8,7 +8,9 @@
 
 ## 1. Capability Overview `[Confirmed]` (Source: §1, §2)
 
-The IoT sensor telemetry capability governs the collection, transmission, persistence, and presentation of environmental microclimate and soil moisture data acquired from on-field ground nodes. It serves as a shared infrastructure layer powering the Dashboard `(§3 F1)`, Live Monitoring `(§3 F3)`, History Logs `(§3 F4)`, PDF Export Reports `(§3 F9)`, and multi-modal risk analysis `(§2, §4 F2)`.
+The IoT sensor telemetry capability governs the collection, transmission, persistence, and presentation of environmental microclimate and soil moisture data acquired from on-field ground nodes. It serves as a shared infrastructure layer powering the Dashboard `(§3 F1)`, Live Monitoring `(§3 F3)`, History Logs `(§3 F4)`, PDF Export Reports `(§3 F9)`, and sensor-derived risk analysis `(§2, §4 F2)`.
+
+Sensor readings are periodic and independent of the camera and of image analysis; they are not linked to images. They yield a sensor-derived risk ratio on their own (for example, air humidity above 90% indicating fungal risk, as in UC-02). No formula, additional thresholds, or new fields are defined here `(Decision: 2026-12-01, OQ-03)`.
 
 ---
 
@@ -29,10 +31,10 @@ The IoT sensor telemetry capability governs the collection, transmission, persis
 |  └── [ DS18B20 Waterproof Probe ] ------> Deep Soil / Liquid Temperature (Optional)|
 +-----------------------------------------------------------------------------------+
                                    │
-                                   ▼ [ Communication Candidate: HTTP or MQTT ]
+                                   ▼ [ HTTP REST POST, every ~5-15 min ]
 +-----------------------------------------------------------------------------------+
 |                              CENTRAL BACKEND SERVICES                             |
-| Ingestion API -> Telemetry Normalization -> Database Storage -> Multi-Screen Push  |
+| Ingestion API -> Telemetry Normalization -> Database Storage -> Polling API       |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -41,7 +43,7 @@ The IoT sensor telemetry capability governs the collection, transmission, persis
 ## 3. Detailed Capability Requirements `[Confirmed / TBD]` (Source: §1, §3 F3, §5, §7)
 
 ### CAP-IOT-01: Core Environmental Telemetry Ingestion `[Confirmed]` (Source: §1, §5)
-- **Requirement Statement**: The telemetry pipeline shall continuously or periodically ingest readings from the core ground-node sensors:
+- **Requirement Statement**: The telemetry pipeline shall ingest periodic readings (roughly every 5 to 15 minutes, by HTTP REST POST) from the core ground-node sensors:
   1. *Ambient Air Temperature* (via DHT22).
   2. *Relative Air Humidity* (via DHT22).
   3. *Volumetric Soil Moisture* (via Capacitive Soil Moisture Sensor).
@@ -64,13 +66,13 @@ The IoT sensor telemetry capability governs the collection, transmission, persis
 ### CAP-IOT-04: Multi-Screen Telemetry Distribution `[Confirmed]` (Source: §3)
 - **Requirement Statement**: Ingested sensor telemetry shall be indexed by farm and field, feeding:
   - **Dashboard**: Showing latest microclimate parameters `(Source: §3 F1)`.
-  - **Live Monitoring**: Displaying real-time sensor metrics and device statuses `(Source: §3 F3)`.
-  - **History & Details**: Linking environmental conditions to historical disease detections `(Source: §3 F4)`.
+  - **Live Monitoring**: Displaying the latest stored sensor metrics and device statuses (the app polls the Backend) `(Source: §3 F3)`.
+  - **History & Details**: Showing historical environmental conditions by farm and field, independent of image detections `(Source: §3 F4)`.
   - **Export Reports**: Incorporating concurrent sensor telemetry in PDF exhibits `(Source: §3 F9)`.
-- **Rationale**: Ensures farmers and agronomists have environmental context alongside visual disease evidence.
+- **Rationale**: Ensures farmers and agronomists have environmental context available on the same screens as disease information. Sensor readings are not joined to individual image detections.
 - **Verification**: Verify that telemetry ingested from Node A updates Dashboard, Live Monitoring, and History views for the parent field.
 
-### CAP-IOT-05: Protocol Selection & Transmission Cadence `[TBD]` (Source: §3 F3, §5, §7)
-- **Requirement Statement**: The transmission protocol connecting ground nodes to the Backend (HTTP REST vs MQTT publish/subscribe) and the reporting frequency (real-time streaming, near-real-time intervals, or periodic battery-efficient wakeups) remain architectural open decisions subject to power budget and hardware testing.
-- **Rationale**: Preserves architectural flexibility to match network constraints and power availability in remote fields.
-- **Verification**: Benchmark HTTP vs MQTT battery consumption and latency on physical ESP32 test nodes.
+### CAP-IOT-05: Protocol Selection & Transmission Cadence `[Confirmed]` (Source: §3 F3, §5, §7; Decision: 2026-12-01, OQ-06)
+- **Requirement Statement**: Ground nodes shall transmit to the Backend by plain HTTP REST POST, roughly every 5 to 15 minutes, and deep-sleep between reports. MQTT and websockets are not part of the initial release; they are deferred and relevant only if drone live video enters scope.
+- **Rationale**: Balances battery life against data freshness in remote fields.
+- **Verification**: Measure ESP32 battery discharge and delivery success on physical test nodes at 5-minute and 15-minute REST POST intervals.

@@ -13,7 +13,7 @@ This matrix provides bi-directional end-to-end traceability linking:
 
 This guarantees that:
 1. Every statement in `Source File.docx` is accounted for in the engineering specifications.
-2. Zero unauthorized or ungrounded external requirements have been introduced.
+2. Changes made after the source file are limited to recorded team decisions, each cited as `(Decision: <date>, OQ-<nn>)`; no other ungrounded external requirements have been introduced.
 3. Every functional requirement has an explicit Agile user story and an empirical verification gate.
 
 ---
@@ -26,21 +26,21 @@ This guarantees that:
 | **§3 F1.2** | `FEAT-01` | Dashboard | `FR-DASH-04` | `US-01.2` | `AC-01.2` | Flutter / Navigation |
 | **§3 F1.3** | `FEAT-01` | Dashboard | `FR-DASH-05` | `US-01.3` | `AC-01.3` | Flutter / Sync Engine |
 | **§3 F1.4** | `FEAT-01` | Dashboard | `FR-DASH-06` | `US-01.4` | `AC-01.4` | Backend / Weather API |
-| **§3 F2.1** | `FEAT-02` | Farm Map | `FR-MAP-01` | `US-02.1` | `AC-02.1` | Flutter / Mapbox/Google |
-| **§3 F2.2** | `FEAT-02` | Farm Map | `FR-MAP-02` | `US-02.2` | `AC-02.2` | Flutter / Mapbox/Google |
+| **§3 F2.1** | `FEAT-02` | Farm Map | `FR-MAP-01` | `US-02.1` | `AC-02.1` | Flutter / flutter_map + OSM |
+| **§3 F2.2** | `FEAT-02` | Farm Map | `FR-MAP-02` | `US-02.2` | `AC-02.2` | Flutter / flutter_map + OSM |
 | **§3 F2.3** | `FEAT-02` | Farm Map | `FR-MAP-03` | `US-02.3` | `AC-02.3` | Flutter / UI Modal |
 | **§3 F2.4** | `FEAT-02` | Farm Map | `FR-MAP-04` | `US-02.4` | `AC-02.4` | Flutter / Gestures |
 | **§3 F3.1** | `FEAT-03` | Live Monitoring | `FR-MON-01, 02` | `US-03.1` | `AC-03.1` | Flutter & Embedded ESP32|
-| **§3 F3.2** | `FEAT-03` | Live Monitoring | `FR-MON-03` | `US-03.2` | `AC-03.2` | Flutter & Edge Camera |
+| **§3 F3.2** | `FEAT-03` | Live Monitoring | `FR-MON-03` | `US-03.2` | `AC-03.2` | Flutter & Mobile Camera |
 | **§3 F3.3** | `FEAT-03` | Live Monitoring | `FR-MON-04` | `US-03.3` | `AC-03.3` | Backend / AI Engine |
-| **§3 F3.4** | `FEAT-03` | Live Monitoring | `FR-MON-05` | `US-03.4` | `AC-03.4` | Ingestion / HTTP-MQTT |
+| **§3 F3.4** | `FEAT-03` | Live Monitoring | `FR-MON-05` | `US-03.4` | `AC-03.4` | Ingestion / HTTP REST + polling |
 | **§3 F4.1** | `FEAT-04` | History & Details | `FR-HIST-01` | `US-04.1` | `AC-04.1` | Central DB & Mobile Cache|
 | **§3 F4.2** | `FEAT-04` | History & Details | `FR-HIST-02` | `US-04.2` | `AC-04.2` | Flutter / Filtering Logic|
 | **§3 F4.3** | `FEAT-04` | History & Details | `FR-HIST-03` | `US-04.3` | `AC-04.3` | Flutter / Map Routing |
 | **§3 F5.1** | `FEAT-05` | Settings & Profile| `FR-SETT-01` | `US-05.1` | `AC-05.1` | Backend Auth & User DB |
 | **§3 F5.2** | `FEAT-05` | Settings & Profile| `FR-SETT-02` | `US-05.2` | `AC-05.2` | Flutter / Preferences |
 | **§3 F5.3** | `FEAT-05` | Settings & Profile| `FR-SETT-03, 04` | `US-05.3` | `AC-05.3` | Flutter / Auth Session |
-| **§3 F6.1** | `FEAT-06` | Offline Mode | `FR-SYNC-01` | `US-06.1` | `AC-06.1` | Flutter / SQLite-Hive |
+| **§3 F6.1** | `FEAT-06` | Offline Mode | `FR-SYNC-01` | `US-06.1` | `AC-06.1` | Flutter / SQLite (drift or sqflite) |
 | **§3 F6.2** | `FEAT-06` | Offline Mode | `FR-SYNC-02` | `US-06.2` | `AC-06.2` | Flutter / Connectivity |
 | **§3 F6.3** | `FEAT-06` | Offline Mode | `FR-SYNC-03` | `US-06.3` | `AC-06.3` | Sync State Machine |
 | **§3 F6.4** | `FEAT-06` | Offline Mode | `FR-SYNC-04` | `US-06.4` | `AC-06.4` | Backend Deduplication |
@@ -58,7 +58,7 @@ This guarantees that:
 | **§3 F10.1**| `FEAT-10` | Multi-Farm & Field| `FR-FRM-01, 02` | `US-10.1` | `AC-10.1` | Multi-Tenant Data Schema |
 | **§3 F10.2**| `FEAT-10` | Multi-Farm & Field| `FR-FRM-03` | `US-10.2` | `AC-10.2` | Relational DB Isolation |
 | **§3 F10.3**| `FEAT-10` | Multi-Farm & Field| `FR-FRM-04` | `US-10.3` | `AC-10.3` | Flutter Context Switcher|
-| **§3 F11.1**| `FEAT-11` | Camera Submission | `FR-CAM-01` | `US-11.1` | `AC-11.1` | Mobile / Edge Camera |
+| **§3 F11.1**| `FEAT-11` | Camera Submission | `FR-CAM-01` | `US-11.1` | `AC-11.1` | Mobile Camera |
 | **§3 F11.2**| `FEAT-11` | Camera Submission | `FR-CAM-02` | `US-11.2` | `AC-11.2` | Mobile GPS Subsystem |
 | **§3 F11.3**| `FEAT-11` | Camera Submission | `FR-CAM-03` | `US-11.3` | `AC-11.3` | Ingestion API Transport |
 | **§3 F12.1**| `FEAT-12` | AI Advisor Agent | `FR-AGT-01` | `US-12.1` | `AC-12.1` | AI Conversational Service|

@@ -53,7 +53,7 @@ The AgroScout AI platform serves distinct agricultural personas and internal dev
 - **Key Responsibilities & Needs**:
   - Review AI-generated disease diagnoses, examining captured photos, bounding boxes, and confidence levels `(Source: §4 F4)`.
   - Confirm or correct AI diagnoses while preserving the original model prediction audit trail `(Source: §4 F4)`.
-  - Correlate visual foliar symptoms with microclimate sensor telemetry (temperature, humidity, soil moisture) `(Source: §2, §4 F2)`.
+  - Review microclimate sensor telemetry (temperature, humidity, soil moisture) and the sensor-derived risk ratio, which are independent of image analysis `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
 
 ---
 

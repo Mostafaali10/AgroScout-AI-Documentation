@@ -8,7 +8,7 @@
 
 ## 1. Actors
 - **Primary System**: Mobile Application Synchronization Engine (Flutter / BLoC)
-- **Secondary Systems**: Local Database (SQLite or Hive candidate), Central Backend Services
+- **Secondary Systems**: Local Database (SQLite, via drift or sqflite), Central Backend Services
 
 ---
 
@@ -27,7 +27,7 @@
 5. The Central Backend validates payload integrity and checks the unique client-generated UUID / payload hash to enforce idempotency and avoid duplicate records `(Source: §3 F6)`.
 6. Central Backend returns an HTTP acknowledgment; mobile synchronization engine transitions item status to `Processing` `(Source: §3 F6)`.
 7. Central Backend executes AI model inference asynchronously `(Source: §2)`.
-8. Once AI vision inference finishes, Backend publishes the result to the mobile client (or client polls status) `(Source: §2)`.
+8. Once AI vision inference finishes, the mobile client retrieves the result by polling the Backend status `(Source: §2; Decision: 2026-12-01, OQ-06)`.
 9. Mobile sync engine marks the local item status as `Completed`, stores the returned disease label, confidence score, and bounding boxes, and decrements the pending sync counter on the Dashboard `(Source: §3 F1, §3 F6)`.
 10. The finding appears as a new marker on the Farm Map and an entry in History & Details `(Source: §3 F2, §3 F4)`.
 

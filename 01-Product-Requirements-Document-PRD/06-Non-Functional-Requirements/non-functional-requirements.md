@@ -36,7 +36,7 @@ In strict accordance with the baseline project source file, non-functional requi
 ### B. Reliability & Offline Data Resilience `[Confirmed]` (Source: §3 F6)
 
 - **NFR-REL-01: Offline-First Data Preservation `(Source: §3 F6)`**:
-  The mobile application shall ensure zero data loss during field scouting by persistently writing all captured photos, sensor logs, and coordinate metadata to local storage (SQLite or Hive candidate) before attempting network transmission.
+  The mobile application shall ensure zero data loss during field scouting by persistently writing all captured photos, sensor logs, and coordinate metadata to local storage (SQLite, via drift or sqflite) before attempting network transmission.
   - *Rationale*: Agricultural fields frequently suffer total cellular dropouts; local persistence guarantees field work is preserved.
   - *Verification*: Execute inspection capture with Wi-Fi/cellular disabled, simulate device reboot, and verify local record recovery.
 
@@ -78,14 +78,14 @@ In strict accordance with the baseline project source file, non-functional requi
 ### E. Hardware Constraints & Optical Performance Trade-offs `[Confirmed / TBD]` (Source: §5)
 
 - **NFR-PERF-01: Optical Device Operating Limits `(Source: §5)`**:
-  The image capture subsystem shall operate within the verified physical limits of the selected camera candidate:
-  - *ESP32-CAM*: Constrained by low resolution, close-range focal requirement, and vulnerability to high-light saturation.
+  The image capture subsystem shall operate within the verified physical limits of the primary camera (mobile phone) and, for the **[TBD]** drone path, of the selected camera candidate:
+  - *ESP32-CAM*: Constrained by low resolution, close-range focal requirement, and vulnerability to high-light saturation (drone path, **[TBD]**).
   - *Mobile Phone*: Delivers high-resolution capture with integrated GPS, but requires human walking.
-  - *Raspberry Pi Zero 2 W + Camera Module 3*: Provides autofocus and lower latency closer to an aerial drone camera, subject to budget (~8,000 EGP early estimate) and power requirements.
+  - *Raspberry Pi Zero 2 W + Camera Module 3*: Provides autofocus and lower latency closer to an aerial drone camera, subject to budget (~8,000 EGP early estimate) and power requirements (drone path, **[TBD]**).
   - *Rationale*: Prevents unrealistic algorithmic expectations on low-cost optical hardware.
   - *Verification*: Image quality benchmarking under direct midday sunlight and close-canopy shade.
 
 - **NFR-PERF-02: Multi-Cadence Telemetry Ingestion `(Source: §3 F3, §5, §7)`**:
-  The ground-node telemetry ingestion pipeline shall accommodate both periodic batching (e.g., deep sleep waking every N minutes to conserve battery) and continuous real-time transmission depending on protocol selection (HTTP vs MQTT).
+  The ground-node telemetry ingestion pipeline shall support periodic HTTP REST POST reports every ~5 to 15 minutes, with the ESP32 deep-sleeping between reports to conserve battery `(Decision: 2026-12-01, OQ-06)`.
   - *Rationale*: Balances field node battery lifespan against monitoring latency.
-  - *Verification*: Measure battery discharge rates under 1-minute, 5-minute, and 15-minute transmission cycles.
+  - *Verification*: Measure battery discharge rates under 5-minute, 10-minute, and 15-minute transmission cycles.
