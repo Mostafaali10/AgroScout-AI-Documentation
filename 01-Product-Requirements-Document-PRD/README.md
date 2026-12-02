@@ -30,6 +30,7 @@ This document suite specifies the functional, non-functional, and architectural 
 │   ├── feature-catalog.md                   # 12 Core Baseline Features Detailed (§3)
 │   └── recommended-features.md              # 24 Prioritized Recommended & Differentiating Features (§4)
 ├── 05-Functional-Requirements/
+│   ├── FR-00-authentication.md              # Functional Specification: Authentication & Session (Decision: 2026-12-02)
 │   ├── FR-01-dashboard.md                   # Functional Specification: Dashboard (§3 F1)
 │   ├── FR-02-farm-map.md                    # Functional Specification: Farm Map (§3 F2)
 │   ├── FR-03-live-monitoring.md             # Functional Specification: Live Monitoring (§3 F3)

@@ -12,6 +12,9 @@
 - **Early Disease Detection**: The identification of visual disease patterns and infection symptoms on crops at initial stages to restrict disease spread, replace blanket chemical spraying with targeted treatment, and protect crop yield, quality, and farm revenue `(Source: §1)`.
 - **FAO Benchmark**: The statistical reference from the Food and Agriculture Organization (FAO, 2021) cited in project notes, indicating that 20% to 40% of global crop production is lost annually to pests and diseases `(Source: §1)`.
 - **Field Scouting**: The process of surveying crop fields to inspect crop health, identify disease symptoms, and assess weed/pest conditions `(Source: §1, §3 F8)`.
+- **Farm View**: The map view of one farm, presenting it as a visual grouping of its registered fields. A farm has no polygon or boundary of its own; only a field carries a boundary `(Decision: 2026-12-02)`.
+- **Field**: A sub-parcel of a farm, and the only geographic unit the platform records. A field carries its own boundary (GeoJSON polygon), area, and crop `(Decision: 2026-12-02)`.
+- **Crop**: A single attribute of a field (a free-text crop name). The product has no Crop Seasons entity and no per-season crop history `(Decision: 2026-12-02)`.
 - **Foliar Pathogen / Plant Disease**: Biological infections on crop leaves manifesting visual discoloration, lesions, spots, or blight that can be analyzed via computer vision `(Source: §1, §3 F11, §3 F12)`.
 
 ---

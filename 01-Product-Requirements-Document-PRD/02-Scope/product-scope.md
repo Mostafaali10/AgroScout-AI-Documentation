@@ -13,10 +13,10 @@ The confirmed baseline for the AgroScout AI platform comprises twelve functional
 | Feature ID | Feature Name | Core Functional Responsibility | Source Reference |
 | :--- | :--- | :--- | :--- |
 | **F-01** | **Dashboard** | Overview of selected farm, recent activity, recent disease detections, alerts, latest sensor readings, shortcuts, pending sync status, and optional weather info. | `§3 F1` |
-| **F-02** | **Farm Map** | Geospatial rendering of registered farms, fields, sensors, and GPS-linked disease detection pins with clickable details (image, label, timestamp, confidence). | `§3 F2` |
+| **F-02** | **Farm Map** | Geospatial rendering of the active Farm View (its registered fields and their boundaries), sensors, and GPS-linked disease detection pins with clickable details (image, label, timestamp, confidence). A farm has no polygon of its own. | `§3 F2; Decision: 2026-12-02` |
 | **F-03** | **Live Monitoring** | Current or recent sensor telemetry (temp, air humidity, soil moisture, device status) refreshed by polling every 10 to 15 seconds, camera imagery, and backend disease analysis. | `§3 F3` |
 | **F-04** | **History & Details** | Historical inspection log with disease name, image, timestamp, GPS, confidence, sensor context, multi-factor filtering, and map navigation. | `§3 F4` |
-| **F-05** | **Settings & Profile** | Profile management, application and alert preferences, connectivity and sync status diagnostics, and secure logout. | `§3 F5` |
+| **F-05** | **Settings & Profile** | Profile management, connectivity and sync status diagnostics, and secure logout. Application and alert preferences are not in scope. | `§3 F5; Decision: 2026-12-02` |
 | **F-06** | **Offline Mode & Synchronization** | Local persistence of inspection data and images without internet; automated multi-stage synchronization (`Pending Upload` -> `Uploading` -> `Processing` -> `Completed` / `Failed`); idempotent deduplication. | `§3 F6` |
 | **F-07** | **Farm Analytics** | Temporal trends comparing detection counts by day and week, most frequent diseases, recurring problem zones, and visual charts. | `§3 F7` |
 | **F-08** | **Scouting Missions** | Creation and execution of field scouting assignments linked to specific farms/fields; checklist task tracking across `Pending`, `In Progress`, and `Completed` states. | `§3 F8` |

@@ -45,8 +45,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
    Generate a geospatial density heatmap depicting high-concentration infection clusters across farm acreage, moving beyond isolated point pins.
 6. **Smart Task Recommendations `[Priority: High]` (Source: §4 F6)**:
    Automatically suggest targeted field actions based on inspection outcomes (e.g., prompt a re-inspection mission for a suspected outbreak zone within 48 hours).
-7. **Crop Lifecycle Tracking `[Priority: Medium]` (Source: §4 F7)**:
-   Log crop variety, initial planting date, and active vegetative/phenological growth stages, correlating them directly with historical scouting records.
+7. **Crop Lifecycle Tracking `[Priority: Medium]` (Source: §4 F7)** **[Not adopted for v1]** (Decision: 2026-12-02):
+   Log crop variety, initial planting date, and active vegetative/phenological growth stages, correlating them directly with historical scouting records. Not adopted: crop is a single attribute of the field (`FR-FRM-02`) and no Crop Seasons entity is modelled, so planting-date and growth-stage history has nowhere to live.
 8. **Weather Service Integration `[Priority: Medium]` (Source: §4 F8)**:
    Incorporate local meteorological forecasts directly into dashboards and link weather trends to agricultural risk alerts (e.g., prolonged high humidity).
 
@@ -88,8 +88,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
     Implement explicit role-based permissions separating `Owner`, `Farm Manager`, `Worker`, and `Agronomist`.
 20. **Detection Confidence Tracking (Source: §4 F20)**:
     Store numerical confidence scores for all model predictions and track longitudinal performance against expert-confirmed diagnoses.
-21. **Field Health Score Index (Source: §4 F21)**:
-    Compute a consolidated numerical health index (0–100) per field synthesizing disease prevalence, mission outcomes, and sensor telemetry.
+21. **Field Health Score Index (Source: §4 F21)** **[Not adopted for v1]** (Decision: 2026-12-02):
+    Compute a consolidated numerical health index (0–100) per field synthesizing disease prevalence, mission outcomes, and sensor telemetry. Not adopted: no health percentage or health index is exposed in the dashboard or analytics; the sensor-derived risk ratio remains `[TBD]` (`OQ-03`, `TBD-RISK-01`).
 22. **Sensor Anomaly Detection (Source: §4 F22)**:
     Implement automated heuristic or statistical anomaly detection to identify faulty hardware or erratic sensor spikes.
 23. **Before & After Treatment Evaluation (Source: §4 F23)**:

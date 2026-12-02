@@ -72,3 +72,18 @@ This document catalogs all architectural, hardware, and integration decisions ex
 
 8. **OQ-08: Autonomous Drone Navigation Boundaries `(Source: §3 F8, §7)`**
    - *Description*: Confirming that automated mission waypoint dispatch and autonomous flight-path execution remain excluded from initial development, establishing when or if flight control enters the product roadmap.
+
+---
+
+## 3. Decisions Recorded on 2026-12-02 `[Confirmed]` (Decision: 2026-12-02)
+
+These decisions were taken after the source file and are the citation target for every `(Decision: 2026-12-02)` in this PRD. They are listed here so that a reader can resolve the citation without leaving the document.
+
+1. **Farm membership is a direct add.** The Owner adds a member by email address and assigns the farm role. There are no invitations, no acceptance step, and no join code anywhere in the product. Recorded in `FR-FRM-05`.
+2. **Crop lives on the field.** A field carries a single crop attribute. No Crop Seasons entity is modelled, and there is no per-season crop history. Recorded in `FR-FRM-02`.
+3. **Application and notification preferences are removed.** `FR-SETT-02` is retired rather than left as a requirement the Flutter client cannot implement, because no preference model or notification pipeline exists in the baseline. `US-05.2` and `AC-05.2` are retired with it.
+4. **Google login is deferred.** Email address and password is the only authentication method in v1. No requirement is added for social login.
+5. **Farm View replaces the farm polygon.** A farm is a visual grouping of its fields. There is no farm boundary in the data model and no farm boundary operation in the API. `FR-MAP-01` and `FR-MAP-04` state this, and field boundaries remain the only geometry the map draws.
+6. **No farm health percentage.** No health percentage or health index is exposed in the dashboard or analytics. The sensor-derived risk ratio stays `[TBD]` under `OQ-03`.
+7. **No automatic retry on farm creation.** When a farm creation request ends without a definite server response, the app checks the farm list before offering a resubmission, because farm creation is not idempotent. Recorded in `FR-FRM-06`.
+8. **Authentication and session are specified.** The source file has no authentication section, so `FR-00-authentication.md` records the model: email and password login, registration without an email gate, token refresh, logout, a non-blocking verification reminder, password reset request and completion, and offline session behaviour. Each requirement names its screen and its API operation; the verification reminder has no operation in the current SDD and is marked **Pending Backend Implementation**.

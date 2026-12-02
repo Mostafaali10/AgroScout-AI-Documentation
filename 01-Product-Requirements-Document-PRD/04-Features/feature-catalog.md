@@ -25,12 +25,12 @@ The following twelve features constitute the baseline functional inventory of th
 ---
 
 ### FEAT-02: Farm Map `[Confirmed]` (Source: §3 F2)
-- **Objective**: Geospatial visualization of farms, registered parcels/fields, IoT sensor nodes, and location-linked diagnostic findings.
+- **Objective**: Geospatial visualization of the active Farm View (its registered fields), IoT sensor nodes, and location-linked diagnostic findings. A farm is a view that groups its fields and has no geographic outline of its own `(Decision: 2026-12-02)`.
 - **Key Capabilities**:
-  - Renders boundaries and labels for mapped farms and registered sub-fields.
+  - Renders each field's polygon and label for the active farm, grouped as a Farm View. No farm-level outline is drawn or required `(Decision: 2026-12-02)`.
   - Plots interactive markers for disease detections when valid GPS coordinates or mapped field zones exist.
   - Enables users to tap a marker to inspect details: foliage photo, disease label, timestamp, and confidence score.
-  - Supports intuitive geospatial navigation and zooming across multiple farms, fields, and high-infection zones `(Source: §3 F2)`.
+  - Supports geospatial navigation and zooming across the fields and high-infection zones of the active farm; moving between farms is done from the active farm selector `(Source: §3 F2; Decision: 2026-12-02)`.
 
 ---
 
@@ -55,10 +55,9 @@ The following twelve features constitute the baseline functional inventory of th
 ---
 
 ### FEAT-05: Settings & Profile `[Confirmed]` (Source: §3 F5)
-- **Objective**: User identity management, application configuration, and system diagnostic monitoring.
+- **Objective**: User identity management and system diagnostic monitoring.
 - **Key Capabilities**:
   - View and update user profile details and account security settings.
-  - Configure application visual preferences and alert notification thresholds.
   - Monitor local network connectivity and synchronization engine health.
   - Execute secure account logout `(Source: §3 F5)`.
 
@@ -109,9 +108,10 @@ The following twelve features constitute the baseline functional inventory of th
 - **Objective**: Provides hierarchical multi-farm organization for enterprise growers or multi-plot smallholders.
 - **Key Capabilities**:
   - Links multiple independent farms to a single user account.
-  - Enables creation and boundary registration of multiple fields under each farm.
+  - Enables creation and boundary registration of multiple fields under each farm, with each field carrying its own crop as a field attribute; no Crop Seasons entity is modelled `(Decision: 2026-12-02)`.
   - Maintains strict domain separation, binding sensors, detections, scouting missions, and history to the correct farm and field.
-  - Enables instant switching of the active farm context across the mobile application `(Source: §3 F10)`.
+  - Enables instant switching of the active farm context across the mobile application.
+  - Adds a registered user to a farm by email with a farm role, with no invitation, acceptance step, or join code anywhere in the product `(Decision: 2026-12-02)`.
 
 ---
 

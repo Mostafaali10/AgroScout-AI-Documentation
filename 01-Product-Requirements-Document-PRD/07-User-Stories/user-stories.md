@@ -15,6 +15,18 @@ All user stories are derived directly from the twelve core features and explicit
 
 ## 2. Epics & User Stories
 
+### Epic 0: Authentication & Session (`FEAT-00`) `(Decision: 2026-12-02)`
+- **US-AUTH-01 (Sign In)**: As a registered user, I want to sign in with my email and password, so that I reach my farms without depending on any other provider.
+- **US-AUTH-02 (Registration Without a Gate)**: As a new user, I want my account to be usable the moment I register, so that a verification email never blocks field work.
+- **US-AUTH-03 (Staying Signed In)**: As a returning user, I want the app to restore my session without asking for my password again, so that opening the app is a single tap.
+- **US-AUTH-04 (Secure Logout)**: As a user on a shared device, I want logout to end my session on the server and clear my credentials from the phone, so that the next person cannot act as me.
+- **US-AUTH-05 (Verification Reminder)**: As a user who has not verified my email, I want a reminder I can dismiss, so that I can verify later without losing access now.
+- **US-AUTH-06 (Forgot Password)**: As a user who cannot remember my password, I want to request a reset link without revealing whether my address is registered, so that my account is not discoverable by others.
+- **US-AUTH-07 (Reset Password)**: As a user with a reset link, I want to set a new password and be told clearly when the link is no longer valid, so that I am not left guessing.
+- **US-AUTH-08 (Offline Access)**: As a field scout with an expired token and no signal, I want to open the app on my cached data, see that I am offline, and keep my queued records private to my account, so that a day in the field is never lost.
+
+---
+
 ### Epic 1: Dashboard & Operational Overview (`FEAT-01`)
 - **US-01.1 (Farm Summary & Alerts)**: As a Farmer, I want to see my farm information, recent disease detections, alerts, and latest sensor readings on the dashboard, so that I have an immediate snapshot of field conditions `(Source: §3 F1)`.
 - **US-01.2 (Navigation Shortcuts)**: As a Field Worker, I want quick shortcuts to the map, monitoring, missions, history, analytics, and reports, so that I can navigate to active work with one tap `(Source: §3 F1)`.
@@ -24,10 +36,10 @@ All user stories are derived directly from the twelve core features and explicit
 ---
 
 ### Epic 2: Geospatial Farm Map (`FEAT-02`)
-- **US-02.1 (Boundary Visualization)**: As a Farm Manager, I want to view all mapped farms and registered fields on an interactive map, so that I can visualize spatial boundaries clearly `(Source: §3 F2)`.
+- **US-02.1 (Field Boundary Visualization)**: As a Farm Manager, I want to see every field of my active farm drawn on an interactive map, so that I can see each field's boundary clearly. A farm is a view that groups its fields and has no outline of its own `(Source: §3 F2; Decision: 2026-12-02)`.
 - **US-02.2 (Geotagged Disease Pins)**: As an Agronomist, I want disease detections to appear as markers on the map when valid GPS or zones are available, so that I know exactly where infections are occurring `(Source: §3 F2)`.
 - **US-02.3 (Marker Detail Inspection)**: As a Farmer, I want to tap a map marker to view the foliage photo, disease label, timestamp, and confidence score, so that I can inspect the visual evidence behind the alert `(Source: §3 F2)`.
-- **US-02.4 (Spatial Navigation)**: As a Field Scout, I want to pan and navigate between farms, fields, and affected areas, so that I can plan my inspection walking route `(Source: §3 F2)`.
+- **US-02.4 (Spatial Navigation)**: As a Field Scout, I want to pan and zoom between fields and affected areas inside my active farm, and switch farms from the selector, so that I can plan my inspection walking route `(Source: §3 F2; Decision: 2026-12-02)`.
 
 ---
 
@@ -48,8 +60,9 @@ All user stories are derived directly from the twelve core features and explicit
 
 ### Epic 5: Settings & Preferences (`FEAT-05`)
 - **US-05.1 (Profile Administration)**: As a User, I want to view and update my profile information and account settings, so that my contact details remain accurate `(Source: §3 F5)`.
-- **US-05.2 (Preference Configuration)**: As a Farmer, I want to manage my application and alert notification preferences, so that I receive alerts relevant to my schedule `(Source: §3 F5)`.
 - **US-05.3 (Sync Diagnostic & Logout)**: As a Field Worker, I want to check my connectivity/sync status and be able to log out securely, so that I know my device is operating safely `(Source: §3 F5)`.
+
+> **US-05.2 was removed on 2026-12-02** with `FR-SETT-02`. The ID is retired and is not reused.
 
 ---
 
@@ -88,6 +101,8 @@ All user stories are derived directly from the twelve core features and explicit
 - **US-10.1 (Multi-Farm & Field Hierarchy)**: As an Owner, I want to associate multiple farms with my account and create fields under each farm, so that I can manage my entire agricultural enterprise in one platform `(Source: §3 F10)`.
 - **US-10.2 (Strict Relational Association)**: As a Farm Manager, I want sensors, detections, missions, and history to remain bound to their correct farm and field, so that data never gets mixed up `(Source: §3 F10)`.
 - **US-10.3 (Instant Active Farm Switching)**: As a Farmer, I want to switch my active farm easily and review each farm independently, so that I can manage separate locations with zero confusion `(Source: §3 F10)`.
+- **US-10.4 (Direct Member Addition)**: As an Owner, I want to add a registered user to my farm by email and give them a farm role, so that my team gets access without an invitation round-trip `(Decision: 2026-12-02)`.
+- **US-10.5 (Safe Farm Creation Retry)**: As a Farm Owner, I want the app to check whether my farm was created before it tries again, so that one attempt never leaves me with two farms `(Decision: 2026-12-02)`.
 
 ---
 
