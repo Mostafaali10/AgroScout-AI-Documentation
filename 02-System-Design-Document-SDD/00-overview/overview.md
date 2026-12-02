@@ -1,10 +1,10 @@
 # D2: Overview (Containers)
-Status: Draft    Owner: Backend lead + ممثل كل track    Version: 0.3
-PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01، و2026-12-03 (الكاميرا والـ Local DB جوه صندوق الـ App)
+Status: Draft    Owner: Backend lead + one representative per track    Version: 0.3
+PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01, and 2026-12-03 (the camera and the Local DB moved inside the App box)
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إيه الأجزاء الكبيرة في النظام، ومين بيكلم مين؟
+What are the large parts of the system, and who talks to whom?
 
 ```mermaid
 flowchart LR
@@ -48,49 +48,49 @@ flowchart LR
   classDef other fill:#EEEEEE,stroke:#777777,color:#222222
 ```
 
-**Legend**: خط متصل = Confirmed في الـ PRD أو Resolved بقرار 2026-12-01. خط متقطع = TBD (I7 بس). Flutter أزرق (ومنه الكاميرا والـ Local DB، الاتنين جوه صندوق الـ App)، Backend أخضر، AI برتقالي، Embedded بنفسجي، رمادي = أشخاص وأنظمة خارجية. الرقم على السهم هو الـ Integration ID، والتفاصيل في الجدول تحت (مش على السهم). الأسهم اللي بدون رقم جوه نفس الـ track.
+**Legend**: solid line = Confirmed in the PRD or Resolved by the 2026-12-01 decision. Dashed line = TBD (I7 only). Flutter = blue, which covers the camera and the Local DB because both sit inside the App box. Backend = green, AI = orange, Embedded = purple, grey = people and external systems. The number on an arrow is its integration ID; the detail lives in the table below, not on the arrow. Arrows without a number are internal to one track.
 
-PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lead. عدد العناصر: 12 (منهم الكاميرا والـ Local DB جوه صندوق الـ App). الحد الأقصى لأي رسمة 12 عنصر — `06-cross-cutting/deployment.md`.
+PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lead. Element count: 12, of which the camera and the Local DB are inside the App box. The maximum for any diagram is 12 elements, set in `06-cross-cutting/deployment.md`.
 
-## الـ Containers
+## Containers
 
-| الاسم | الـ track | المسؤولية | ملاحظة |
+| Name | Track | Responsibility | Note |
 | :-- | :-- | :-- | :-- |
-| App | Flutter | UI، التقاط الصور، Sync Queue، عرض النتائج والخريطة | Clean Architecture وBLoC (NFR-ARCH-01/02) |
-| Local DB | Flutter | بيخزّن الصور وmetadata وحالة كل عنصر قبل أي إرسال (NFR-REL-01) | SQLite (drift أو sqflite). مش Hive (ADR-007) |
-| Backend | Backend | الـ API، auth، ingestion، بيستدعي AI Service وAI Agent، استقبال الـ telemetry وتخزينها كـ stream مستقل عن الصور، تجميع analytics، توليد PDF | FastAPI (ADR-005). الشكل modular monolith لسه مقترح (ADR-001). الـ background worker جواه |
-| Database | Backend | مصدر الحقيقة للـ farms والـ detections والـ readings | PostgreSQL مقترح (ADR-001) |
-| Object Store | Backend | ملفات الصور | المزوّد TBD |
-| AI Service | AI | image ← label + confidence + bbox | server-side بس (ADR-003). الموديل TBD |
-| AI Agent | AI | chat advisor مع disclaimer إجباري | الـ LLM / RAG في ADR-009 (Proposed، خيارات مجانية)، والقرار النهائي ملك AI track |
-| ESP32 Node | Embedded | بيقرا sensors وبيبعت readings | C++/Arduino (NFR-ARCH-03) |
-| Field Camera | Flutter + Backend | كاميرا الموبايل هي الأساسية (جزء من الـ App، ومرسومة جوه صندوق الـ App). الـ model source-agnostic | Resolved (OQ-1، ADR-008). مسار الدرون TBD |
-| Drone image files | خارجي | صور الدرون | TBD (OQ-2). محتاج مصدر GPS خاص بيه (EXIF أو telemetry log) |
-| Map Provider | خارجي | tiles | OpenStreetMap عن طريق `flutter_map` (OQ-7، ADR-007) |
+| App | Flutter | UI, image capture, sync queue, showing results and the map | Clean Architecture and BLoC (NFR-ARCH-01/02) |
+| Local DB | Flutter | Stores images, metadata and the state of every item before anything is sent (NFR-REL-01) | SQLite (drift or sqflite), not Hive (ADR-007) |
+| Backend | Backend | The API, auth, ingestion, calls the AI Service and the AI Agent, receives telemetry and stores it as a stream independent of the images, aggregates analytics, generates PDFs | FastAPI (ADR-005). The modular monolith shape is still proposed (ADR-001). The background worker runs inside it |
+| Database | Backend | Source of truth for farms, detections and readings | PostgreSQL proposed (ADR-001) |
+| Object Store | Backend | Image files | Provider TBD |
+| AI Service | AI | image to label + confidence + bbox | server-side only (ADR-003). Model TBD |
+| AI Agent | AI | chat advisor with a mandatory disclaimer | The LLM / RAG options are in ADR-009 (Proposed, free options); the final decision belongs to the AI track |
+| ESP32 Node | Embedded | Reads sensors and sends readings | C++/Arduino (NFR-ARCH-03) |
+| Field Camera | Flutter + Backend | The phone camera is the primary source (part of the App, drawn inside the App box). The model is source-agnostic | Resolved (OQ-1, ADR-008). Drone path TBD |
+| Drone image files | External | Drone images | TBD (OQ-2). Needs its own GPS source (EXIF or a telemetry log) |
+| Map Provider | External | Tiles | OpenStreetMap through `flutter_map` (OQ-7, ADR-007) |
 
-## جدول الـ Integration
+## Integration table
 
 | ID | From | To | Protocol | Payload | Owner | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| I1 | App (Sync Queue) | Backend (Image Ingestion API) | REST/HTTPS | صورة + GPS + timestamp + client UUID | Flutter | Confirmed (موبايل). الدرون: TBD (I7) |
-| I2 | Backend | App | REST polling | الحالة + النتيجة + map markers | Backend | Confirmed (المحتوى) / Resolved (polling) |
-| I3 | ESP32 Node | Backend (Telemetry API) | HTTP REST POST كل 5 لـ 15 دقيقة | temperature, humidity, soil moisture (+ اختياري) | Embedded | Resolved (OQ-6) |
-| I4 | Backend (worker) | AI Service | داخلي (TBD) | صورة ← label + confidence + bbox | AI | Confirmed (الموديل TBD) |
-| I5 | Backend | AI Agent | داخلي (TBD) | سؤال + سياق المزرعة ← رد + disclaimer | AI | Confirmed |
-| I6 | Field Camera (كاميرا الموبايل) | Backend (عن طريق App، نفس I1) | REST/HTTPS | صور + location لحظة الالتقاط | Flutter + Backend | Resolved (OQ-1) |
-| I7 | Drone image files | App أو Backend | TBD | صور (+ GPS خاص بالدرون من EXIF أو log) | Backend / Flutter | TBD |
+| I1 | App (sync queue) | Backend (Image Ingestion API) | REST/HTTPS | image + GPS + timestamp + client UUID | Flutter | Confirmed (phone). Drone: TBD (I7) |
+| I2 | Backend | App | REST polling | status + result + map markers | Backend | Confirmed (content) / Resolved (polling) |
+| I3 | ESP32 Node | Backend (Telemetry API) | HTTP REST POST every 5 to 15 minutes | temperature, humidity, soil moisture (plus optional) | Embedded | Resolved (OQ-6) |
+| I4 | Backend (worker) | AI Service | internal (TBD) | image to label + confidence + bbox | AI | Confirmed (model TBD) |
+| I5 | Backend | AI Agent | internal (TBD) | question + farm context to reply + disclaimer | AI | Confirmed |
+| I6 | Field Camera (phone camera) | Backend (via the App, same as I1) | REST/HTTPS | images + location at the moment of capture | Flutter + Backend | Resolved (OQ-1) |
+| I7 | Drone image files | App or Backend | TBD | images (plus the drone's own GPS from EXIF or a log) | Backend / Flutter | TBD |
 | I8 | App | Map Provider | `flutter_map` + OSM tiles | map tiles | Flutter | Resolved (OQ-7) |
 | I9 | App | Backend | REST/HTTPS | auth, farms/fields, missions, history, analytics, chat | Backend | Confirmed |
-| I10 | Backend | App (Reports) | REST (ملف) | PDF | Backend | Confirmed |
+| I10 | Backend | App (Reports) | REST (file) | PDF | Backend | Confirmed |
 
-الـ I6 في الرسمة: الكاميرا جوه صندوق الـ App، والسهم بينها وبين الـ App، والـ App بيرفع بـ I1. يعني الـ I6 بيخلص عند الـ App والباقي I1 — نفس المسار اللي في `contracts/I6-field-camera.md` (App ← Backend ← App).
+I6 in the drawing: the camera sits inside the App box, the arrow runs from it to the App, and the App uploads over I1. So I6 terminates at the App and the rest of the path is I1, the same route as `contracts/I6-field-camera.md` (App to Backend to App).
 
-الجدول الكامل (PRD refs، الـ ADR المرتبط، ملف الـ contract) في `01-integration/integration-table.md`.
+The full table (PRD refs, related ADR, contract file) is in `01-integration/integration-table.md`.
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-اللي لسه TBD في عمود Status فوق: I7 (الدرون). OQ-4 وOQ-8 مفتوحين. اللي Resolved جاي من قرارات 2026-12-01، والـ ADRs المقابلة لسه Proposed.
+Still TBD in the Status column above: I7 (the drone). OQ-4 and OQ-8 are open. Everything marked Resolved comes from the 2026-12-01 decisions, and the matching ADRs are still Proposed.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001 (Backend)، ADR-002 (الدرون)، ADR-003 (AI inference)، ADR-004 (map + local DB، اتحسم في ADR-007)، ADR-005 (FastAPI)، ADR-006 (telemetry وpolling)، ADR-007 (Flutter stack)، ADR-008 (الكاميرا)، ADR-009 (الـ AI Agent).
+ADR-001 (Backend), ADR-002 (drone), ADR-003 (AI inference), ADR-004 (map + local DB, superseded by ADR-007), ADR-005 (FastAPI), ADR-006 (telemetry and polling), ADR-007 (Flutter stack), ADR-008 (camera), ADR-009 (AI Agent).

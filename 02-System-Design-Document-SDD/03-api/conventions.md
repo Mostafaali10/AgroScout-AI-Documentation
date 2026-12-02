@@ -1,59 +1,59 @@
 # API Conventions
 Status: Draft    Owner: Backend    Version: 0.3
-Updated: 2026-12-02 (قيم `x-roles`، إزالة `x-status`، ثم جولة مطابقة الـ PRD: active farm وإعادة الإرسال على إنشاء المزرعة)
+Updated: 2026-12-02 (`x-roles` values, removal of `x-status`, then the PRD match round: active farm and resubmission on farm creation)
 PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-FRM-03, FR-HIST-02
 
-## الغرض
+## Purpose
 
-القواعد اللي كل endpoint في `openapi.yaml` ماشي عليها، عشان Flutter يعمل mock ويكتب الـ client مرة واحدة.
+The rules every endpoint in `openapi.yaml` follows, so Flutter can build a mock and write the client once.
 
-## القواعد
+## Rules
 
-| الموضوع | القاعدة |
+| Topic | Rule |
 | :-- | :-- |
-| Base path | `/api/v1`. الـ version في الـ path. أي تغيير بيكسر الـ consumer = `/api/v2` |
-| Transport | HTTPS. JSON (`application/json`) إلا في رفع الصور (`multipart/form-data`) وتحميل الصور (image/jpeg) والتقارير (`application/pdf`) |
-| Naming | `snake_case` في الـ JSON وفي الـ query params |
-| IDs | uuid. الـ App بيولّد `client_uuid` للـ detections بس |
-| الوقت | ISO-8601 بـ UTC (`2026-12-01T09:30:12Z`). الـ App بيحوّل للتوقيت المحلي في العرض |
-| الإحداثيات | `lat` و`lon` أرقام عشرية (WGS84). nullable لما مفيش GPS (FR-CAM-02) |
-| bbox | `[x_min, y_min, x_max, y_max]` من 0 لـ 1 (نسبة من أبعاد الصورة) |
-| Auth | `Authorization: Bearer <access_token>`. الـ ESP32 Node بيستخدم `X-Node-Key`. التفاصيل في `06-cross-cutting/auth-and-roles.md` |
-| عزل البيانات | أي resource تابع لمزرعة بيتفحص بعضوية المستخدم. لو مش عضو: `404` (مش `403`) عشان وجود الـ resource ميتسربش (FR-FRM-03) |
-| Pagination | cursor-based في الـ lists الكبيرة (`limit` + `cursor` ← `next_cursor`). الـ lists الصغيرة (farms, fields, members) بترجّع `items` كلها |
-| Filtering | query params. الـ History: `field_id`, `status`, `disease_label`, `from`, `to`, `min_confidence` (FR-HIST-02) |
-| Idempotency | `POST /fields/{field_id}/detections` idempotent بـ `client_uuid`. `PUT /farms/active` idempotent بطبيعته (نفس الـ `farm_id` مرتين = نفس الحالة). `POST /farms` **مش** idempotent ومفيش عليه retry تلقائي: اقرا `GET /farms` قبل أي إعادة إرسال (FR-FRM-06). التفاصيل في `contracts/I1-image-ingestion.md` و`errors.md` |
-| Status codes | `200` ok، `201` اتعمل، `202` اتقبل ولسه بيتعالج، `204` من غير body، والأخطاء في `errors.md` |
-| الحقول اللي مالهاش معنى قبل نهاية العملية | بترجع `null` صريح ومبتختفيش. مثال: `detections.disclaimer` بيبقى `null` وهو `processing`، وبقى نص غير فاضي لما `status = completed` |
-| Localization | الـ API مبيرجّعش نصوص مترجمة. بيرجّع codes (`error.code`, `disease_label`, `status`) والـ App بيترجم (NFR-USE-01). الاستثناء: رد الـ AI Agent و`disclaimer` |
-| Null vs absent | الحقل nullable بيرجع `null`. مفيش حقول بتختفي |
-| Rate limiting | TBD (مش في الـ PRD) |
-| الحد الأقصى لحجم الصورة | TBD |
-| الـ openapi والـ FastAPI | الـ `openapi.yaml` هو العقد اللي الـ FastAPI المفروض ينفّذه (OQ-5، ADR-005). من هنا ورايح FastAPI يولّده من الكود، وأي فرق بين المتولّد وملف الـ SDD يعدّي على الـ consumers قبل الدمج |
-| `x-` extensions | في openapi: `x-roles` (إيه المطلوب للـ operation: `public` أو `authenticated` أو أدوار مزرعة)، `x-prd` (الـ requirements)، `x-integration` (I-number). **مفيش `x-status`**: كل الـ endpoints الحالية محسومة؛ الـ TBDs بتتكتب كـ تعليق `# TBD-…` جوه الملف وفي قسم الـ TBDs في كل مستند. لو endpoint جديد دخل وهو TBD، يتكتب `x-status: TBD` من يومها |
-| `x-roles` | `public` = مفيش token. `authenticated` = أي مستخدم داخل بدون شرط عضوية. أسماء الأدوار = عضوية في المزرعة + الدور. التفاصيل والترتيب في `06-cross-cutting/auth-and-roles.md` |
+| Base path | `/api/v1`. The version is in the path. Any change that breaks a consumer means `/api/v2` |
+| Transport | HTTPS. JSON (`application/json`) except for image upload (`multipart/form-data`), image download (image/jpeg) and reports (`application/pdf`) |
+| Naming | `snake_case` in JSON and in query parameters |
+| IDs | uuid. The App generates `client_uuid` for detections only |
+| Time | ISO-8601 in UTC (`2026-12-01T09:30:12Z`). The App converts to local time for display |
+| Coordinates | `lat` and `lon` are decimal numbers (WGS84), nullable when there is no GPS (FR-CAM-02) |
+| bbox | `[x_min, y_min, x_max, y_max]` from 0 to 1, as a fraction of the image dimensions |
+| Auth | `Authorization: Bearer <access_token>`. The ESP32 Node uses `X-Node-Key`. Details in `06-cross-cutting/auth-and-roles.md` |
+| Data isolation | Any resource belonging to a farm is checked against the user's membership. A non-member gets `404`, not `403`, so the existence of the resource does not leak (FR-FRM-03) |
+| Pagination | Cursor-based on large lists (`limit` plus `cursor` returning `next_cursor`). Small lists (farms, fields, members) return all their `items` |
+| Filtering | Query parameters. History: `field_id`, `status`, `disease_label`, `from`, `to`, `min_confidence` (FR-HIST-02) |
+| Idempotency | `POST /fields/{field_id}/detections` is idempotent through `client_uuid`. `PUT /farms/active` is idempotent by nature (the same `farm_id` twice gives the same state). `POST /farms` is **not** idempotent and gets no automatic retry: read `GET /farms` before any resubmission (FR-FRM-06). Details in `contracts/I1-image-ingestion.md` and `errors.md` |
+| Status codes | `200` ok, `201` created, `202` accepted and still processing, `204` no body; errors are in `errors.md` |
+| Fields with no meaning before the operation finishes | They return an explicit `null` and never disappear. Example: `detections.disclaimer` is `null` while `processing` and becomes a non-empty string once `status = completed` |
+| Localization | The API returns no translated text. It returns codes (`error.code`, `disease_label`, `status`) and the App translates them (NFR-USE-01). The exception is the AI Agent reply and `disclaimer` |
+| Null vs absent | A nullable field returns `null`. No field disappears |
+| Rate limiting | TBD (not in the PRD) |
+| Maximum image size | TBD |
+| openapi and FastAPI | `openapi.yaml` is the contract FastAPI is meant to implement (OQ-5, ADR-005). From here on FastAPI generates it from the code, and any difference between the generated file and the SDD copy goes through the consumers before it is merged |
+| `x-` extensions | In openapi: `x-roles` (what the operation needs: `public`, `authenticated` or a farm role), `x-prd` (the requirements), `x-integration` (the I number). **There is no `x-status`**: every current endpoint is settled; TBDs are written as a `# TBD-…` comment inside the file and in each document's TBD section. If a new endpoint arrives while still TBD, it carries `x-status: TBD` from that day |
+| `x-roles` | `public` = no token. `authenticated` = any signed-in user with no membership requirement. A role name = membership of the farm plus that role. Details and order of checks in `06-cross-cutting/auth-and-roles.md` |
 
-## الـ status values
+## Status values
 
-| القيمة | بيعيش فين | معناها |
+| Value | Lives in | Meaning |
 | :-- | :-- | :-- |
-| `pending_upload` | App بس | محفوظ Local وبينتظر شبكة أو دوره |
-| `uploading` | App بس | الرفع شغال |
-| `processing` | Backend + App | الـ Backend استلم، والـ AI Service بيحلل |
-| `completed` | Backend + App | النتيجة متخزنة وجاهزة |
-| `failed` | Backend + App | في خطأ ومحتاج retry |
+| `pending_upload` | App only | Saved locally and waiting for a network or for its turn |
+| `uploading` | App only | The upload is running |
+| `processing` | Backend + App | The Backend received it and the AI Service is analysing it |
+| `completed` | Backend + App | The result is stored and ready |
+| `failed` | Backend + App | Something failed and it needs a retry |
 
-## Mock لـ Flutter
+## Mock for Flutter
 
-الـ `openapi.yaml` فيه schemas لكل response. أي أداة mock بتقرا OpenAPI 3.0 تقدر تشغّله. أمثلة الـ JSON الكاملة للنجاح والخطأ في ملفات `01-integration/contracts/`.
+`openapi.yaml` carries a schema for every response. Any mock tool that reads OpenAPI 3.0 can run it. Full JSON examples for success and failure are in the `01-integration/contracts/` files.
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-- حد الـ rate limiting، حجم الصورة الأقصى، صيغ الصور المدعومة.
-- فترة الـ polling لنتيجة الـ detection (I2). طريقة التسليم نفسها اتحسمت: polling (ADR-006).
-- الـ host الفعلي (`servers` في openapi لسه placeholder).
-- هل `POST /farms` محتاج idempotency key. سلوك الـ App اتحسم (2026-12-02، FR-FRM-06): مفيش retry تلقائي، وقراءة `GET /farms` قبل أي إعادة إرسال. الـ idempotency key نفسه لسه TBD ومش مطلوب في v1.
+- The rate limit, the maximum image size, the supported image formats.
+- The polling interval for the detection result (I2). Delivery itself is settled: polling (ADR-006).
+- The real host (`servers` in openapi is still a placeholder).
+- Whether `POST /farms` needs an idempotency key. The App behaviour is settled (2026-12-02, FR-FRM-06): no automatic retry, and `GET /farms` is read before any resubmission. The idempotency key itself is still TBD and is not required in v1.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001 (الـ stack)، ADR-002 (telemetry endpoint).
+ADR-001 (the stack), ADR-002 (telemetry endpoint).

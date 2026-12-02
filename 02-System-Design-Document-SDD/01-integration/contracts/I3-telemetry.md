@@ -2,22 +2,22 @@
 Status: Draft    Owner: Embedded    Version: 0.1.0 (contract)
 PRD refs: CAP-IOT-01/02/05, FR-MON-01/02/05, NFR-PERF-02, NFR-ARCH-03
 
-## الغرض
+## Purpose
 
-الـ ESP32 Node يبعت قراءات الـ sensors للـ Backend. القرار: OQ-6 للبروتوكول والـ cadence، وOQ-3 إن القراءات مستقلة عن الصور (2026-12-01)، ADR-006 (Proposed). المصدر الكامل: `03-api/openapi.yaml` (`POST /telemetry`).
+The ESP32 Node sends its sensor readings to the Backend. The decision: OQ-6 for the protocol and cadence, and OQ-3 that readings are independent of images (2026-12-01), ADR-006 (Proposed). The full source is `03-api/openapi.yaml` (`POST /telemetry`).
 
 Provider: Backend. Consumer: ESP32 Node.
 
-## القرار في سطور
+## The decision in short
 
-- **HTTP REST POST** بس. مفيش MQTT ولا broker ولا اتصال دايم.
-- كل **5 لـ 15 دقيقة** تقريباً. الـ ESP32 بيعمل **deep sleep** بين الإرسال والتاني.
-- الـ App بيقرا القراءات من الـ Backend بـ polling (I2). مفيش websockets.
-- القراءات مستقلة تماماً عن الصور: مفيش ربط بين أي reading وأي detection أو نتيجة AI.
+- **HTTP REST POST** only. No MQTT, no broker, no permanent connection.
+- Roughly every **5 to 15 minutes**. The ESP32 **deep-sleeps** between one send and the next.
+- The App reads the readings from the Backend by polling (I2). No websockets.
+- Readings are fully independent of images: no reading is bound to any detection or AI result.
 
-## الطلب
+## Request
 
-`POST /api/v1/telemetry`، `Content-Type: application/json`، header `X-Node-Key: <node key>` (الـ header من ADR-002، الـ Proposed).
+`POST /api/v1/telemetry`, `Content-Type: application/json`, header `X-Node-Key: <node key>` (the header comes from ADR-002, which is Proposed).
 
 ```json
 {
@@ -28,15 +28,15 @@ Provider: Backend. Consumer: ESP32 Node.
 }
 ```
 
-| الحقل | نوع | إجباري | ملاحظة |
+| Field | Type | Required | Note |
 | :-- | :-- | :-: | :-- |
-| schema_version | string | نعم | حالياً `1.0` |
-| readings | array (1 أو أكتر) | نعم | قراءة واحدة أو batch |
-| recorded_at | ISO-8601 UTC | لا | لو الـ node مفيهوش ساعة، الـ Backend بيستخدم وقت الاستلام |
-| temperature_c, humidity_pct, soil_moisture_pct | number أو null | لا | الـ core الثلاثة. أي واحد nullable (CAP-IOT-02) |
-| battery_v, leaf_wetness, soil_temp_c | number أو null | لا | اختياري |
+| schema_version | string | yes | Currently `1.0` |
+| readings | array (one or more) | yes | One reading or a batch |
+| recorded_at | ISO-8601 UTC | no | If the node has no clock, the Backend uses the receive time |
+| temperature_c, humidity_pct, soil_moisture_pct | number or null | no | The three core readings. Each is nullable (CAP-IOT-02) |
+| battery_v, leaf_wetness, soil_temp_c | number or null | no | Optional |
 
-## النجاح
+## Success
 
 `201 Created`:
 
@@ -44,27 +44,27 @@ Provider: Backend. Consumer: ESP32 Node.
 { "stored": 1, "duplicates": 0 }
 ```
 
-القراءة المكررة (نفس الـ node ونفس `recorded_at`) بتتعدّ في `duplicates` ومبتتخزنش تاني.
+A duplicate reading (same node, same `recorded_at`) is counted in `duplicates` and is not stored again.
 
-## الأخطاء
+## Errors
 
 ```json
 { "error": { "code": "UNAUTHENTICATED", "message": "invalid node key", "details": [], "request_id": "req_01" } }
 ```
 
-| HTTP | الـ node يعمل إيه |
+| HTTP | What the node does |
 | :-- | :-- |
-| 401 | يقف عن الإرسال. المفتاح غلط أو الـ node اتلغى |
-| 422 | يتجاهل القراءة دي (فيها قيمة غلط) |
-| 5xx / مفيش رد | يحاول في الدورة اللي بعدها. الـ buffering قرار الـ Embedded |
+| 401 | Stop sending. The key is wrong or the node was revoked |
+| 422 | Drop this reading (it carries a bad value) |
+| 5xx / no response | Try again on the next cycle. Buffering is the Embedded track's decision |
 
-## الاستقلال عن الصور (OQ-3)
+## Independence from images (OQ-3)
 
-1. الـ sensors مستقلة تماماً عن تحليل الصور. مفيش ربط بين أي reading وأي detection أو نتيجة AI.
-2. الـ Backend بيخزّن كل reading كسجل لوحدها في `sensor_readings`، وبيقراها كـ stream لوحدها بالـ `node_id` والوقت.
-3. مفيش عمود ربط على `detections`، ولا جدول وسيط، ولا join بين `sensor_readings` و`detections` وقت القراءة.
-4. الكاميرا event-driven، والـ sensors periodic. الاتنين مبيتزامنوش ومش محتاجين يتزامنوا.
+1. Sensors are fully independent of image analysis. No reading is bound to any detection or AI result.
+2. The Backend stores every reading as its own record in `sensor_readings`, and reads them as their own stream by `node_id` and time.
+3. There is no link column on `detections`, no join table, and no join between `sensor_readings` and `detections` at read time.
+4. The camera is event-driven and the sensors are periodic. The two never synchronise and do not need to.
 
-## الـ TBDs
+## TBDs
 
-عتبة offline (لازم تبقى أكبر من 15 دقيقة)، الـ buffering على الـ node، نوع الاتصال الشبكي للـ node، والـ sensor-derived risk ratio (TBD-RISK-01: مفيش معادلة ولا thresholds).
+The offline threshold (it must be longer than 15 minutes), buffering on the node, the node's network connection type, and the sensor-derived risk ratio (TBD-RISK-01: no equation and no thresholds).

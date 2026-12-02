@@ -1,53 +1,53 @@
 # ADR-002: Telemetry, Camera and Drone Imagery
-Status: **Superseded (partly)** — the telemetry half by ADR-006, the camera half by ADR-008     Date: 2026-12-01 (updated 2026-12-02)     Owner: Embedded + Backend     Version: 0.2
+Status: **Superseded (partly)**: the telemetry half by ADR-006, the camera half by ADR-008     Date: 2026-12-01 (updated 2026-12-02)     Owner: Embedded + Backend     Version: 0.2
 PRD refs: OQ-1, OQ-2, OQ-6, CAP-IOT-01/02/05, FR-MON-01/03/05, NFR-PERF-01/02, NFR-ARCH-03, FR-CAM-01..03
 
-> **بانر Superseded (2026-12-02):** القرارين اللي في الملف ده اتحسموا في ADRs تانية، فمتبنيش عليهم كقرارات شغالة. اللي لسه ساري منه: شكل الـ JSON بتاع الـ telemetry (الـ schema نفسها مش البروتوكول)، وإن الـ node محتاج مفتاح. اللي اتشال: MQTT كخيار مفتوح (ADR-006 حسمه لصالح HTTP REST)، والدرون كمسار من الـ App (ADR-008 ساب مسار الدرون TBD). **الباقي تاريخ اقتراح، للسياق بس.**
+> **Superseded banner (2026-12-02):** both decisions in this file were settled in other ADRs, so do not build on them as live decisions. What still stands: the JSON shape of the telemetry payload (the schema itself, not the protocol), and that the node needs a key. What was removed: MQTT as an open option (ADR-006 settled it in favour of HTTP REST), and the drone as a path through the App (ADR-008 left the drone path TBD). **The rest is proposal history, kept for context only.**
 
-> ده اقتراح مش قرار. الفريق هو اللي يوافق عليه. القرار فيه جزئين مرتبطين: الـ telemetry (OQ-6)، والكاميرا والدرون (OQ-1 وOQ-2).
+> This is a proposal, not a decision. The team is what approves it. The decision has two linked parts: telemetry (OQ-6), and camera and drone (OQ-1 and OQ-2).
 
-> **تحديث 2026-12-01:** الجزء 1 (telemetry) اتحسم في **ADR-006**: HTTP REST POST كل 5 لـ 15 دقيقة، من غير MQTT، والـ cadence مبقاش TBD. الجزء 2 (الكاميرا) اتحسم في **ADR-008**: كاميرا الموبايل هي الأساسية. **الدرون لسه TBD** (I7)، وصور الدرون مش هتتحمّل بالضرورة من الـ App: المسار ومصدر الـ GPS بتاعه مفتوحين. الـ schema تحت لسه سارية. الباقي في الملف ده تاريخ الاقتراح الأصلي.
+> **Update 2026-12-01:** part 1 (telemetry) was settled in **ADR-006**: HTTP REST POST every 5 to 15 minutes, no MQTT, and the cadence is no longer TBD. Part 2 (camera) was settled in **ADR-008**: the phone camera is primary. **The drone is still TBD** (I7), and drone images will not necessarily be uploaded from the App: the path and the GPS source are both open. The schema below still stands. The rest of this file is the history of the original proposal.
 
-## السياق
+## Context
 
-- الـ ESP32 Node (C++/Arduino) لازم يبعت temperature وhumidity وsoil moisture (+ اختياري). الـ PRD سايب البروتوكول والـ cadence TBD (HTTP أو MQTT).
-- الكاميرا: ESP32-CAM أو الموبايل أو RPi Zero 2 W (تقدير فريق ~8,000 EGP). الـ PRD مش حاسم.
-- الدرون: طريقة وصول الصور ومصدر الـ GPS غير مؤكدة، والتحكم في الطيران برّه النطاق (OQ-8).
+- The ESP32 Node (C++/Arduino) has to send temperature, humidity and soil moisture, plus optional readings. The PRD leaves the protocol and cadence TBD (HTTP or MQTT).
+- Camera: ESP32-CAM, the phone, or a RPi Zero 2 W (the team's estimate is about 8,000 EGP). The PRD does not decide.
+- Drone: how the images arrive and where the GPS comes from are unconfirmed, and flight control is out of scope (OQ-8).
 
-## الخيارات
+## Options
 
-### الجزء 1: Telemetry
+### Part 1: Telemetry
 
-**A. HTTP POST من الـ ESP32 بـ JSON schema مستقل عن الـ protocol** 
-- أبسط في الـ firmware والـ debugging (curl يكفي). مفيش broker. نفس endpoint-style زي باقي الـ API.
-- البطارية أعلى من MQTT في بعض الحالات، ومفيش push حقيقي للـ node (مش محتاجينه في الـ PRD).
+**A. HTTP POST from the ESP32 with a JSON schema independent of the protocol**
+- Simplest for firmware and debugging (curl is enough). No broker. The same endpoint style as the rest of the API.
+- Battery use is higher than MQTT in some cases, and there is no real push to the node, which the PRD does not need.
 
-**B. MQTT من اليوم الأول**
-- أخف على الشبكة والبطارية لو الاتصال مستمر، وفيه publish/subscribe.
-- محتاج broker (component جديد نشغّله ونأمنه)، وlibrary وإعدادات أكتر على الـ ESP32، وdebugging أصعب. مفيش في الـ PRD حاجة بتحتاج push للـ node.
+**B. MQTT from day one**
+- Lighter on network and battery when the connection is persistent, and it brings publish and subscribe.
+- Needs a broker, a new component to run and secure, more libraries and configuration on the ESP32, and harder debugging. Nothing in the PRD needs push to the node.
 
-**C. HTTP batch مع deep sleep**: ده مش خيار منفصل. هو الـ cadence (كل N دقيقة) فوق الخيار A، وبيتحدد بالقياس (NFR-PERF-02).
+**C. HTTP batch with deep sleep**: not a separate option. It is the cadence (every N minutes) on top of option A, and it is set by measurement (NFR-PERF-02).
 
-### الجزء 2: الكاميرا والدرون
+### Part 2: Camera and drone
 
-**A. كاميرا الموبايل في v1. صور الدرون بتتحمّل كملفات من الـ App** 
-- أعلى جودة وGPS جاهز وصفر hardware (NFR-PERF-01). صور الدرون بتدخل بنفس I1، والـ GPS من EXIF لو موجود وإلا null.
-- مش بتحاكي كاميرا الدرون. مفيش stream.
+**A. The phone camera in v1, with drone images uploaded as files from the App**
+- Highest quality, GPS ready, zero hardware (NFR-PERF-01). Drone images come in over the same I1, with GPS from EXIF where present and null otherwise.
+- It does not emulate a drone camera. There is no stream.
 
-**B. ESP32-CAM كمصدر الصور**: رخيصة وبتجرّب الـ pipeline كامل، لكن جودتها وإضاءتها ضعيفة وملهاش GPS (محتاج module). 
+**B. ESP32-CAM as the image source**: cheap and it exercises the whole pipeline, but its quality and lighting are poor and it has no GPS, so it needs a module.
 
-**C. RPi Zero 2 W + Camera Module 3**: أقرب لكاميرا الدرون وautofocus. تكلفة (~8,000 EGP تقدير) وطاقة، ومحتاج قرار ميزانية.
+**C. RPi Zero 2 W plus Camera Module 3**: closest to a drone camera and autofocus. It costs money (about 8,000 EGP, an estimate) and power, and needs a budget decision.
 
-## القرار المقترح (التوصية)
+## Proposed decision (recommendation)
 
-1. **Telemetry**: HTTP POST بـ schema مستقل عن الـ protocol. **MQTT مؤجّل** (يتراجع عنه لو البطارية أو الـ latency بقت مشكلة بالقياس). الـ cadence **اتحسم لاحقاً: 5 لـ 15 دقيقة (ADR-006)**.
-2. **الكاميرا**: كاميرا الموبايل + صور ثابتة (مش فيديو) في v1.
-3. **الدرون**: (الاقتراح الأصلي: ملفات من الـ App. اتعلّق: مسار الدرون TBD، شوف ADR-008.)
-4. الـ ESP32-CAM والـ RPi يتراجعوا بعد تجربة الـ pipeline (OQ-1).
+1. **Telemetry**: HTTP POST with a schema independent of the protocol. **MQTT deferred**, revisited if battery or latency becomes a measured problem. The cadence **was settled later: 5 to 15 minutes (ADR-006)**.
+2. **Camera**: the phone camera and still images, not video, in v1.
+3. **Drone**: the original proposal was files from the App. That is on hold: the drone path is TBD, see ADR-008.
+4. ESP32-CAM and RPi are revisited after the pipeline is exercised (OQ-1).
 
-### الـ schema المقترح (protocol-agnostic)
+### The proposed schema (protocol-agnostic)
 
-`POST /api/v1/telemetry` بـ header `X-Node-Key`:
+`POST /api/v1/telemetry` with the header `X-Node-Key`:
 
 ```json
 {
@@ -66,23 +66,23 @@ PRD refs: OQ-1, OQ-2, OQ-6, CAP-IOT-01/02/05, FR-MON-01/03/05, NFR-PERF-01/02, N
 }
 ```
 
-- كل حقل قياس nullable، فالـ node اللي ناقصه sensor يشتغل عادي (CAP-IOT-02).
-- `readings` مصفوفة: batch أو قراءة واحدة. ملهاش علاقة بالـ transport. لو MQTT اتقرر بعدين، نفس الـ JSON هو الـ payload.
-- `recorded_at` اختياري (لو الـ node مفيهوش ساعة).
-- `soil_moisture_pct` قيمة معايَرة. الـ calibration على الـ Embedded.
+- Every measurement field is nullable, so a node missing a sensor still works (CAP-IOT-02).
+- `readings` is an array: a batch or a single reading. It has nothing to do with the transport. If MQTT is chosen later, the same JSON is the payload.
+- `recorded_at` is optional, for a node with no clock.
+- `soil_moisture_pct` is a calibrated value. Calibration belongs to the Embedded track.
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- الـ Embedded يقدر يبدأ firmware من أول يوم بـ HTTP client بسيط، من غير broker.
-- أي تغيير في البروتوكول بعدين بيغيّر الـ transport بس.
-- الـ pipeline كاملة (صورة ← AI ← bbox) بتتجرّب من غير ميزانية hardware.
+**Positive**
+- The Embedded track can start firmware on day one with a simple HTTP client and no broker.
+- Any later change of protocol changes only the transport.
+- The whole pipeline (image to AI to bbox) is exercised with no hardware budget.
 
-**سلبية / بنتحملها**
-- عتبة "offline" للـ node لسه ما اتحددتش (FR-MON-02)، بس لازم تبقى أكبر من 15 دقيقة.
-- الـ HTTP ممكن يضغط على البطارية (متحقق منه بالقياس مش بالافتراض).
-- الـ drone (I7) يفضل TBD ومفيش contract ليه. I6 اتحسم في ADR-008.
+**Negative, and accepted**
+- The node's offline threshold is still undefined (FR-MON-02), but it must be longer than 15 minutes.
+- HTTP may stress the battery; that is settled by measurement, not assumption.
+- The drone (I7) stays TBD with no contract. I6 was settled in ADR-008.
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-001 (الـ Backend اللي بيستقبل)، ADR-003 (الصور المتحمّلة بتروح للـ AI Service).
+ADR-001 (the Backend that receives it), ADR-003 (uploaded images go to the AI Service).

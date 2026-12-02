@@ -1,132 +1,132 @@
 # Scope and Drivers
-Status: Draft    Owner: Backend lead (مع ممثل من كل track)    Version: 0.2
-Updated: 2026-12-01 (قرارات OQ-1/2/3/5/6/7) و2026-12-02 (قرارات مراجعة الـ SDD، ثم قرارات مطابقة الـ PRD الجديد) و2026-12-03 (جولة إزالة المعطّلات، ثم جولة تأكيد الإيميل D-16) — تصحيح 2026-12-01: الـ sensors مستقلة عن تحليل الصور، واتشال أي ربط بين قراءة sensor وأي detection
+Status: Draft    Owner: Backend lead (with one representative per track)    Version: 0.2
+Updated: 2026-12-01 (decisions OQ-1/2/3/5/6/7), 2026-12-02 (SDD review decisions, then the decisions from matching the new PRD), and 2026-12-03 (the blocker-removal round, then the email-verification round D-16). Correction of 2026-12-01: sensors are independent of image analysis, and every link between a sensor reading and a detection was removed.
 PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR-REL-01..03, NFR-SAFE-01/02, NFR-ARCH-01..03, NFR-PERF-01/02, NFR-USE-01, OQ-1..OQ-8
 
-## الغرض
+## Purpose
 
-ده ملف المرحلة 0 من الـ playbook. بيجمع الـ requirements والـ TBDs اللي **فعلاً بتحرّك المعمارية** بس. مش بنكرر الـ PRD كله. أي requirement مش موجود هنا معناه إنه تفصيلة UI أو منطق جوه track واحد ومش بيأثر على الـ contracts.
+This is the stage 0 file of the playbook. It collects only the requirements and TBDs that **actually drive the architecture**. It does not repeat the whole PRD. A requirement that is not here is a UI detail or logic inside one track that does not affect the contracts.
 
-المصدر الوحيد للحقيقة هو الـ PRD (فولدر `01-Product-Requirements-Document-PRD`). الفولدر ده بقى هو محتوى `02-System-Design-Document-SDD` في الـ repo (2026-12-02)، بعد ما الـ placeholder اللي كان فيه اتشال. الخريطة بين القديم والجديد في README.
+The PRD is the single source of truth (`01-Product-Requirements-Document-PRD`). This folder is now the content of `02-System-Design-Document-SDD` in the repo (2026-12-02), after the placeholder that used to live there was removed. The map from the old folder to the new one is in the README.
 
-## الحدود (جوه / برّه)
+## Scope (inside / outside)
 
-| جوه النظام (v1) | برّه النظام |
+| Inside the system (v1) | Outside the system |
 | :-- | :-- |
-| App (Flutter) + Local DB | تحكم autonomous في الدرون و flight path (OQ-8، الـ PRD بيأكد إنه برّه) |
-| Backend + Database + Object Store | تدريب الموديل نفسه (بيحصل برّه النظام، والـ AI Service بياخد الـ weights الجاهزة) |
-| AI Service (image → class + bbox + confidence) | الـ Map Provider (خدمة خارجية) |
-| AI Agent (chat advisor) | الدرون نفسه وتصويره (مسار صور الدرون TBD، OQ-2) |
-| ESP32 Node firmware وبياناته | Weather forecast (FR-DASH-06 مقترح ومشروط، مش في الـ v1 baseline) |
+| App (Flutter) + Local DB | Autonomous drone control and flight path (OQ-8; the PRD confirms this is out) |
+| Backend + Database + Object Store | Training the model itself (it happens outside the system; the AI Service takes ready weights) |
+| AI Service (image to class + bbox + confidence) | The Map Provider (an external service) |
+| AI Agent (chat advisor) | The drone itself and its camera (drone image path TBD, OQ-2) |
+| ESP32 Node firmware and its data | Weather forecast (FR-DASH-06, proposed and conditional, not in the v1 baseline) |
 
-## الـ Drivers اللي بتشكّل المعمارية
+## The drivers that shape the architecture
 
-| ID | من الـ PRD | الـ driver | أثره على المعمارية | فين بيتغطى |
+| ID | From the PRD | Driver | Effect on the architecture | Covered in |
 | :-- | :-- | :-- | :-- | :-- |
-| DRV-01 | CAP-AI-01, FR-SYNC-05 | الـ inference بيحصل على الـ Backend بس، مفيش موديل على الموبايل | الـ App مبيعرضش تشخيص قبل ما الصورة تترفع وتتعالج. فيه AI Service ورا الـ Backend | D2, I4, ADR-003 |
-| DRV-02 | NFR-REL-01, FR-SYNC-01 | كل صورة وmetadata تتكتب Local قبل أي إرسال | Local DB جوه الـ App، والـ Sync Queue بتقرا منه | D5, ADR-004 |
-| DRV-03 | NFR-REL-02, FR-SYNC-04 | الرفع idempotent، 5 مرات = سجل واحد | `client_uuid` بيتولد في الـ App + unique index في `detections` + الـ Backend بيرجّع السجل الموجود | I1, D3, D5 |
-| DRV-04 | NFR-REL-03, FR-SYNC-03 | خمس حالات ظاهرة لكل عنصر | state machine مشترك بين App وBackend. الـ Backend بيخزّن 3 حالات، والـ App بيضيف حالتين | D8, `detections.status` |
-| DRV-05 | NFR-SAFE-01, NFR-SAFE-02, FR-AGT-05 | disclaimer إجباري على كل تشخيص ورد من الـ Agent | حقل `disclaimer` إجباري في I5، و`detections.disclaimer` لنتيجة التشخيص نفسها، والـ Backend بيتأكد من الاتنين قبل ما يرجّع أي رد | D7, I5, D4 |
-| DRV-06 | FR-FRM-03, FR-FRM-01/02 | عزل كامل بين المزارع والـ fields | كل query فيها `farm_id` ومقيّدة بعضوية المستخدم في المزرعة (`farm_members`) | ERD, auth-and-roles |
-| DRV-07 | §4 F19 (Proposed) | 4 أدوار: Owner / Farm Manager / Agronomist / Worker | جدول `farm_members.role` وفحص الصلاحية في الـ Backend | auth-and-roles |
-| DRV-08 | FR-CAM-02, OQ-2 | GPS "لو متاح". الموبايل بيسجّل الـ location لحظة الالتقاط. الدرون محتاج مصدر GPS خاص بيه (EXIF أو telemetry log) ومسار صوره TBD | `lat` و`lon` nullable في API وفي الـ DB | I1, I6, D3 |
-| DRV-09 | CAP-IOT-01/02 | 3 sensors أساسية + 3 اختيارية | الـ schema فيه حقول اختيارية nullable ومينفعش يكسر node بسيطة | I3 (ADR-002), D3 |
-| DRV-10 | CAP-IOT-05, NFR-PERF-02, FR-MON-05 | اتحسم (2026-12-01): HTTP REST POST كل 5 لـ 15 دقيقة مع deep sleep، من غير MQTT | الـ payload بيقبل `readings[]` (واحد أو batch). الـ App بيعمل polling كل 10 لـ 15 ثانية | I3, ADR-006 |
-| DRV-11 | CAP-AI-05, OQ-4 | الموديل والـ taxonomy TBD | الـ I4 بيرجّع `label` كـ string مفتوح و`model_version`. مفيش enum للأمراض في الـ API | ADR-003 |
-| DRV-12 | CAP-AI-03 | bbox "لو الموديل بيدعمها" | `bbox` مسموح يبقى null في الـ contract | I4 |
-| DRV-13 | NFR-ARCH-01/02 | Clean Architecture + BLoC في Flutter | الـ App internals (D9) ملك Flutter track. الـ SDD بيحدد الـ contracts بس | README (not written) |
-| DRV-14 | NFR-ARCH-03 | firmware بـ C++/Arduino على ESP32 | الـ ESP32 Node بيتكلم HTTP client بسيط ومحتاج payload صغير | I3 |
-| DRV-15 | NFR-USE-01 | عربي (RTL) وإنجليزي | الـ API بيرجّع codes (error code, label) مش نصوص مترجمة. الترجمة في الـ App | errors.md, conventions.md |
-| DRV-16 | FR-REP-01..05 | PDF يتولّد on demand ويتشارك من الموبايل | الـ Backend بيولّد الـ PDF (I10) والـ App بيحفظه ويفتح share sheet | I10 |
-| DRV-17 | FR-ANL-01..04 | analytics يومي/أسبوعي + أكتر الأمراض + مناطق متكررة | بتتحسب من جدول `detections` وقت الطلب، مفيش جدول analytics منفصل في v1 | openapi (analytics) |
-| DRV-18 | Playbook §2 (قيد فريق، مش من الـ PRD) | Backend engineer واحد مبتدئ | أبسط شكل ممكن: monolith واحد، container واحد، Postgres واحد | ADR-001, deployment |
+| DRV-01 | CAP-AI-01, FR-SYNC-05 | Inference runs on the Backend only; no model on the phone | The App cannot show a diagnosis before the image is uploaded and processed. An AI Service sits behind the Backend | D2, I4, ADR-003 |
+| DRV-02 | NFR-REL-01, FR-SYNC-01 | Every image and its metadata are written locally before anything is sent | The Local DB lives inside the App, and the sync queue reads from it | D5, ADR-004 |
+| DRV-03 | NFR-REL-02, FR-SYNC-04 | Upload is idempotent: five attempts produce one record | `client_uuid` is generated in the App, a unique index on `detections`, and the Backend returns the existing record | I1, D3, D5 |
+| DRV-04 | NFR-REL-03, FR-SYNC-03 | Five visible states per item | A state machine shared by App and Backend. The Backend stores three states and the App adds two | D8, `detections.status` |
+| DRV-05 | NFR-SAFE-01, NFR-SAFE-02, FR-AGT-05 | A mandatory disclaimer on every diagnosis and every Agent reply | A required `disclaimer` field in I5, `detections.disclaimer` for the detection result itself, and the Backend checks both before returning anything | D7, I5, D4 |
+| DRV-06 | FR-FRM-03, FR-FRM-01/02 | Full isolation between farms and fields | Every query carries `farm_id` and is constrained by the user's membership of the farm (`farm_members`) | ERD, auth-and-roles |
+| DRV-07 | §4 F19 (Proposed) | Four roles: Owner / Farm Manager / Agronomist / Worker | The `farm_members.role` table and the permission check in the Backend | auth-and-roles |
+| DRV-08 | FR-CAM-02, OQ-2 | GPS "where available". The phone records the location at the moment of capture. The drone needs its own GPS source (EXIF or a telemetry log) and its image path is TBD | `lat` and `lon` are nullable in the API and in the DB | I1, I6, D3 |
+| DRV-09 | CAP-IOT-01/02 | Three core sensors plus three optional ones | The schema has nullable optional fields and must not break a minimal node | I3 (ADR-002), D3 |
+| DRV-10 | CAP-IOT-05, NFR-PERF-02, FR-MON-05 | Settled (2026-12-01): HTTP REST POST every 5 to 15 minutes with deep sleep, no MQTT | The payload accepts `readings[]` (one or a batch). The App polls every 10 to 15 seconds | I3, ADR-006 |
+| DRV-11 | CAP-AI-05, OQ-4 | Model and taxonomy TBD | I4 returns `label` as an open string plus `model_version`. There is no disease enum in the API | ADR-003 |
+| DRV-12 | CAP-AI-03 | bbox "if the model supports it" | `bbox` is allowed to be null in the contract | I4 |
+| DRV-13 | NFR-ARCH-01/02 | Clean Architecture + BLoC in Flutter | The App internals (D9) belong to the Flutter track. The SDD defines only the contracts | README (not written) |
+| DRV-14 | NFR-ARCH-03 | C++/Arduino firmware on the ESP32 | The ESP32 Node speaks a simple HTTP client and needs a small payload | I3 |
+| DRV-15 | NFR-USE-01 | Arabic (RTL) and English | The API returns codes (error code, label), not translated text. Translation happens in the App | errors.md, conventions.md |
+| DRV-16 | FR-REP-01..05 | A PDF generated on demand and shared from the phone | The Backend generates the PDF (I10), and the App saves it and opens the share sheet | I10 |
+| DRV-17 | FR-ANL-01..04 | Daily and weekly analytics, most frequent diseases, recurring zones | Computed from the `detections` table at request time; there is no separate analytics table in v1 | openapi (analytics) |
+| DRV-18 | Playbook §2 (a team constraint, not from the PRD) | One junior Backend engineer | The simplest possible shape: one monolith, one container, one Postgres | ADR-001, deployment |
 
-## الـ Open Questions من الـ PRD وحالتها في الـ SDD
+## The PRD open questions and where the SDD stands on each
 
-الـ 8 قرارات المفتوحة في `02-Scope/open-questions.md`. في **2026-12-01** مصطفى حسم 6 منهم (OQ-1, 2 جزئياً, 3, 5, 6, 7). **OQ-4 وOQ-8 لسه مفتوحين**. الـ ADRs لسه Status: Proposed والفريق هو اللي بيوافق عليها.
+The eight open decisions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-1, OQ-2 partly, OQ-3, OQ-5, OQ-6, OQ-7). **OQ-4 and OQ-8 are still open.** The ADRs are still Status: Proposed and the team is what approves them.
 
-| OQ | الموضوع | الحالة في الـ SDD | ADR |
+| OQ | Topic | Status in the SDD | ADR |
 | :-- | :-- | :-- | :-- |
-| OQ-1 | الكاميرا ونوع النقل | **Resolved (2026-12-01).** الكاميرا الأساسية كاميرا الموبايل. الـ location بيتسجّل لحظة الالتقاط وبيتربط بالنبات المصاب. الـ model source-agnostic، ومسار كاميرا الدرون TBD | ADR-008 |
-| OQ-2 | استيراد صور الدرون ومصدر الـ GPS | **Partly resolved (2026-12-01).** مسار الموبايل: App ← Backend ← App (الـ App بيقرا النتيجة من الـ Backend، مفيش App لـ App). **مسار الدرون ومصدر الـ GPS بتاعه لسه TBD**: الدرون لو صوّر لوحده محتاج GPS خاص بيه (EXIF أو telemetry log) مش GPS الموبايل | ADR-008 |
-| OQ-3 | الـ sensors مستقلة عن تحليل الصور | **Resolved (2026-12-01).** الـ sensors مستقلة تماماً عن تحليل الصور: مفيش أي ربط بين قراءة sensor وأي detection أو نتيجة AI. القراءات periodic، بتتخزن كسجلات لوحدها، وبتتقرا كـ stream لوحدها. الكاميرا event-driven. الـ sensor-derived risk ratio لسه TBD (TBD-RISK-01) | ADR-006 |
-| OQ-4 | الموديل والـ taxonomy | **TBD.** الـ contract ثابت والموديل مفتوح (YOLOv8 candidate) | ADR-003 |
-| OQ-5 | Backend stack | **Resolved (2026-12-01).** FastAPI. الـ `openapi.yaml` هو العقد اللي FastAPI بينفّذه، ومن هنا بيتولّد من الكود | ADR-005 |
-| OQ-6 | بروتوكول الـ telemetry والـ cadence | **Resolved (2026-12-01).** HTTP REST POST كل 5 لـ 15 دقيقة، الـ ESP32 بيعمل deep sleep. مفيش MQTT ولا broker ولا اتصال دايم | ADR-006 |
-| OQ-7 | Map / Local DB / Firebase | **Resolved (2026-12-01).** `flutter_map` مع OpenStreetMap. SQLite (drift أو sqflite) مش Hive. Firebase fallback اختياري للـ auth والـ push بس، وStorage مش مستخدم | ADR-007 |
-| OQ-8 | Drone autonomous navigation | **خارج النطاق (الـ PRD بيأكد). لسه مفتوح** بالافتراض المؤقت: مفيش تحكم في الطيران في الإصدار الأول | لا يوجد |
+| OQ-1 | Camera and transport | **Resolved (2026-12-01).** The primary camera is the phone camera. The location is recorded at the moment of capture and bound to the affected plant. The model is source-agnostic, and the drone camera path is TBD | ADR-008 |
+| OQ-2 | Drone image import and GPS source | **Partly resolved (2026-12-01).** The phone path is App to Backend to App (the App reads the result from the Backend; there is no App to App). **The drone path and its GPS source are still TBD**: a drone that captures on its own needs its own GPS (EXIF or a telemetry log), not the phone's | ADR-008 |
+| OQ-3 | Sensors are independent of image analysis | **Resolved (2026-12-01).** Sensors are fully independent of image analysis: no link between a sensor reading and a detection or an AI result. Readings are periodic, stored as their own records, and read as their own stream. The camera is event-driven. The sensor-derived risk ratio is still TBD (TBD-RISK-01) | ADR-006 |
+| OQ-4 | Model and taxonomy | **TBD.** The contract is fixed and the model is open (YOLOv8 candidate) | ADR-003 |
+| OQ-5 | Backend stack | **Resolved (2026-12-01).** FastAPI. `openapi.yaml` is the contract FastAPI implements, and it is generated from the code from here on | ADR-005 |
+| OQ-6 | Telemetry protocol and cadence | **Resolved (2026-12-01).** HTTP REST POST every 5 to 15 minutes, the ESP32 deep-sleeps between reports. No MQTT, no broker, no permanent connection | ADR-006 |
+| OQ-7 | Map / Local DB / Firebase | **Resolved (2026-12-01).** `flutter_map` with OpenStreetMap. SQLite (drift or sqflite), not Hive. Firebase is an optional fallback for auth and push only, and Storage is not used | ADR-007 |
+| OQ-8 | Drone autonomous navigation | **Out of scope (the PRD confirms it). Still open** under a temporary assumption: no flight control in the first release | None |
 
-## قرارات 2026-12-02 (مراجعة الـ SDD)
+## Decisions of 2026-12-02 (the SDD review)
 
-مصطفى راجع الـ SDD في 2026-12-02 وطلب إصلاح خمس مشاكل. القرارات اللي اتاخدت فيها مسجّلة هنا عشان الـ PRD كان ساكت عنها:
+Mostafa reviewed the SDD on 2026-12-02 and asked for five problems to be fixed. The decisions taken are recorded here because the PRD was silent about them:
 
-| # | القرار | ليه اتاخد | فين اتطبق |
+| # | Decision | Why | Applied in |
 | :-- | :-- | :-- | :-- |
-| D-01 | **أي مستخدم مسجّل يعمل مزرعة ويبقى Owner فيها.** `POST /farms` بيفحص الهوية بس، وإنشاء المزرعة والعضوية في transaction واحدة، والدور بيتحطه الـ Backend | قبل كده الفحص كان بيدوّر في `farm_members` قبل ما المزرعة تكون موجودة، فأول مزرعة في النظام كانت مستحيلة | `06-cross-cutting/auth-and-roles.md`, `03-api/openapi.yaml` |
-| D-02 | **`x-roles` بقى ليها قاموس**: `public` / `authenticated` / `node` / أسماء الأدوار الأربعة | كل operation كان مكتوب عليه أدوار مزرعة، حتى `POST /auth/register` اللي مالوش مزرعة أصلاً | `03-api/conventions.md`, `auth-and-roles.md` |
-| D-03 | **الـ disclaimer بيتخزن مع الـ detection** (`detections.disclaimer`) من نفس الثابت القياسي بتاع الشات | NFR-SAFE-01 بيطلب التنبيه على شاشة تفاصيل التشخيص كمان، ومكانش فيه أي حقل الـ App يقدر يقرا منه | `02-data/erd.md`, `data-dictionary.md`, I2, D4, openapi |
-| D-04 | **مسار الـ sync بقى متسلسل بالكامل**: اتشال اختصار `Uploading → Completed`، والـ `200 completed` بيعدي `processing` الأول | FR-SYNC-03 وAC-06.3 ("without illegal state skips") | `04-flows/D8-sync-state-machine.md`, D5 |
-| D-05 | **`POST /auth/password-reset/request` و`/confirm` اتضافوا**، بـ SMTP مجاني وtoken بيتخزن hash | مش في الـ PRD، بس من غيره الحساب بيتقفل للأبد لو الباسورد اتنسي. التكلفة صفر | `auth-and-roles.md`, `errors.md`, `deployment.md`, openapi |
-| D-06 | **`PATCH`/`DELETE` للـ sensor nodes، وقايمة conversations للشات** | كان في عمليات مطلوبة في الـ PRD (FR-MON-02، FR-AGT-04) ومفيش لها endpoint | openapi, `data-dictionary.md` |
-| D-07 | **تأكيد الإيميل (FR-AUTH-05)**: `POST /auth/email-verification/resend` + `users.email_verified_at`. التنبيه غير معطّل: الدخول وكل العمليات شغالة قبل التأكيد | الـ PRD بقى فيه المتطلب، والـ SDD مكانش فيه أي operation للتأكيد، فكان لازم يتضاف بدل ما يفضل متطلب من غير contract | `auth-and-roles.md`, openapi, `data-dictionary.md` |
-| D-08 | **المزرعة النشطة بقت على الـ Backend**: `GET /farms/active` و`PUT /farms/active` + `users.active_farm_id` | الـ PRD طلب endpoint، والـ SDD كان بيقول إن الاختيار في الـ App بس: مفيش مصدر حقيقة واحد، والاختيار مبيعيش بين الأجهزة ولا بعد إعادة التثبيت | openapi, `data-dictionary.md`, `erd.md`, `auth-and-roles.md` |
-| D-09 | **حالة «معنديش مزرعة» معرّفة**: `GET /farms/active` ← `404 NO_ACTIVE_FARM`، و`GET /farms` ← قائمة فاضية | الحالة موجودة في الواقع (أي حساب جديد) ومكانتش معرّفة في أي مكان، فالـ Flutter كان هيعملها بالتخمين | openapi, `errors.md`, `auth-and-roles.md` |
-| D-10 | **`POST /farms` من غير رد واضح**: مفيش إعادة إرسال تلقائية، والأول قراءة `GET /farms` (FR-FRM-06) | الإنشاء مش idempotent، فالـ retry الأعمى بيعمل مزرعتين من نية واحدة | `errors.md`, `auth-and-roles.md`, openapi, `conventions.md` |
+| D-01 | **Any registered user can create a farm and becomes its Owner.** `POST /farms` checks identity only; the farm and the membership are created in one transaction, and the Backend sets the role | The check used to look in `farm_members` before the farm existed, which made the first farm in the system impossible | `06-cross-cutting/auth-and-roles.md`, `03-api/openapi.yaml` |
+| D-02 | **`x-roles` got a vocabulary**: `public` / `authenticated` / `node` / the four role names | Every operation carried a farm role, including `POST /auth/register`, which has no farm at all | `03-api/conventions.md`, `auth-and-roles.md` |
+| D-03 | **The disclaimer is stored with the detection** (`detections.disclaimer`), from the same standard constant the chat uses | NFR-SAFE-01 requires the notice on the detection detail screen too, and there was no field the App could read it from | `02-data/erd.md`, `data-dictionary.md`, I2, D4, openapi |
+| D-04 | **The sync path became fully sequential**: the `Uploading → Completed` shortcut was removed, and `200 completed` goes through `processing` first | FR-SYNC-03 and AC-06.3 ("without illegal state skips") | `04-flows/D8-sync-state-machine.md`, D5 |
+| D-05 | **`POST /auth/password-reset/request` and `/confirm` were added**, over free SMTP with the token stored as a hash | Not in the PRD, but without it an account is locked forever when the password is forgotten. The cost is zero | `auth-and-roles.md`, `errors.md`, `deployment.md`, openapi |
+| D-06 | **`PATCH`/`DELETE` for sensor nodes, and a conversations list for the chat** | The PRD required these operations (FR-MON-02, FR-AGT-04) and there was no endpoint for them | openapi, `data-dictionary.md` |
+| D-07 | **Email verification (FR-AUTH-05)**: `POST /auth/email-verification/resend` plus `users.email_verified_at`. The notice is not a blocker: login and every operation work before verification | The PRD gained the requirement and the SDD had no verification operation, so it had to be added rather than left as a requirement with no contract | `auth-and-roles.md`, openapi, `data-dictionary.md` |
+| D-08 | **The active farm moved to the Backend**: `GET /farms/active` and `PUT /farms/active` plus `users.active_farm_id` | The PRD asked for the endpoint and the SDD said the choice lived only in the App: there was no single source of truth, and the choice did not survive a device change or a reinstall | openapi, `data-dictionary.md`, `erd.md`, `auth-and-roles.md` |
+| D-09 | **The "no farm yet" state is defined**: `GET /farms/active` returns `404 NO_ACTIVE_FARM`, and `GET /farms` returns an empty list | The state exists in reality (every new account) and was defined nowhere, so Flutter would have guessed it | openapi, `errors.md`, `auth-and-roles.md` |
+| D-10 | **`POST /farms` with no clear response**: no automatic resubmission, and `GET /farms` is read first (FR-FRM-06) | Creation is not idempotent, so a blind retry turns one intention into two farms | `errors.md`, `auth-and-roles.md`, openapi, `conventions.md` |
 
-## قرارات 2026-12-03 (جولة إزالة المعطّلات)
+## Decisions of 2026-12-03 (the blocker-removal round)
 
-فحص التطابق بين الـ PRD والـ SDD طلّع خمس حاجات بتوقف الفريق. القرارات اللي اتاخدت فيها:
+The PRD-to-SDD match check turned up five things that stop the team. The decisions taken:
 
-| # | القرار | ليه اتاخد | فين اتطبق |
+| # | Decision | Why | Applied in |
 | :-- | :-- | :-- | :-- |
-| D-11 | **الداشبورد بلا أولوية ولا درجة خطورة**: اتشالت كلمة priority من الـ PRD، والداشبورد بيعرض آخر التشخيصات بالأحدث + القراءات اللي رطوبتها فوق 90% (خط الأساس اللي في UC-02). التعليم قاعدة عرض في الـ App (`FUNGAL_RISK_HUMIDITY_PCT = 90`)، مفيش عمود ولا موديل | الـ PRD كان بيطلب priority alerts ومفيش في الـ SDD أي عمود ولا حقل severity، يعني أول شاشة مستحيل تتبني زي ما هي مكتوبة. ومفيش داتا تتحدد عليها درجة خطورة | `FR-01-dashboard.md`, `AC-01.1`, openapi (`getDashboard`), I2 |
-| D-12 | **القراءات القريبة**: تفاصيل التشخيص بترجع `nearby_readings` — قراءات نفس الحقل في نافذة حول `captured_at` (± 30 دقيقة افتراضي، أو `from`/`to`)، بتتقرا وقت الطلب. مفيش عمود ربط، وADR-006 زي ما هو | الـ PRD كان بيطلب concurrent sensor readings على كل سجل، والـ SDD بيمنع صراحة أي ربط بين `sensor_readings` وأي تشخيص. النافذة بتحل السؤال من غير ما تخالف القرار | `FR-04`, `AC-04.1`, `getDetection`/`DetectionDetail`, I2, `data-dictionary.md` |
-| D-13 | **مراجعة التشخيص خرجت من v1**: `PUT /detections/{id}/review` و`detection_reviews` و`Review`/`ReviewRequest` اتشالوا من الـ contract، والتأجيل متسجل تحت | كانت ميزة مقترحة (F-04) بلا أي متطلب في الـ PRD، ومحتاجة شاشة مراجع وقاعدة دور للمراجع. شيلها بيشيل شغل مش بيضيفه | openapi, `data-dictionary.md`, `erd.md`, `auth-and-roles.md`, `matrix.md` |
-| D-14 | **ربط العُقد بالـ QR دخل v1**: `FR-MON-06` + `AC-03.5`. الـ `POST /fields/{id}/sensor-nodes` بقى بياخد `hardware_id` المقروء من الـ QR (unique)، والتكرار `409 NODE_ALREADY_PAIRED` | كانت F17 مقترحة وبلا متطلب، بس من غيرها مفيش طريقة تربط عقدة بحقل، يعني التيليمتري كله مش بيوصل | openapi, `data-dictionary.md`, `erd.md`, `errors.md`, `matrix.md`, I9, PRD `FR-03` وRTM |
-| D-15 | **دور التعيين منفصل عن دور الحساب**: `AssignmentRole` بتلات قيم (`farm_manager`, `agronomist`, `worker`)؛ الـ `owner` ملك للمزرعة ومش بيتعين | الـ `Role` كان فيه `owner` والـ `POST /members` كان بيقبله، فالـ PRD (اللي بيسمح بتلات أدوار) والـ API كانوا متضادين | openapi, `auth-and-roles.md`, PRD `FR-FRM-05` |
+| D-11 | **The dashboard has no priority and no severity**: the word priority was removed from the PRD, and the dashboard shows the latest detections by recency plus the readings whose humidity is above 90% (the baseline in UC-02). The marker is an App display rule (`FUNGAL_RISK_HUMIDITY_PCT = 90`); there is no column and no model | The PRD asked for priority alerts and the SDD had no severity column or field, so the first screen could not be built as written. There is also no data to derive a severity from | `FR-01-dashboard.md`, `AC-01.1`, openapi (`getDashboard`), I2 |
+| D-12 | **Nearby readings**: the detection detail returns `nearby_readings`, the readings of the same field in a window around `captured_at` (± 30 minutes by default, or `from`/`to`), read at request time. There is no link column, and ADR-006 stands as written | The PRD asked for concurrent sensor readings on every record, and the SDD explicitly forbids any link between `sensor_readings` and a detection. The window answers the question without breaking the decision | `FR-04`, `AC-04.1`, `getDetection`/`DetectionDetail`, I2, `data-dictionary.md` |
+| D-13 | **Detection review left v1**: `PUT /detections/{id}/review`, `detection_reviews` and the `Review`/`ReviewRequest` schemas were removed from the contract, and the deferral is recorded below | It was a proposed feature (F-04) with no requirement in the PRD, and it needs a reviewer screen and a reviewer role rule. Removing it removes work rather than adding it | openapi, `data-dictionary.md`, `erd.md`, `auth-and-roles.md`, `matrix.md` |
+| D-14 | **QR pairing of nodes entered v1**: `FR-MON-06` and `AC-03.5`. `POST /fields/{id}/sensor-nodes` now takes the `hardware_id` read from the QR code (unique), and a duplicate returns `409 NODE_ALREADY_PAIRED` | F17 was proposed and had no requirement, but without it there is no way to bind a node to a field, which means no telemetry arrives at all | openapi, `data-dictionary.md`, `erd.md`, `errors.md`, `matrix.md`, I9, PRD `FR-03` and the RTM |
+| D-15 | **The assignment role is separate from the account role**: `AssignmentRole` has three values (`farm_manager`, `agronomist`, `worker`); `owner` belongs to the farm and cannot be assigned | `Role` contained `owner` and `POST /members` accepted it, which put the PRD (three assignable roles) and the API in direct conflict | openapi, `auth-and-roles.md`, PRD `FR-FRM-05` |
 
-## قرارات 2026-12-03 (جولة إغلاق دورة تأكيد الإيميل)
+## Decisions of 2026-12-03 (closing the email-verification loop)
 
-| # | القرار | ليه اتخد | فين اتطبق |
+| # | Decision | Why | Applied in |
 | :-- | :-- | :-- | :-- |
-| D-16 | **دورة تأكيد الإيميل بقت مكتملة**: `POST /auth/email-verification/confirm` بياخد `{token}` من اللينك اللي في الإيميل ويرجّع `UserProfile`. التوكن بيتحقق منه كـ hash، وبيتمسح هو وصلاحيته أول ما التأكيد ينجح، والغلط/المنتهي/المستخدم بيرجع `400 VERIFICATION_TOKEN_INVALID` | D-07 ضاف الإرسال بس: مفيش operation بيستهلك التوكن اللي في الإيميل، يعني `email_verified_at` كان مستحيل يتكتب والبانر مستحيل يختفي. دورة ناقصة مش ميزة ناقصة | openapi, `auth-and-roles.md`, `errors.md`, `matrix.md`, I9 |
+| D-16 | **The email-verification loop is complete**: `POST /auth/email-verification/confirm` takes `{token}` from the link in the email and returns `UserProfile`. The token is verified as a hash and is cleared with its expiry the moment confirmation succeeds; a wrong, expired or already-used token returns `400 VERIFICATION_TOKEN_INVALID` | D-07 added sending only: no operation consumed the token in the email, so `email_verified_at` could never be written and the banner could never disappear. An incomplete loop is not a missing feature | openapi, `auth-and-roles.md`, `errors.md`, `matrix.md`, I9 |
 
-## المؤجل (مش في v1)
+## Deferred (not in v1)
 
-| البند | ليه |
+| Item | Why |
 | :-- | :-- |
-| مراجعة التشخيص (F-04) | ميزة مقترحة بلا متطلب. محتاجة شاشة مراجع، وقاعدة مين يراجع، وجدول. الـ endpoint والجدول اتشالوا من الـ contract في 2026-12-03 |
-| درجة الخطورة / priority alerts | محتاجة داتا حقيقية من موسم أو من تجارب النموذج. الداشبورد بيعرض الأحدث + القراءات اللي عدّت خط الأساس لحد ساعتها |
+| Detection review (F-04) | A proposed feature with no requirement. It needs a reviewer screen, a rule for who reviews, and a table. The endpoint and the table were removed from the contract on 2026-12-03 |
+| Severity / priority alerts | Needs real data from a season or from model trials. The dashboard shows the latest detections plus the readings that crossed the baseline up to that point |
 
-القاعدتين اللي متغيروش: الـ PRD لسه مصدر الحقيقة، وأي حاجة مش فيه بتتسجل هنا كقرار مش كمتطلب.
+Two rules that have not changed: the PRD is still the source of truth, and anything not in it is recorded here as a decision, not as a requirement.
 
-## TBDs تانية اتلاقت أثناء الكتابة (مش في جدول الـ OQ)
+## Other TBDs found while writing (not in the OQ table)
 
-- **I2 delivery**: اتحسم (2026-12-01): الـ App بيقرا من الـ Backend بـ polling، وشاشة المراقبة بتعمل polling كل 10 لـ 15 ثانية. مفيش websockets. فترة الـ polling لنتيجة الـ detection نفسها لسه TBD (Flutter + Backend).
-- **حجم الصورة الأقصى وصيغها**: مش محددة في الـ PRD. القيمة TBD (AI + Backend).
-- **مكان استضافة الـ AI Service وهل فيه GPU**: CAP-AI-05 بيقول GPU hosting TBD. الـ deployment المقترح بيفترض CPU على نفس الـ container.
-- **الـ LLM / RAG بتاع الـ AI Agent**: ملك AI track، ومش مذكور في الـ PRD. بقى ليه **ADR-009 (Proposed، 2026-12-02)** فيه الخيارات المجانية والتوصية؛ القرار النهائي لسه على AI track. الـ SDD بيحدد الـ contract (I5) بس.
-- **أسماء الـ taxonomy** (crops وpathogens): OQ-4.
-- **notification preferences**: FR-SETT-02 اتشال من الـ PRD في 2026-12-02 (مفيش متطلب تنبيهات في v1، ومفيش عمود ولا endpoint ليه). الـ push نفسه لسه مؤجّل، وFirebase fallback اختياري بس لو الفريق مقدرش يعمل notifications على FastAPI (ADR-007). اللي موجود في الـ API هو `preferred_language` بتاع لغة الواجهة، مش التنبيهات.
-- **عتبة offline للـ ESP32 Node**: لازم تبقى أكبر من 15 دقيقة (الـ cadence). القيمة TBD.
-- **الـ sensor-derived risk ratio**: مسجّل تحت كـ TBD-RISK-01.
+- **I2 delivery**: settled (2026-12-01). The App reads from the Backend by polling, and the monitoring screen polls every 10 to 15 seconds. No websockets. The polling interval for the detection result itself is still TBD (Flutter + Backend).
+- **Maximum image size and supported formats**: not set in the PRD. Value TBD (AI + Backend).
+- **Where the AI Service is hosted and whether there is a GPU**: CAP-AI-05 says GPU hosting is TBD. The proposed deployment assumes CPU in the same container.
+- **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Proposed, 2026-12-02)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
+- **Taxonomy names** (crops and pathogens): OQ-4.
+- **Notification preferences**: FR-SETT-02 was removed from the PRD on 2026-12-02 (there is no notification requirement in v1, and no column or endpoint for one). Push itself is still deferred, and Firebase is an optional fallback only if the team cannot do notifications on FastAPI (ADR-007). What the API does carry is `preferred_language` for the interface language, not notifications.
+- **Offline threshold for the ESP32 Node**: must be longer than 15 minutes (the cadence). Value TBD.
+- **The sensor-derived risk ratio**: recorded below as TBD-RISK-01.
 
-## TBD-RISK-01: الـ sensor-derived risk ratio (مسجّل 2026-12-01)
+## TBD-RISK-01: the sensor-derived risk ratio (recorded 2026-12-01)
 
-**الحالة:** TBD. مش هيتصمم دلوقتي. مصطفى قرر (2026-12-01) إنه محتاج يبحث في الداتا الصح والعلاقة الزراعية بين قراءات الـ sensors والتربة قبل أي تصميم.
+**Status:** TBD. It will not be designed now. Mostafa decided (2026-12-01) that the agronomic relationship between sensor readings and soil needs real research before any design.
 
-**اللي معروف**
-- الـ PRD بيطلب إن الـ Backend يشتق risk ratio من القراءات الدورية (`sensor-data.md` §1، `system-flow.md` stage 5، OQ-03). المثال اللي في الـ PRD: رطوبة هواء عالية = خطر فطري (UC-02).
-- المدخلات المتاحة: air temperature و air humidity من الـ DHT22، soil moisture من الـ capacitive probe، و soil temperature من الـ DS18B20 (اختياري).
-- بيتحسب من القراءات الدورية بس (كل 5 لـ 15 دقيقة)، ومستقل تماماً عن الصور: مفيش أي ربط بأي detection.
+**What is known**
+- The PRD asks the Backend to derive a risk ratio from the periodic readings (`sensor-data.md` §1, `system-flow.md` stage 5, OQ-03). The example in the PRD: high air humidity means fungal risk (UC-02).
+- Available inputs: air temperature and air humidity from the DHT22, soil moisture from the capacitive probe, and soil temperature from the DS18B20 (optional).
+- Computed from the periodic readings only (every 5 to 15 minutes) and fully independent of images: there is no link to any detection.
 
-**اللي مجهول**
-- المعادلة نفسها.
-- الـ thresholds.
-- الـ calibration لكل نوع تربة.
-- هل الـ ratio بيختلف per-crop ولا واحد لكل المزارع.
+**What is unknown**
+- The equation itself.
+- The thresholds.
+- The calibration for each soil type.
+- Whether the ratio varies per crop or is one for all farms.
 
-**المالك:** مصطفى (البحث في الأساس الزراعي). الـ Backend owner بينفّذ بعد ما القرار يتحدد.
+**Owner:** Mostafa (the agronomic research). The Backend owner implements once the decision is made.
 
-**الأثر على الـ SDD دلوقتي:** صفر على الـ contracts. مفيش endpoint ولا عمود ولا حقل في الـ API ولا في الـ DB. الـ placeholder الوحيد تعليق في `03-api/openapi.yaml` (مسارات الـ Sensors و`Dashboard`) وفي `01-integration/contracts/I2-results-delivery.md`.
+**Effect on the SDD today:** zero on the contracts. There is no endpoint, column or field in the API or the DB. The only placeholder is a comment in `03-api/openapi.yaml` (the sensor paths and `Dashboard`) and in `01-integration/contracts/I2-results-delivery.md`.

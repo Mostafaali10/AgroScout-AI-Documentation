@@ -2,39 +2,39 @@
 Status: Draft    Owner: Flutter + Backend    Version: 0.1.0 (contract)
 PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03
 
-## الغرض
+## Purpose
 
-يحدد مصدر الصور وإزاي الصورة بتوصل للـ Backend. القرار: OQ-1 (2026-12-01)، ADR-008 (Proposed).
+This fixes the image source and how an image reaches the Backend. The decision: OQ-1 (2026-12-01), ADR-008 (Proposed).
 
-## القرار في سطور
+## The decision in short
 
-- الكاميرا الأساسية: **كاميرا الموبايل** (جزء من الـ App).
-- الـ **location بيتسجّل لحظة الالتقاط** وبيتربط بالـ detection.
-- الـ model **source-agnostic**: أي مصدر صور لازم يدّي نفس الحقول.
-- كاميرا الدرون: **TBD** (I7).
+- The primary camera is the **phone camera** (part of the App).
+- The **location is recorded at the moment of capture** and bound to the detection.
+- The model is **source-agnostic**: any image source must supply the same fields.
+- The drone camera is **TBD** (I7).
 
-## مسار الصورة (موبايل)
+## The image path (phone)
 
-**App ← Backend ← App** مش App لـ App:
+**App to Backend to App**, never App to App:
 
-1. الـ App يلتقط الصورة ويحفظها في Local DB مع الـ GPS (D4، D5).
-2. الـ App يرفعها للـ Backend بـ **I1** (`POST /fields/{field_id}/detections`، `source = phone`).
-3. الـ Backend يعالجها (I4).
-4. الـ App يقرا النتيجة من الـ Backend بـ **I2** (polling).
+1. The App captures the image and stores it in the Local DB with its GPS (D4, D5).
+2. The App uploads it to the Backend over **I1** (`POST /fields/{field_id}/detections`, `source = phone`).
+3. The Backend processes it (I4).
+4. The App reads the result from the Backend over **I2** (polling).
 
-مفيش endpoint جديد. I6 بيستخدم I1 وI2 زي ما هم.
+There is no new endpoint. I6 uses I1 and I2 exactly as they are.
 
-## الحقول المطلوبة من أي مصدر صور
+## Fields every image source must supply
 
-| الحقل | ملاحظة |
+| Field | Note |
 | :-- | :-- |
-| image | JPEG (الحجم الأقصى TBD) |
-| client_uuid | بيتولد وقت الالتقاط |
-| captured_at | وقت الالتقاط |
-| lat, lon | nullable. للموبايل بيتسجّلوا لحظة الالتقاط |
-| source | `phone` للموبايل. `drone_file` محجوز ومسار الدرون TBD |
+| image | JPEG (maximum size TBD) |
+| client_uuid | Generated at the moment of capture |
+| captured_at | The capture time |
+| lat, lon | Nullable. For the phone they are recorded at the moment of capture |
+| source | `phone` for the phone. `drone_file` is reserved and the drone path is TBD |
 
-## اللي مش في الـ contract ده
+## What this contract does not cover
 
-- **الدرون (I7)**: لما الدرون بيصوّر لوحده محتاج مصدر GPS خاص بيه (EXIF أو telemetry log) مش GPS الموبايل. ده سبب إنه TBD.
-- أي كاميرا تانية غير الموبايل مش مغطّاها القرار.
+- **The drone (I7)**: a drone that captures on its own needs its own GPS source (EXIF or a telemetry log), not the phone's GPS. That is why it is TBD.
+- Any camera other than the phone is not covered by this decision.

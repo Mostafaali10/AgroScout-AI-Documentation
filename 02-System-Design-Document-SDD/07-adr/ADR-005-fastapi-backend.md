@@ -2,36 +2,36 @@
 Status: Proposed     Date: 2026-12-01     Owner: Backend     Version: 0.1
 PRD refs: OQ-5, CAP-AI-01, NFR-REL-02, FR-FRM-03
 
-> القرار ده جاي من Mostafa يوم 2026-12-01 (OQ-5). الـ ADR نفسه لسه Proposed لحد ما الفريق يوافق.
+> This decision came from Mostafa on 2026-12-01 (OQ-5). The ADR itself stays Proposed until the team agrees to it.
 
-## السياق
+## Context
 
-الـ PRD سايب الـ Backend stack مفتوح (OQ-5). ADR-001 كان اقترح modular monolith بـ FastAPI وذكر Supabase كبديل. دلوقتي الـ framework اتحسم.
+The PRD leaves the Backend stack open (OQ-5). ADR-001 had proposed a modular monolith with FastAPI and mentioned Supabase as an alternative. The framework is now settled.
 
-## القرار
+## The decision
 
-**الـ Backend بـ FastAPI.**
+**The Backend is FastAPI.**
 
-1. الـ `03-api/openapi.yaml` (33 path، 45 operation، OpenAPI 3.0.3) هو **العقد** اللي الـ FastAPI المفروض ينفّذه.
-2. من هنا ورايح الـ FastAPI يولّد الـ OpenAPI من الكود. أي فرق بين الملف المتولّد وملف الـ SDD يتعامل معاه كتغيير في الـ contract، ويعدّي على الـ consumers قبل الدمج (قاعدة 4 في `integration-table.md`).
-3. Supabase كـ Backend بديل (الخيار B في ADR-001) مش هو الاختيار.
+1. `03-api/openapi.yaml` (33 paths, 45 operations, OpenAPI 3.0.3) is the **contract** FastAPI is meant to implement.
+2. From here on FastAPI generates the OpenAPI from the code. Any difference between the generated file and the SDD copy is treated as a contract change and goes through the consumers before it is merged (rule 4 in `integration-table.md`).
+3. Supabase as the Backend, option B in ADR-001, is not the choice.
 
-## اللي لسه مفتوح (مش جزء من القرار ده)
+## What is still open (not part of this decision)
 
-- Postgres وJWT وmodular monolith وRender/Railway وObject Store: لسه زي ما هي في ADR-001 (Proposed).
-- المسار الوسط في ADR-001 (Supabase كـ Postgres وStorage مُدار بس مع الـ FastAPI) ماتقرّرش ولا اترفض.
-- الـ auth على الـ FastAPI هو الأساس. Firebase fallback اختياري بس (ADR-007).
+- Postgres, JWT, the modular monolith, Render/Railway and the Object Store: all still as ADR-001 has them (Proposed).
+- The middle path in ADR-001 (Supabase as managed Postgres and Storage only, with FastAPI) is neither decided nor rejected.
+- Auth on FastAPI is primary. The Firebase fallback is optional only (ADR-007).
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- لغة واحدة (Python) مع الـ AI Service.
-- الـ OpenAPI بيتولّد ويتتأكد منه آلياً.
+**Positive**
+- One language (Python) shared with the AI Service.
+- The OpenAPI is generated and verified automatically.
 
-**سلبية / بنتحملها**
-- الـ Backend owner لازم يكتب ويصون auth وrole checks بنفسه (نفس مخاطرة ADR-001).
-- لازم نراقب إن الـ OpenAPI المتولّد ميبعدش عن الـ contract من غير ما حد ياخد باله.
+**Negative, and accepted**
+- The Backend owner has to write and maintain auth and role checks personally, the same risk ADR-001 names.
+- Someone has to watch that the generated OpenAPI does not drift from the contract unnoticed.
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-001 (شكل الـ Backend)، ADR-006 (telemetry)، ADR-007 (Firebase fallback).
+ADR-001 (the Backend shape), ADR-006 (telemetry), ADR-007 (Firebase fallback).

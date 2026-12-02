@@ -1,69 +1,69 @@
-# معرض الرسمات
+# Diagram Gallery
 
 Status: Draft    Owner: Backend lead    Version: 0.2
-Updated: 2026-12-03 (أول إصدار: فهرس الرسمات، الألوان، واللي لسه مش في الـ SDD؛ وبعدها الكاميرا جوه صندوق الـ App في D1 وD2 وحد العناصر بقى 12)
-PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
+Updated: 2026-12-03 (first release: an index of the diagrams, the colours, and what is not in the SDD yet; then the camera inside the App box in D1 and D2 and the element limit became 12)
+PRD refs: the whole PRD (`01-Product-Requirements-Document-PRD`)
 
-## إيه ده
+## What this is
 
-صفحة واحدة فيها كل رسمة في الـ SDD ومكانها، عشان تلاقي اللي بتدور عليه من غير ما تفتح تسع ملفات.
+One page holding every diagram in the SDD and where it lives, so you find what you are looking for without opening nine files.
 
-**الرسمة عايشة في القسم اللي بتشرحه، ومفيش نسخة تانية منها هنا — بالقصد.** لو الصفحة دي كانت بتعرض نسخة من كل رسمة، كان أي تعديل هيتعمل مرتين وواحدة منهم هتتنسى، وده بالظبط اللي خلّى الرسمات القديمة تبقى قديمة. فالصفحة دي فهرس: بتقولك الرسمة فين وتوديك عليها.
+**The diagram lives in the section it explains, and there is no second copy of it here, on purpose.** If this page displayed a copy of each diagram, every edit would have to be made twice and one of the two would get forgotten, which is exactly what made the old diagrams go stale. So this page is an index: it tells you where a diagram is and takes you to it.
 
-## الرسمات (9)
+## The diagrams (9)
 
-| # | الرسمة | النوع | بتجاوب على إيه | الحجم | مكانها |
+| # | Diagram | Type | What it answers | Size | Where it lives |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| D1 | System Context (C4 L1) | flowchart | مين بيستخدم النظام وإيه اللي بيكلمه من بره | 7 برّه الحدود + 3 جوه | [context.md](context.md) |
-| D2 | Containers (C4 L2) | flowchart | الأجزاء الكبيرة جوه النظام، وربطها بالـ I1–I10 | 12 عنصر (الحد 12) | [overview.md](overview.md) |
-| D3 | ERD | erDiagram | شكل الداتا وربط الجداول | 10 جداول، 11 علاقة | [erd.md](../02-data/erd.md) |
-| D4 | Image → Result | sequence | مسار الصورة من التصوير لحد النتيجة | 6 lanes | [D4-image-to-result.md](../04-flows/D4-image-to-result.md) |
-| D5 | Offline Sync | sequence | إيه اللي بيحصل لما الشبكة تقطع وترجع | 5 lanes | [D5-offline-sync.md](../04-flows/D5-offline-sync.md) |
-| D6 | Telemetry | sequence | من الـ ESP32 node للداشبورد | 4 lanes | [D6-telemetry.md](../04-flows/D6-telemetry.md) |
-| D7 | AI Agent | sequence | مسار سؤال الشات والـ disclaimer | 5 lanes | [D7-ai-agent.md](../04-flows/D7-ai-agent.md) |
-| D8 | Sync Lifecycle | stateDiagram | الحالات الخمسة والانتقالات بينهم | 5 حالات، 9 انتقالات | [D8-sync-state-machine.md](../04-flows/D8-sync-state-machine.md) |
-| D13 | Deployment | flowchart | إيه اللي بيشتغل فين | 7 عناصر | [deployment.md](../06-cross-cutting/deployment.md) |
+| D1 | System Context (C4 L1) | flowchart | Who uses the system and what it talks to from outside | 7 outside the boundary + 3 inside | [context.md](context.md) |
+| D2 | Containers (C4 L2) | flowchart | The large parts inside the system, and how they map to I1-I10 | 12 elements (limit 12) | [overview.md](overview.md) |
+| D3 | ERD | erDiagram | The shape of the data and how the tables relate | 10 tables, 11 relationships | [erd.md](../02-data/erd.md) |
+| D4 | Image → Result | sequence | The image path from capture to result | 6 lanes | [D4-image-to-result.md](../04-flows/D4-image-to-result.md) |
+| D5 | Offline Sync | sequence | What happens when the network drops and comes back | 5 lanes | [D5-offline-sync.md](../04-flows/D5-offline-sync.md) |
+| D6 | Telemetry | sequence | From the ESP32 node to the dashboard | 4 lanes | [D6-telemetry.md](../04-flows/D6-telemetry.md) |
+| D7 | AI Agent | sequence | The chat question path and the disclaimer | 5 lanes | [D7-ai-agent.md](../04-flows/D7-ai-agent.md) |
+| D8 | Sync Lifecycle | stateDiagram | The five states and the transitions between them | 5 states, 9 transitions | [D8-sync-state-machine.md](../04-flows/D8-sync-state-machine.md) |
+| D13 | Deployment | flowchart | What runs where | 7 elements | [deployment.md](../06-cross-cutting/deployment.md) |
 
-الترقيم فيه فراغ (D9–D12) بالقصد: دول رسمات جوه الـ tracks ولسه مش مكتوبة، والسبب في آخر الصفحة.
+The numbering has a gap (D9-D12) on purpose: those are diagrams inside the tracks and are not written yet, and the reason is at the bottom of this page.
 
-## الألوان
+## The colours
 
-| اللون | الكود | معناه |
+| Colour | Code | What it means |
 | :-- | :-- | :-- |
-| أزرق | `#DCEBFF` | Flutter: الـ App والـ Local DB والكاميرا (الكاميرا جوه الـ App) |
-| أخضر | `#DDF3E1` | Backend: الـ Backend والـ Database والـ Object Store، والداتا في الـ ERD |
-| برتقالي | `#FFE8CC` | AI: الـ AI Service والـ AI Agent |
-| بنفسجي | `#EBDDF7` | Embedded: الـ ESP32 Node |
-| رمادي | `#EEEEEE` | أشخاص وأنظمة خارجية |
-| أحمر | `#FBE3E3` | حالة فشل (D8 بس) |
+| Blue | `#DCEBFF` | Flutter: the App, the Local DB and the camera (the camera is inside the App) |
+| Green | `#DDF3E1` | Backend: the Backend, the Database and the Object Store, and the data in the ERD |
+| Orange | `#FFE8CC` | AI: the AI Service and the AI Agent |
+| Purple | `#EBDDF7` | Embedded: the ESP32 Node |
+| Grey | `#EEEEEE` | People and external systems |
+| Red | `#FBE3E3` | A failure state (D8 only) |
 
-اللون مكتوب جوه الرسمة نفسها: الـ flowcharts بـ `classDef`، والـ sequence diagrams بـ `box` حوالين الـ lanes، والـ state diagram بـ `classDef`، والـ ERD بـ `themeVariables`. كلهم بنفس القيم اللي فوق، فأي رسمة جديدة تاخد نفس الستة.
+The colour is written inside the diagram itself: the flowcharts with `classDef`, the sequence diagrams with `box` around the lanes, the state diagram with `classDef`, and the ERD with `themeVariables`. All of them use the same values as above, so any new diagram takes the same six.
 
-## إزاي تعدّل رسمة
+## How to edit a diagram
 
-1. افتح ملفها من الجدول فوق — من GitHub أو من النسخة اللي عندك.
-2. عدّل الكود اللي جوه الرسمة — اللي بين سطر البداية وسطر الإغلاق بتاعها. ده نص عادي، مش صورة.
-3. اعمل commit. جيت هاب بيرسمها من جديد لوحده.
+1. Open its file from the table above, from GitHub or from the copy you have.
+2. Edit the code inside the diagram, the part between its opening line and its closing line. It is plain text, not an image.
+3. Commit. GitHub re-renders it on its own.
 
-مفيش خطوة تصدير ومفيش ملف صورة بيتحدث. الصورة للسلايدات بتتصدّر من نفس الـ block وقت الحاجة.
+There is no export step and no image file being updated. The image for slides is exported from the same block when it is needed.
 
-## رسمات كانت موجودة كـ PNG ولسه مش في الـ SDD (7)
+## Diagrams that existed as PNG and are not in the SDD yet (7)
 
-| الرسمة | هي إيه | ليه مش في الـ SDD |
+| Diagram | What it is | Why it is not in the SDD |
 | :-- | :-- | :-- |
-| D3B — Class Diagram | نفس الجداول بشكل كلاسات UML | مكررة على D3: موديل واحد برسمتين بيتباعدوا مع الوقت، والـ ERD هو النسخة الوحيدة |
-| UC — Use Case | الـ 5 use cases (UC-01..UC-05، وخمسهم ليهم مواصفات في `08-Use-Cases/use-case-specifications/`) | دي بتاعة الـ PRD: الكتالوج والمواصفات في `08-Use-Cases/`، والـ SDD مش بيرسم متطلبات |
-| ACT — Detection Activity | مسار الصورة كـ activity بـ 9 actions و3 قرارات | نفس مسار D4 + D8 بالظبط |
-| D9 — Flutter Layers | Presentation / Domain / Data + الـ sync queue | مش مكتوبة بقرار (في `../README.md`): ملك Flutter track |
-| D10 — AI Pipeline | dataset → training → evaluation → weights → inference | ملك AI track، ومعلقة على OQ-4 |
-| D11 — Firmware Cycle | wake → read → POST → sleep | ملك Embedded track، ومعلقة على OQ-6 |
-| D12 — Backend Components | routers / services / repositories + الـ worker | ملك Backend track |
+| D3B — Class Diagram | The same tables as UML classes | Duplicates D3: one model in two diagrams drifts apart over time, and the ERD is the only version |
+| UC — Use Case | The 5 use cases (UC-01..UC-05, all five with specifications in `08-Use-Cases/use-case-specifications/`) | These belong to the PRD: the catalogue and the specifications are in `08-Use-Cases/`, and the SDD does not draw requirements |
+| ACT — Detection Activity | The image path as an activity with 9 actions and 3 decisions | Exactly the D4 + D8 path |
+| D9 — Flutter Layers | Presentation / Domain / Data + the sync queue | Not written, by decision (in `../README.md`): owned by the Flutter track |
+| D10 — AI Pipeline | dataset → training → evaluation → weights → inference | Owned by the AI track, and depends on OQ-4 |
+| D11 — Firmware Cycle | wake → read → POST → sleep | Owned by the Embedded track, and depends on OQ-6 |
+| D12 — Backend Components | routers / services / repositories + the worker | Owned by the Backend track |
 
-D9–D12 مش متروكين نسيان: كل واحد فيهم بيترسمه صاحب الـ track بعد ما الـ contracts تستقر. لما يتكتبوا، مكانهم في جدول الرسمات فوق.
+D9-D12 are not left out by neglect: each one is drawn by its track owner once the contracts settle. When they are written, their place is in the diagram table above.
 
-## قواعد الرسم
+## Drawing rules
 
-- سهم متصل = Confirmed في الـ PRD أو Resolved بقرار. سهم متقطع = TBD.
-- كل رسمة أقل من 25 عنصر، والـ containers في الرسمة الواحدة 12 كحد أقصى (D2 هو اللي بيوصلهم، والسبب في `../06-cross-cutting/deployment.md`). الـ sequence diagram بين 5 و7 lanes.
-- تحت كل رسمة سطر **Legend** بيشرح الألوان والأسهم.
-- الأسماء زي ما هي في «الأسماء الثابتة» في `../README.md`.
+- A solid arrow = Confirmed in the PRD or Resolved by a decision. A dashed arrow = TBD.
+- Every diagram is under 25 elements, and the containers in one diagram are 12 at most (D2 is the one that reaches it, and the reason is in `../06-cross-cutting/deployment.md`). A sequence diagram is between 5 and 7 lanes.
+- Under every diagram there is a **Legend** line explaining the colours and the arrows.
+- The names are as they are in the "Fixed names" section of `../README.md`.

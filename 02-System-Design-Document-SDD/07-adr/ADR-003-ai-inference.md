@@ -2,47 +2,47 @@
 Status: Proposed     Date: 2026-12-01     Owner: AI     Version: 0.1
 PRD refs: OQ-4, CAP-AI-01..05, FR-SYNC-05, FR-MON-04
 
-> ده اقتراح مش قرار. الفريق هو اللي يوافق عليه.
+> This is a proposal, not a decision. The team is what approves it.
 
-## السياق
+## Context
 
-الـ PRD مؤكد إن الـ inference بيتم على الـ Backend (CAP-AI-01) ومش على الموبايل. الموديل النهائي (YOLOv8 candidate) والـ taxonomy والـ datasets ونسب الدقة ومكان الـ GPU لسه TBD (CAP-AI-05, OQ-4). الفريق فيه مهندسين AI اتنين بيقارنوا الموديلات. الـ Backend لازم يتعامل مع حاجة ثابتة مهما كان الموديل.
+The PRD confirms that inference runs on the Backend (CAP-AI-01), not on the phone. The final model (YOLOv8 is the candidate), the taxonomy, the datasets, the accuracy figures and the GPU location are all still TBD (CAP-AI-05, OQ-4). The team has two AI engineers comparing models. The Backend has to deal with something fixed whatever the model turns out to be.
 
-## الخيارات
+## Options
 
-**A. Server-side بس، endpoint واحد بـ contract ثابت (الصورة ← class + bbox + confidence)، والموديل يتغير ورا الـ contract**
-- الـ Backend والـ Flutter مش بيتأثروا بتغيير الموديل. الـ AI team بيقارن بحرية.
-- لازم نكتب الـ contract (I4) قبل ما الموديل يخلص.
+**A. Server-side only, one endpoint with a fixed contract (image in, class plus bbox plus confidence out), with the model changing behind the contract**
+- The Backend and Flutter are unaffected by a model change. The AI team compares freely.
+- The contract (I4) has to be written before the model is finished.
 
-**B. نقرر الموديل الأول (YOLOv8) ونبني الـ contract حواليه**
-- أسرع في البداية.
-- لو الموديل اتغير، الـ contract والـ Backend ممكن يتغيروا. وده بيحوّل OQ-4 لقرار ضمني.
+**B. Decide the model first (YOLOv8) and build the contract around it**
+- Faster at the start.
+- If the model changes, the contract and the Backend may have to change. That also turns OQ-4 into an implicit decision.
 
-**C. On-device inference على الموبايل**
-- مخالف للـ PRD (CAP-AI-01، FR-SYNC-05). مرفوض.
+**C. On-device inference on the phone**
+- Against the PRD (CAP-AI-01, FR-SYNC-05). Rejected.
 
-## القرار المقترح (التوصية)
+## Proposed decision (recommendation)
 
-**الخيار A.**
+**Option A.**
 
-1. الـ inference على الـ server بس. مفيش موديل على الموبايل.
-2. **endpoint واحد**: صورة داخلة ← `label` + `confidence` + `bbox` خارجين (`contracts/I4-ai-inference.md`). bbox مسموح null.
-3. **الموديل مفتوح**: YOLOv8 (مرشح الـ PRD) أو YOLOv11 أو غيره. الـ AI team بيقارنهم على **mAP** بنفس validation split، وبيقرر. القرار ده يتسجّل في ADR منفصل بعد القياس. ADR ده **مبيختارش** الموديل.
-4. الـ Backend بيعامل `label` كـ string مفتوح و`model_version` كـ string. مفيش enum أمراض في الـ API (OQ-4).
-5. **الاستضافة (مقترح v1)**: الـ AI Service module جوه نفس الـ container (D13). لو اتفصل بعدين، بيبقى `POST /infer` داخلي بنفس الـ contract. CPU أو GPU لسه TBD.
+1. Inference runs on the server only. No model on the phone.
+2. **One endpoint**: an image in, `label` plus `confidence` plus `bbox` out (`contracts/I4-ai-inference.md`). bbox may be null.
+3. **The model is open**: YOLOv8 (the PRD candidate), YOLOv11, or another. The AI team compares them on **mAP** over the same validation split and decides. That decision is recorded in its own ADR after measurement. This ADR **does not choose** the model.
+4. The Backend treats `label` as an open string and `model_version` as a string. There is no disease enum in the API (OQ-4).
+5. **Hosting (v1 proposal)**: the AI Service is a module in the same container (D13). If it is split out later it becomes an internal `POST /infer` with the same contract. CPU or GPU is still TBD.
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- الـ contract ثابت فالـ Flutter والـ Backend يشتغلوا قبل ما الموديل يجهز (ممكن mock للـ AI Service).
-- تغيير الموديل = تغيير `model_version` فقط.
+**Positive**
+- The contract is fixed, so Flutter and the Backend can work before the model is ready; the AI Service can be mocked.
+- Changing the model changes only `model_version`.
 
-**سلبية / بنتحملها**
-- الـ inference على CPU جوه الـ container ممكن يبقى بطيء. لازم نقيس زمنه بالموديل المختار قبل ما نقفل الـ hosting.
-- ملف الموديل جوه الـ container image أو بيتحمّل وقت الـ startup. حجمه بيأثر على الـ cold start.
-- `bbox` nullable يعني الـ UI لازم يتعامل مع غياب الـ box (CAP-AI-03 "لو مدعوم").
-- "healthy" كـ class أو "no finding" كـ predictions فاضية: قرار الـ taxonomy (OQ-4).
+**Negative, and accepted**
+- Inference on CPU inside the container may be slow. Its time has to be measured with the chosen model before the hosting choice is closed.
+- The model file lives in the container image or is downloaded at startup. Its size affects cold start.
+- `bbox` being nullable means the UI has to handle a missing box (CAP-AI-03, "if supported").
+- "Healthy" as a class, or "no finding" as empty predictions, is a taxonomy decision (OQ-4).
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-001 (الـ container)، ADR-002 (الصور اللي بتدخل).
+ADR-001 (the container), ADR-002 (the images coming in).

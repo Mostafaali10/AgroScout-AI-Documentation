@@ -1,34 +1,34 @@
 # I2: Backend → App (Results delivery)
 Status: Draft    Owner: Backend    Version: 0.2.0 (contract)
-Updated: 2026-12-03 (القراءات القريبة في تفاصيل التشخيص، FR-HIST-01)
+Updated: 2026-12-03 (nearby readings in the detection detail, FR-HIST-01)
 PRD refs: FR-MON-04, FR-MAP-02/03, FR-HIST-01..03, CAP-AI-04, FR-SYNC-03, FR-DASH-02/03, NFR-SAFE-01
 
-## الغرض
+## Purpose
 
-الـ App يعرف حالة كل صورة ويستلم النتيجة وmap markers. المحتوى Confirmed. طريقة التوصيل اتحسمت (2026-12-01): **الـ App بيقرا من الـ Backend بـ polling**.
+The App learns the status of every image and receives the result and the map markers. The content is Confirmed. Delivery was settled on 2026-12-01: **the App reads from the Backend by polling**.
 
-## القرار الحالي في الـ contract
+## The current decision in this contract
 
-الـ contract بيعرّف **pull endpoints بس**، والـ App هو اللي بيسأل. القرار (ADR-006):
+The contract defines **pull endpoints only**, and the App is the one asking. The decision (ADR-006):
 
-- شاشة "live monitoring" بتعمل polling للـ Backend **كل 10 لـ 15 ثانية**. **مفيش websockets.**
-- النتيجة بتتقرا من الـ Backend (App ← Backend ← App). الصور مبتتبعتش App لـ App.
-- Websockets أو MQTT مؤجّلين، وبيبقوا مهمين بس لو live video من الدرون دخل النطاق (OQ-8 بيخليه برّه الإصدار الأول).
-- Firebase push اختياري كـ fallback بس (ADR-007). لو اتفعّل بيبعت إشارة والـ App يعمل نفس الـ GET.
-- فترة الـ polling لنتيجة الـ detection نفسها (برّه شاشة المراقبة) لسه TBD (Flutter + Backend).
+- The live monitoring screen polls the Backend **every 10 to 15 seconds**. **No websockets.**
+- The result is read from the Backend (App to Backend to App). Images are never sent App to App.
+- Websockets and MQTT are deferred, and become relevant only if live drone video enters scope (OQ-8 keeps it out of the first release).
+- Firebase push is an optional fallback only (ADR-007). If enabled it sends a signal and the App makes the same GET.
+- The polling interval for the detection result itself, outside the monitoring screen, is still TBD (Flutter + Backend).
 
-## الـ Endpoints
+## Endpoints
 
-| Endpoint | بيرجّع | PRD |
+| Endpoint | Returns | PRD |
 | :-- | :-- | :-- |
-| `GET /api/v1/detections/{id}` | الحالة + النتيجة + `nearby_readings` (قراءات نفس الحقل في نافذة حول `captured_at`) | FR-SYNC-03, FR-MON-04, FR-HIST-01 |
-| `GET /api/v1/farms/{farm_id}/map-markers` | markers للـ detections اللي ليها GPS | FR-MAP-02 |
-| `GET /api/v1/farms/{farm_id}/dashboard` | آخر detections وآخر sensor readings | FR-DASH-02/03 |
-| `GET /api/v1/fields/{field_id}/sensor-readings/latest` | آخر قراءة لكل node (الـ Live monitoring بتعمل polling عليه كل 10 لـ 15 ثانية) | FR-MON-01/02 |
+| `GET /api/v1/detections/{id}` | status + result + `nearby_readings` (readings of the same field in a window around `captured_at`) | FR-SYNC-03, FR-MON-04, FR-HIST-01 |
+| `GET /api/v1/farms/{farm_id}/map-markers` | markers for detections that carry GPS | FR-MAP-02 |
+| `GET /api/v1/farms/{farm_id}/dashboard` | the latest detections and the latest sensor readings | FR-DASH-02/03 |
+| `GET /api/v1/fields/{field_id}/sensor-readings/latest` | the latest reading per node (what live monitoring polls every 10 to 15 seconds) | FR-MON-01/02 |
 
-> **TBD-RISK-01 (placeholder):** الـ PRD بيطلب sensor-derived risk ratio في الـ dashboard، ولسه مش متصمم. مفيش endpoint ولا حقل ليه في الـ contract دلوقتي، والشكل والـ scale مفتوحين. التفاصيل في `00-overview/scope-and-drivers.md`.
+> **TBD-RISK-01 (placeholder):** the PRD asks for a sensor-derived risk ratio on the dashboard, and it is not designed yet. There is no endpoint and no field for it in this contract today; shape and scale are open. Details in `00-overview/scope-and-drivers.md`.
 
-## مثال: نجاح (completed)
+## Example: success (completed)
 
 ```json
 {
@@ -46,30 +46,30 @@ PRD refs: FR-MON-04, FR-MAP-02/03, FR-HIST-01..03, CAP-AI-04, FR-SYNC-03, FR-DAS
 }
 ```
 
-`example_label` مثال شكلي. أسماء الأمراض مفتوحة (OQ-4). نص الـ `disclaimer` فوق مثال شكلي كمان (النص النهائي TBD، AI + Flutter)؛ اللي مثبت إنه **مش فاضي** لما `status = completed`.
+`example_label` is a placeholder. Disease names are open (OQ-4). The `disclaimer` text above is a placeholder too (the final text is TBD, AI + Flutter). What is fixed is that it is **not empty** when `status = completed`. The string is left in Arabic on purpose: it is a specimen of user-facing text, and its language depends on NFR-USE-01, which is still Proposed.
 
-## مثال: marker
+## Example: marker
 
 ```json
 { "detection_id": "0b9f6c4e-5f0c-4c1e-9d55-6a1d1d0a7a01", "field_id": "5a2f2a4e-8f0b-4a3c-9a54-0e1d6f1c2b33", "lat": 29.0661, "lon": 31.0994, "disease_label": "example_label", "confidence": 0.87, "captured_at": "2026-12-01T09:30:12Z" }
 ```
 
-## مثال: فشل
+## Example: failure
 
 ```json
 { "id": "0b9f6c4e-5f0c-4c1e-9d55-6a1d1d0a7a01", "status": "failed", "failure_code": "INFERENCE_FAILED", "predictions": [] }
 ```
 
-## قواعد
+## Rules
 
-1. `status` على الـ server واحد من `processing`, `completed`, `failed`. الحالتين `pending_upload` و`uploading` بتتولّد في الـ App بس.
-2. صورة من غير GPS مبتظهرش في map-markers لكن بتظهر في History.
-3. الـ App مبيعرضش تشخيص إلا لما `status` = `completed` (FR-SYNC-05).
-4. **`disclaimer` جزء من الـ Detection نفسه** (2026-12-02، NFR-SAFE-01). أي رد فيه detection مكتمل بيجي معاه النص، فالـ App بيعرضه في شاشة تفاصيل التشخيص من غير ما يبني نص من عنده. `null` وهو `processing` أو `failed`.
-5. الـ MapMarker **مفيهوش** `disclaimer`: الماركر ملخص، والضغط عليه بيفتح تفاصيل الـ detection اللي فيها النص (AC-02.3).
-6. الـ `200` اللي بيرجع `completed` في retry (I1) معناه إن النتيجة موجودة، بس العنصر في الـ App لسه بيمر بـ `processing` الأول (D8).
-7. **القراءات القريبة مش رابط مخزّن** (2026-12-03، FR-HIST-01). `GET /detections/{id}` بيرجع `nearby_readings`: قراءات نفس الحقل اللي `recorded_at` بتاعها جوه النافذة `[from, to]`، والنافذة الافتراضية `captured_at` ± 30 دقيقة. الاستعلام بيحصل وقت الطلب على `(field_id, recorded_at)`، ومفيش أي عمود بيربط قراءة بتشخيص (ADR-006، OQ-3). لو مفيش قراءات في النافذة بيرجع مصفوفة فاضية مش `null`، والتطبيق بيعرض القسم فاضي.
+1. `status` on the server is one of `processing`, `completed`, `failed`. The two states `pending_upload` and `uploading` are produced in the App only.
+2. An image with no GPS does not appear in map-markers, but it does appear in History.
+3. The App shows no diagnosis unless `status` is `completed` (FR-SYNC-05).
+4. **`disclaimer` is part of the detection itself** (2026-12-02, NFR-SAFE-01). Every response that carries a completed detection carries the text with it, so the App displays it on the detection detail screen without composing any text of its own. It is `null` while `processing` or `failed`.
+5. The MapMarker does **not** carry `disclaimer`: a marker is a summary, and tapping it opens the detection detail that holds the text (AC-02.3).
+6. The `200` that returns `completed` on a retry (I1) means the result exists, but the item in the App still passes through `processing` first (D8).
+7. **Nearby readings are not a stored link** (2026-12-03, FR-HIST-01). `GET /detections/{id}` returns `nearby_readings`: the readings of the same field whose `recorded_at` falls inside the window `[from, to]`, defaulting to `captured_at` ± 30 minutes. The query runs at request time on `(field_id, recorded_at)`, and no column links a reading to a detection (ADR-006, OQ-3). With no readings in the window it returns an empty array, not `null`, and the App shows the section empty.
 
-## الـ TBDs
+## TBDs
 
-فترة الـ polling لنتيجة الـ detection. هل "no finding" معناها صحي؟ (OQ-4).
+The polling interval for the detection result. Whether "no finding" means healthy (OQ-4).

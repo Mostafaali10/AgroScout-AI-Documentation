@@ -1,12 +1,12 @@
 # D4: Image → Result
 Status: Draft    Owner: Flutter + Backend + AI    Version: 0.3
-Updated 2026-12-01 (OQ-1/2/3) و2026-12-02 (disclaimer على الـ detection) و2026-12-03 (ألوان الـ lanes)
+Updated 2026-12-01 (OQ-1/2/3), 2026-12-02 (disclaimer on the detection) and 2026-12-03 (lane colours)
 PRD refs: FR-CAM-01..03, FR-SYNC-03/05, FR-MON-04, CAP-AI-01..04, NFR-REL-01/02
 Integrations: I1, I2, I4
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-مين بيعمل إيه، وبأنهي ترتيب، من لحظة التصوير لحد ما النتيجة تظهر؟
+Who does what, in what order, from the moment of capture to the moment the result appears?
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
@@ -40,32 +40,32 @@ sequenceDiagram
   Note over App,Backend: failure: status failed, App retries with the same client_uuid
 ```
 
-**Legend**: سهم متصل = Confirmed. الحالات بين الأقواس هي حالات D8. اللون: أزرق = Flutter (الـ App)، أخضر = Backend (الـ Backend والـ Database والـ Object Store)، برتقالي = AI (الـ AI Service). الـ polling في I2 هو القرار (2026-12-01). الصورة بتروح App ← Backend والنتيجة بتتقرا من الـ Backend.
+**Legend**: solid arrow = Confirmed. The states in brackets are the D8 states. Colour: blue = Flutter (the App), green = Backend (the Backend, the Database and the Object Store), orange = AI (the AI Service). Polling on I2 is the decision (2026-12-01). The image goes App to Backend, and the result is read back from the Backend.
 
-PRD refs: فوق. Owner: Flutter + Backend + AI. عدد الـ lanes: 6 (الحد 7).
+PRD refs: above. Owner: Flutter + Backend + AI. Lane count: 6, against a maximum of 7.
 
-## الخطوات
+## The steps
 
-1. الـ App بيكتب الصورة والـ metadata في Local DB **قبل** أي إرسال (NFR-REL-01). الحالة `pending_upload`.
-2. الـ App بيرفع الصورة (I1). الحالة `uploading`.
-3. الـ Backend بيدوّر على `client_uuid`. لو موجود بيرجّع السجل الموجود (200) من غير تكرار. لو مش موجود بيخزّن الصورة وبيعمل السجل بحالة `processing` وبيرد `202`.
-4. الـ worker (جوه الـ Backend) بيستدعي الـ AI Service (I4) بعد الرد، فالـ upload ميتعلّقش على الـ inference.
-5. النتيجة بتتخزن في `detections` (`predictions`, `disease_label`, `confidence`, `model_version`, `disclaimer`) والحالة `completed`. الـ `disclaimer` بيتكتب من ثابت واحد في الـ Backend (`DISCLAIMER_TEXT`) في نفس الـ update، ومستحيل يسيب سجل `completed` من غيره (CHECK في الـ schema). **مفيش أي ربط بين الـ detection وأي sensor reading**: الـ sensors stream مستقل تماماً عن الصور (OQ-3، ADR-006).
-6. الـ App بيجيب النتيجة (I2). الـ `disclaimer` جاي جوه الـ Detection نفسه، فالـ App بيعرضه على شاشة تفاصيل التشخيص زي ما هو (NFR-SAFE-01). مفيش نسخة تانية من النص في الـ App، عشان أي تغيير في النص يحصل في مكان واحد.
+1. The App writes the image and its metadata to the Local DB **before** anything is sent (NFR-REL-01). Status `pending_upload`.
+2. The App uploads the image (I1). Status `uploading`.
+3. The Backend looks for the `client_uuid`. If it exists it returns the existing record (200) and creates nothing. If not, it stores the image, creates the record as `processing` and answers `202`.
+4. The worker inside the Backend calls the AI Service (I4) after that answer, so the upload never hangs on inference.
+5. The result is stored in `detections` (`predictions`, `disease_label`, `confidence`, `model_version`, `disclaimer`) with status `completed`. The `disclaimer` is written from one constant in the Backend (`DISCLAIMER_TEXT`) in the same update, and a `completed` record cannot exist without it because of a CHECK constraint. **No link exists between a detection and any sensor reading**: the sensor stream is fully independent of images (OQ-3, ADR-006).
+6. The App fetches the result (I2). The `disclaimer` arrives inside the detection itself, so the App displays it on the detection detail screen as it stands (NFR-SAFE-01). There is no second copy of the text in the App, so a change to the text happens in one place.
 
-## الأخطاء
+## Failures
 
-| الحالة | اللي بيحصل |
+| Case | What happens |
 | :-- | :-- |
-| مفيش شبكة وقت الرفع | الـ App يفضل `pending_upload`. D5 |
-| الـ Backend مات بعد التخزين والـ App ماخدش رد | الـ App يعيد بنفس `client_uuid`، الـ Backend يرجّع السجل. مفيش تكرار |
-| الـ AI Service فشل أو timeout | `status = failed` مع `failure_code`. الـ App يعيد الـ POST بنفس `client_uuid` فالـ Backend يعيد الـ inference على الصورة المخزّنة |
-| صورة بدون GPS | تتحفظ وتظهر في History، ومتظهرش على الخريطة |
+| No network at upload time | The App stays `pending_upload`. See D5 |
+| The Backend dies after storing and the App gets no answer | The App retries with the same `client_uuid`, and the Backend returns the record. Nothing is duplicated |
+| The AI Service fails or times out | `status = failed` with a `failure_code`. The App re-sends the POST with the same `client_uuid`, and the Backend reruns inference on the stored image |
+| An image with no GPS | It is stored and appears in History, and does not appear on the map |
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-فترة الـ polling لنتيجة الـ detection، الـ timeout للـ inference، الحجم الأقصى للصورة، الموديل (OQ-4).
+The polling interval for the detection result, the inference timeout, the maximum image size, the model (OQ-4).
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001، ADR-003.
+ADR-001, ADR-003.

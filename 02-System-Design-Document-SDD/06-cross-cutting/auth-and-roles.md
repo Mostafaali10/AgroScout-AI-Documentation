@@ -1,79 +1,78 @@
 # Auth and Roles
 Status: Draft    Owner: Backend    Version: 0.5
-Updated: 2026-12-03 (دور التعيين بقى `AssignmentRole` بتلات قيم والـ owner مش بيتعين، ومراجعة التشخيص خرجت من v1، ودورة تأكيد الإيميل اتقفلت بـ `POST /auth/email-verification/confirm`)
+Updated: 2026-12-03 (the assignment role became `AssignmentRole` with three values and `owner` cannot be assigned, detection review left v1, and the email-verification loop was closed by `POST /auth/email-verification/confirm`)
 PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-05, FR-FRM-06, FR-MON-06, §4 F19 (Proposed), `03-Users-and-Roles/user-roles.md`, NFR-REL-01
 
-## الغرض
+## Purpose
 
-مين يقدر يعمل إيه، وإزاي الـ Backend بيعرف المستخدم. الـ PRD ما حددش تقنية للـ auth. الـ Backend FastAPI (ADR-005) والـ auth الأساسي عليه. المقترح هنا (JWT) جاي من ADR-001 وحالته لسه Proposed. Firebase fallback اختياري بس (تحت). الأدوار نفسها حالتها Proposed في الـ PRD (§4 F19).
+Who can do what, and how the Backend identifies the user. The PRD set no authentication technology. The Backend is FastAPI (ADR-005) and carries the primary auth. The proposal here (JWT) comes from ADR-001 and is still Proposed. Firebase is an optional fallback only (below). The roles themselves are Proposed in the PRD (§4 F19).
 
-## الـ authentication (مقترح، ADR-001)
+## Authentication (proposed, ADR-001)
 
-| الموضوع | المقترح |
+| Topic | Proposal |
 | :-- | :-- |
-| تسجيل الدخول | email + password (`POST /auth/login`) |
-| الـ tokens | access token قصير العمر + refresh token أطول. الاتنين JWT. مدد الصلاحية TBD (Backend owner) |
-| الـ password | بيتخزّن كـ hash بطيء بـ salt. الخوارزمية يختارها الـ Backend owner |
-| Logout (FR-SETT-04) | `POST /auth/logout` بيزوّد `users.token_version`. أي refresh token قديم بيبقى مرفوض. الـ access token بيفضل صالح لحد ما ينتهي (قصير). الـ App بيمسح الـ tokens من الجهاز |
-| سر التوقيع | environment variable في الـ container، مش في الـ repo |
-| ESP32 Node | `X-Node-Key` في الـ header. المفتاح بيتولّد وقت تسجيل الـ node ويتعرض مرة واحدة. بيتخزّن hash بس (`sensor_nodes.node_key_hash`). I3 بروتوكوله اتحسم (HTTP REST POST، ADR-006). آلية الـ `X-Node-Key` جاية من ADR-002 وحالتها لسه Proposed |
-| AI Service / AI Agent | داخليين. مش بيتعرضوا للإنترنت. بيتكلموا مع الـ Backend بس |
-| الصور | مفيش روابط عامة. `GET /detections/{id}/image` محتاج token وعضوية |
-| Transport | HTTPS بس |
+| Sign-in | email plus password (`POST /auth/login`) |
+| Tokens | A short-lived access token plus a longer refresh token, both JWT. Lifetimes TBD (Backend owner) |
+| Password | Stored as a slow salted hash. The algorithm is the Backend owner's choice |
+| Logout (FR-SETT-04) | `POST /auth/logout` increments `users.token_version`. Any old refresh token is then rejected. The access token stays valid until it expires, which is short. The App clears the tokens from the device |
+| Signing secret | An environment variable in the container, never in the repo |
+| ESP32 Node | `X-Node-Key` in the header. The key is generated when the node is registered and shown once. Only its hash is stored (`sensor_nodes.node_key_hash`). The I3 protocol is settled (HTTP REST POST, ADR-006); the `X-Node-Key` mechanism comes from ADR-002 and is still Proposed |
+| AI Service / AI Agent | Internal. Never exposed to the internet. They talk to the Backend only |
+| Images | No public links. `GET /detections/{id}/image` needs a token and membership |
+| Transport | HTTPS only |
 
-### الـ offline والـ tokens (FR-AUTH-08)
+### Offline and tokens (FR-AUTH-08)
 
-الـ App ممكن يفضل offline أيام. لما الشبكة ترجع، الـ access token غالباً منتهي. الـ App يعمل refresh الأول. لو الـ refresh كمان منتهي أو اتبطّل، العناصر تفضل `pending_upload` والمستخدم يعمل login. **أي صورة متتمسحش بسبب الـ token** (NFR-REL-01). الـ queue في Local DB مرتبط بـ `user_id`، فلو مستخدم تاني سجّل دخول على نفس الجهاز، مبيرفعش عناصر المستخدم الأول بحسابه. تفاصيل ده على Flutter track.
+The App can stay offline for days. When the network returns, the access token is usually expired. The App refreshes first. If the refresh is also expired or revoked, the items stay `pending_upload` and the user logs in again. **No image is ever deleted because of a token** (NFR-REL-01). The queue in the Local DB is bound to a `user_id`, so if a different user signs in on the same device they do not upload the first user's items under their own account. The detail of that belongs to the Flutter track.
 
-الأربع نقط اللي FR-AUTH-08 بيطلبها، كل واحدة بمكانها:
+The four points FR-AUTH-08 asks for, each in its place:
 
-1. **مستخدم دخل قبل كده بيوصل للداتا المخزنة بتوكن منتهي.** الـ App بيفتح على الـ Local DB (الداشبورد، الحقول، التشخيصات المحفوظة) من غير ما يستنى الشبكة، وبيعرض مؤشر offline ووقت آخر sync. الـ token المنتهي ميمنعش العرض، بيمنع بس أي طلب جديد.
-2. **مفيش ادعاء إن الـ session أونلاين وهي لأ.** كل شاشة بتقرا من الـ Local DB بيظهر عليها مؤشر الاتصال، والـ queue بيتعرض بحالته الحقيقية (`pending_upload` مش «تم»). لو الـ refresh فشل، الحالة تفضل offline صريحة لحد ما الـ login يتم.
-3. **الصلاحيات بتتراجع على السيرفر عند أول sync.** أول طلب بعد الرجوع بيمر على نفس فحص الهوية والعضوية (تحت). لو المستخدم اتشال من المزرعة، الطلبات بترجع `404` والـ farm بتتشال من الجهاز، والعناصر اللي في الـ queue بتتعلم `failed` بسبب محلي `membership_revoked` ومبتتحولش لـ `synced`. مفيش sync صامت لداتا مزرعة المستخدم بقى بره فيها.
-4. **مفيش داتا حساب بتتسرب لحساب تاني.** كل صف محلي مربوط بـ `user_id`، والـ queue مقفولة على صاحبها، والـ logout والـ reset بيمسحوا داتا الحساب المحلية. الـ `active_farm_id` على الـ Backend بيتقرا بعد الـ login، فمستخدم تاني على نفس الجهاز بيشوف مزارعه هو بس.
+1. **A user who signed in earlier reaches the stored data with an expired token.** The App opens on the Local DB (dashboard, fields, saved detections) without waiting for the network, and shows an offline marker plus the last sync time. An expired token does not block display; it only blocks new requests.
+2. **Nothing claims the session is online when it is not.** Every screen that reads from the Local DB carries the connection marker, and the queue shows its real state (`pending_upload`, not "done"). If the refresh fails, the state stays explicitly offline until the login completes.
+3. **Permissions are re-checked on the server at the first sync.** The first request after the network returns goes through the same identity and membership check (below). If the user was removed from the farm, requests return `404`, the farm is dropped from the device, and the queued items are marked `failed` with the local reason `membership_revoked` rather than being turned into `synced`. There is no silent sync of farm data for a user who is no longer in that farm.
+4. **No account data leaks into another account.** Every local row is bound to a `user_id`, the queue is locked to its owner, and logout and reset clear the local account data. `active_farm_id` is read from the Backend after login, so a second user on the same device sees only their own farms.
 
-## دورة حياة الـ session (FR-AUTH-01..04)
+## Session lifecycle (FR-AUTH-01..04)
 
-الـ PRD بقى فيه متطلبات auth رسمية (`FR-AUTH-01..08` في `FR-00-authentication.md`). الجدول ده بيوصل كل مطلب بالـ operation اللي بينفّذه، والوصف الكامل للسلوك جنبه:
+The PRD now carries formal auth requirements (`FR-AUTH-01..08` in `FR-00-authentication.md`). This table ties each requirement to the operation that implements it, with the behaviour beside it:
 
-| المطلب | الـ operation | السلوك |
+| Requirement | Operation | Behaviour |
 | :-- | :-- | :-- |
-| FR-AUTH-01 | `POST /auth/login` | `200` + `AuthTokens`. باسورد غلط ← `401 INVALID_CREDENTIALS` ومفيش أي refresh (المشكلة في البيانات مش في الـ token). الإيميل مش متأكد مبيوقفش الدخول |
-| FR-AUTH-02 | `POST /auth/register` | `201` + tokens: المستخدم داخل على طول، مفيش خطوة تأكيد قبل الدخول. إيميل مستخدم ← `409 EMAIL_ALREADY_REGISTERED` |
-| FR-AUTH-03 | `POST /auth/refresh` | توكنز جديدة. الـ App بيحاول refresh **مرة واحدة** على `401 UNAUTHENTICATED`. لو الـ refresh نفسه اترفض ← يمسح التوكنز ويرجّع لشاشة الدخول، ومفيش prompt للباسورد |
-| FR-AUTH-04 | `POST /auth/logout` | `204` + `users.token_version++` فكل refresh token قديم بيبقى مرفوض. الـ App بيمسح التوكنز من الجهاز |
-| FR-AUTH-05 | `POST /auth/email-verification/resend` + `POST /auth/email-verification/confirm` | تحت، في قسم لوحده |
-| FR-AUTH-06 | `POST /auth/password-reset/request` | `202` دايماً، موجود ولا لأ الإيميل |
-| FR-AUTH-07 | `POST /auth/password-reset/confirm` | `204`، أو `400 RESET_TOKEN_INVALID` |
-| FR-AUTH-08 | مفيش operation جديد | سلوك الـ App مع الـ session الأوفلاين، في قسم "الـ offline والـ tokens" تحت |
+| FR-AUTH-01 | `POST /auth/login` | `200` plus `AuthTokens`. A wrong password gives `401 INVALID_CREDENTIALS` and no refresh at all (the problem is the credentials, not the token). An unverified email does not block login |
+| FR-AUTH-02 | `POST /auth/register` | `201` plus tokens: the user is signed in immediately, with no verification step before entry. A taken address gives `409 EMAIL_ALREADY_REGISTERED` |
+| FR-AUTH-03 | `POST /auth/refresh` | New tokens. The App attempts a refresh **once** on `401 UNAUTHENTICATED`. If the refresh itself is rejected it clears the tokens and returns to the login screen, with no password prompt |
+| FR-AUTH-04 | `POST /auth/logout` | `204` plus `users.token_version++`, so every old refresh token is rejected. The App clears the tokens from the device |
+| FR-AUTH-05 | `POST /auth/email-verification/resend` plus `POST /auth/email-verification/confirm` | Below, in its own section |
+| FR-AUTH-06 | `POST /auth/password-reset/request` | `202` always, whether or not the address exists |
+| FR-AUTH-07 | `POST /auth/password-reset/confirm` | `204`, or `400 RESET_TOKEN_INVALID` |
+| FR-AUTH-08 | No new operation | The App's offline session behaviour, in the "Offline and tokens" section below |
 
-**ترتيب الـ App عند الفتح (FR-AUTH-03/08):** يقرا التوكنز من التخزين الآمن ← لو مفيش، شاشة الدخول ← لو الـ access token منتهي، refresh مرة ← يقرا `GET /farms/active` ← `404 NO_ACTIVE_FARM` معناها شاشة «معنديش مزرعة» ← لو مفيش شبكة، يعرض الـ Local DB بمؤشر offline ومايستناش.
+**The App's order of operations on open (FR-AUTH-03/08):** read the tokens from secure storage; with none, the login screen; if the access token is expired, refresh once; read `GET /farms/active`; `404 NO_ACTIVE_FARM` means the "no farm yet" screen; with no network, show the Local DB with the offline marker and wait for nothing.
 
-## تأكيد الإيميل (FR-AUTH-05، اتضاف 2026-12-02، ودورته اتقفلت 2026-12-03)
+## Email verification (FR-AUTH-05, added 2026-12-02, loop closed 2026-12-03)
 
-التأكيد **مش بوابة** على أي حاجة. المستخدم بيسجّل، بياخد session كاملة، وكل الوحدات مفتوحة. اللي بيحصل إن الـ App بيوري بانر غير معطّل ("أكد إيميلك") فيه زرار يبعت التنبيه تاني. لو الإيميل مجاش أو النت قطع، مفيش حاجة بتتعطل.
+Verification is **not a gate** on anything. The user registers, gets a full session, and every module is open. What happens is that the App shows a non-blocking banner ("verify your email") with a button that resends the notice. If the email never arrives or the network drops, nothing is blocked.
 
-| البند | السلوك |
+| Item | Behaviour |
 | :-- | :-- |
-| التنبيه | `POST /auth/email-verification/resend`، `x-roles: authenticated` |
-| الرد | `202` دايماً، سواء الإيميل متأكد أو لأ. الرد الموحّد بيمنع استخدام الـ endpoint لمعرفة حالة حساب |
-| التأكيد | `POST /auth/email-verification/confirm` بياخد `{token}` من اللينك اللي في الإيميل ويرجّع `UserProfile` (نفس شكل `GET /me`). `x-roles: public`: اللينك بيتفتح على جهاز ممكن يكون فيه session وممكن لأ، والتوكن نفسه هو الإثبات |
-| التوكن | بيتحقق من الـ hash والصلاحية. صح ← `200`: `email_verified_at` بيتكتب، والتوكن وصلاحيته بيتمسحوا، والبانر بيختفي من غير طلب تاني. غلط أو منتهي أو مستخدم قبل كده ← `400 VERIFICATION_TOKEN_INVALID` ومفيش أي تغيير |
-| التخزين | `users.email_verified_at` (`null` = لسه). توكن التأكيد بيتخزن **hash** مع صلاحية، زي توكن الـ reset بالظبط |
-| في الـ App | `UserProfile.email_verified` بيشغّل البانر. مفيش شاشة blocking ومفيش إعادة توجيه |
-| Rate limit | TBD. المقترح: نفس حد طلب الـ reset (طلب كل دقيقة لكل إيميل) |
-| لو فضل مش متأكد | مفيش أثر وظيفي في v1. الحالة الوحيدة اللي بتوجع: باسورد ضايع + إيميل غلط ← دعم يدوي. TBD ومش في النطاق |
+| The notice | `POST /auth/email-verification/resend`, `x-roles: authenticated` |
+| Response | `202` always, whether the address is verified or not. The uniform response stops the endpoint being used to probe an account's state |
+| Confirmation | `POST /auth/email-verification/confirm` takes `{token}` from the link in the email and returns `UserProfile`, the same shape as `GET /me`. `x-roles: public`: the link opens on a device that may or may not hold a session, and the token itself is the proof |
+| The token | Checked by hash and expiry. Correct gives `200`: `email_verified_at` is written, the token and its expiry are cleared, and the banner disappears with no second request. Wrong, expired or already used gives `400 VERIFICATION_TOKEN_INVALID` with no change at all |
+| Storage | `users.email_verified_at` (`null` means not yet). The verification token is stored as a **hash** with an expiry, exactly like the reset token |
+| In the App | `UserProfile.email_verified` drives the banner. No blocking screen and no redirect |
+| Rate limit | TBD. The proposal is the same limit as the reset request: one request per minute per address |
+| If it stays unverified | No functional effect in v1. The one case that hurts is a lost password plus a wrong address, which needs manual support. TBD and out of scope |
 
-### Firebase (قرار 2026-12-01، ADR-007)
+### Firebase (decision 2026-12-01, ADR-007)
 
-- Firebase **fallback اختياري بس**، لـ **auth وpush notifications**، ولو الفريق مقدرش يعمل auth وnotifications على FastAPI. مش الافتراضي.
-- **Firebase Storage مش مستخدم.** الصور بتروح للـ Object Store وبتتقرا بـ `GET /detections/{id}/image` بالـ token والعضوية.
-- لو Firebase Auth اتفعّل، الـ Backend لسه هو اللي بيحدد الدور من `farm_members` (الأدوار والعزل مبيتنقلوش لـ Firebase).
+- Firebase is an **optional fallback only**, for **auth and push notifications**, and only if the team cannot do auth and notifications on FastAPI. It is not the default.
+- **Firebase Storage is not used.** Images go to the Object Store and are read through `GET /detections/{id}/image` with the token and membership.
+- If Firebase Auth is enabled, the Backend still decides the role from `farm_members`; roles and isolation are not delegated to Firebase.
 
+## Roles (from the PRD, Proposed)
 
-## الأدوار (الـ PRD، حالتها Proposed)
-
-نفس جدول `user-roles.md`:
+The same table as `user-roles.md`:
 
 | Action | Owner | Farm Manager | Agronomist | Worker | Endpoints |
 | :-- | :-: | :-: | :-: | :-: | :-- |
@@ -82,57 +81,57 @@ PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-0
 | Create mission & checklist | Yes | Yes | Yes | No | `POST /farms/{id}/missions`, `POST /missions/{id}/tasks` |
 | Execute & complete checklist | Yes | Yes | Yes | Yes | `PATCH /missions/{id}`, `PATCH /missions/{id}/tasks/{id}` |
 | Capture / submit photos & GPS | Yes | Yes | Yes | Yes | `POST /fields/{id}/detections` |
-| View offline sync queue status | Yes | Yes | Yes | Yes | App فقط |
+| View offline sync queue status | Yes | Yes | Yes | Yes | App only |
 | View AI detections | Yes | Yes | Yes | Yes | `GET /detections…`, `/map-markers` |
-| Confirm / correct AI diagnosis | — | — | — | — | خارج v1 (F-04 مؤجل، 2026-12-03). مفيش endpoint ومفيش جدول |
+| Confirm / correct AI diagnosis | — | — | — | — | Out of v1 (F-04 deferred, 2026-12-03). No endpoint and no table |
 | Consult AI Agent | Yes | Yes | Yes | Yes | `POST /farms/{id}/chat/messages` |
 | View live sensor readings | Yes | Yes | Yes | Yes | `GET /fields/{id}/sensor-…` |
-| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes` (FR-MON-06، بياخد `hardware_id` من الـ QR)، `PATCH`/`DELETE …/{node_id}` |
+| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes` (FR-MON-06, takes the `hardware_id` from the QR code), `PATCH`/`DELETE …/{node_id}` |
 | Export PDF reports | Yes | Yes | Yes | No | `POST /farms/{id}/reports` |
 | Longitudinal analytics | Yes | Yes | Yes | View only | `GET /farms/{id}/analytics/…` |
 | Manage roles & permissions | Yes | No | No | No | `/farms/{id}/members…` |
 
-الـ openapi.yaml فيه `x-roles` على كل operation بنفس الجدول.
+`openapi.yaml` carries `x-roles` on every operation, matching this table.
 
-### دور التعيين مقابل دور الحساب (2026-12-03)
+### Assignment role versus account role (2026-12-03)
 
-الجدول فوق بيقول كل دور **بيملك** إيه. اللي بيتعين على مزرعة تلات أدوار بس: `farm_manager`، `agronomist`، `worker`. الـ `owner` ملك للمزرعة نفسها: الـ Backend بيكتبه وقت الإنشاء جوه نفس الـ transaction (D-01)، ومبيتعينش لحد عن طريق عمليات الأعضاء. عشان كده الـ `openapi.yaml` فيه enum تاني `AssignmentRole` بالتلات قيم دي، وهو المستخدم في `POST /farms/{id}/members` و`PATCH /farms/{id}/members/{user_id}`؛ والـ `Role` بأربع قيم باقي في `Farm.my_role` وفي `Member.role` عشان الـ owner يظهر في قايمة الأعضاء زي ما هو. طلب بيبعت `owner` في التعيين بيرجع `422 VALIDATION_ERROR`، والـ PRD بيقول نفس الحاجة في `FR-FRM-05`.
+The table above says what each role **owns**. Only three roles can be assigned to a farm: `farm_manager`, `agronomist` and `worker`. `owner` belongs to the farm itself: the Backend writes it at creation inside the same transaction (D-01), and it is never assigned to anyone through the member operations. That is why `openapi.yaml` has a second enum, `AssignmentRole`, with those three values, used in `POST /farms/{id}/members` and `PATCH /farms/{id}/members/{user_id}`; the four-value `Role` remains in `Farm.my_role` and in `Member.role` so that the owner still appears in the member list. A request that sends `owner` as an assignment returns `422 VALIDATION_ERROR`, and the PRD says the same thing in `FR-FRM-05`.
 
-## قيم `x-roles` (قرار 2026-12-02)
+## `x-roles` values (decision 2026-12-02)
 
-الـ `x-roles` بتقول الـ operation محتاج **إيه** بالظبط. فيه تلات أنواع:
+`x-roles` states what an operation actually **needs**. There are three kinds:
 
-| القيمة | معناها | أمثلة | الفحص المطلوب |
+| Value | Meaning | Examples | Required check |
 | :-- | :-- | :-- | :-- |
-| `public` | مفيش token خالص (الـ confirm بياخد توكن في الـ body مش Bearer) | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/password-reset/*`, `/auth/email-verification/confirm`, `/health` | لا شيء |
-| `authenticated` | أي مستخدم داخل، **مفيش شرط عضوية في مزرعة** | `POST /auth/logout`, `POST /auth/email-verification/resend`, `GET/PATCH /me`, `GET /farms`, `GET/PUT /farms/active`, `POST /farms` | الهوية من الـ token بس |
-| `node` | ESP32 Node بـ `X-Node-Key`، مش مستخدم | `POST /telemetry` | مفتاح الـ node (hash) + `is_active` |
-| أسماء الأدوار (`owner, farm_manager, agronomist, worker`) | عضوية في المزرعة + دور منها | باقي الـ endpoints | هوية + عضوية + دور |
+| `public` | No token at all (confirm carries a token in the body, not a Bearer) | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/password-reset/*`, `/auth/email-verification/confirm`, `/health` | None |
+| `authenticated` | Any signed-in user, **with no farm membership requirement** | `POST /auth/logout`, `POST /auth/email-verification/resend`, `GET/PATCH /me`, `GET /farms`, `GET/PUT /farms/active`, `POST /farms` | Identity from the token only |
+| `node` | An ESP32 Node with `X-Node-Key`, not a user | `POST /telemetry` | The node key hash plus `is_active` |
+| Role names (`owner, farm_manager, agronomist, worker`) | Farm membership plus one of those roles | Every other endpoint | Identity, membership, role |
 
-**ليه ده اتضاف:** قبل كده كل operation كان مكتوب عليه أدوار المزرعة، حتى `POST /farms` و`POST /auth/register`. ده كان بيخلي الـ Backend يدوّر في `farm_members` في عمليات لسه مفيش فيها مزرعة أصلاً، فالنتيجة `403` لأي مستخدم جديد (شوف تحت). الفحص بقى متدرّج ومكتوب صراحةً.
+**Why this was added:** every operation used to carry farm roles, including `POST /farms` and `POST /auth/register`. That made the Backend look in `farm_members` for operations where no farm exists yet, which produced `403` for every new user (see below). The check is now graduated and written out explicitly.
 
-## فحص الصلاحية في الـ Backend (الترتيب)
+## The permission check in the Backend (order)
 
-الفحص ده في مكان واحد (dependencies مشتركة) مش متكرر في كل endpoint. ده بيدعم FR-FRM-03.
+The check lives in one place (shared dependencies), not repeated in every endpoint. That is what supports FR-FRM-03.
 
-1. **الهوية:** استخرج المستخدم من الـ `Bearer` token (dependency `current_user`). مفيش token صالح أو منتهي أو `token_version` قديم ← `401 UNAUTHENTICATED`.
-2. لو الـ operation `authenticated` (مش مربوط بمزرعة موجودة): **قف هنا**. مفيش أي لوكأب في `farm_members`.
-3. لو الـ operation مربوط بمزرعة: حدّد `farm_id` (من الـ path، أو من `field_id` ← `fields.farm_id`، أو من `node_id` ← `sensor_nodes.field_id` ← `fields.farm_id`).
-4. دوّر في `farm_members` على `(farm_id, user_id)`. مش موجود ← `404` (مش `403`، عشان وجود المزرعة ميتسربش).
-5. قارن `role` بـ `x-roles` للـ operation. مش مسموح ← `403`.
+1. **Identity:** extract the user from the `Bearer` token (the `current_user` dependency). No valid token, an expired one, or an old `token_version` gives `401 UNAUTHENTICATED`.
+2. If the operation is `authenticated` and not tied to an existing farm: **stop here**. There is no lookup in `farm_members`.
+3. If the operation is tied to a farm: resolve `farm_id`, from the path, or from `field_id` through `fields.farm_id`, or from `node_id` through `sensor_nodes.field_id` to `fields.farm_id`.
+4. Look up `(farm_id, user_id)` in `farm_members`. Missing gives `404`, not `403`, so the existence of the farm does not leak.
+5. Compare `role` against the operation's `x-roles`. Not permitted gives `403`.
 
-الـ `node` (`POST /telemetry`) مش داخل في المسار ده: الـ ESP32 مبيستخدمش الـ Bearer token، وبيتفحص بـ `X-Node-Key` ← hash ← `sensor_nodes.is_active` (I3).
+The `node` case (`POST /telemetry`) is outside this path: the ESP32 uses no Bearer token and is checked by `X-Node-Key` to hash to `sensor_nodes.is_active` (I3).
 
-الترتيب ده هو اللي بيمنع الـ 403 الكدّاب: مفيش خطوة بتسأل "انت عضو؟" قبل ما يكون فيه مزرعة تنسأل عنها.
+This order is what prevents the false 403: no step asks "are you a member?" before a farm exists to ask about.
 
-## إنشاء مزرعة: `POST /farms` (قرار 2026-12-02)
+## Creating a farm: `POST /farms` (decision 2026-12-02)
 
-**المشكلة اللي كانت:** الـ operation كان مكتوب عليه `x-roles: owner, farm_manager`، والفحص بيدوّر في `farm_members` قبل ما يسمح. والمستخدم الجديد مالوش صف في `farm_members` (الصف بيتعمل مع المزرعة اللي لسه هتتعمل)، فمستحيل يعدّي الفحص. النتيجة: **أول مزرعة في النظام كله مستحيل تتعمل**.
+**The problem was:** the operation carried `x-roles: owner, farm_manager`, and the check looked in `farm_members` before allowing it. A new user has no row in `farm_members`, because that row is created with the farm that does not exist yet, so passing the check was impossible. The result: **the first farm in the whole system could never be created.**
 
-**القرار:**
+**The decision:**
 
-- `POST /farms` بيقف عند خطوة الهوية (1) بس. مفيش فحص عضوية ولا دور.
-- العملية كلها في **transaction واحدة**:
+- `POST /farms` stops at step 1, identity. No membership check and no role check.
+- The whole operation runs in **one transaction**:
 
 ```sql
 BEGIN;
@@ -144,46 +143,46 @@ INSERT INTO farm_members (farm_id, user_id, role)
 COMMIT;
 ```
 
-- الدور **بيحطه الـ Backend** (`owner`)، مش الـ client. الـ `FarmCreate` مفيش فيه حقل `role` ولو الطلب بعته بيتجاهل.
-- لو أي خطوة فشلت الـ transaction بترجع كلها: **مفيش مزرعة من غير owner**، ومفيش owner من غير مزرعة.
-- أي مستخدم مسجّل يقدر يعمل مزرعة ويبقى Owner فيها (اتحسم، كان TBD رقم 1 تحت).
-- **مفيش idempotency key للمزرعة** (مش في الـ PRD). لو الـ App عمل retry بعد timeout ممكن تتعمل مزرعتين. القاعدة على الـ App (FR-FRM-06، 2026-12-02): **مفيش retry تلقائي على `POST /farms`**. لما الطلب يخلص من غير رد واضح (timeout، اتصال اتقطع، أو `5xx` مش معروف نتيجته):
-  1. الـ App مبيعيدش الطلب لوحده، ومبيعرضش "فشل" على طول كأنه متأكد.
-  2. بيقرا `GET /farms` تاني ويدوّر على المزرعة اللي كان بيبعتها (بالاسم أو بالـ id لو رجع).
-  3. لقاها ← العملية نجحت فعلاً: يفتحها ويقول للمستخدم إنها اتعملت. مفيش إعادة إرسال خالص.
-  4. ملقاهاش ← ساعتها بس يعرض "إعادة المحاولة"، والمستخدم هو اللي يدوس.
+- The role is set **by the Backend** (`owner`), not by the client. `FarmCreate` has no `role` field, and a request that sends one has it ignored.
+- If any step fails, the whole transaction rolls back: **no farm without an owner, and no owner without a farm**.
+- Any registered user can create a farm and becomes its Owner (settled; this was open item 1 below).
+- **There is no idempotency key for a farm** (not in the PRD). If the App retried after a timeout, two farms could be created. The rule sits on the App (FR-FRM-06, 2026-12-02): **no automatic retry on `POST /farms`**. When a request ends without a clear answer (timeout, dropped connection, or a `5xx` whose outcome is unknown):
+  1. The App does not resend on its own, and does not show "failed" straight away as if it knew.
+  2. It re-reads `GET /farms` and looks for the farm it was sending (by name, or by id if one came back).
+  3. If it finds it, the operation actually succeeded: it opens it and tells the user it was created. Nothing is resent.
+  4. If it does not find it, only then does it offer "Retry", and the user is the one who presses it.
 
-  نفس القاعدة في `errors.md` وفي وصف الـ operation في `openapi.yaml`. لو الـ retry بقى مشكلة حقيقية، يتضاف `client_uuid` للمزرعة في إصدار تاني.
+  The same rule is in `errors.md` and in the operation description in `openapi.yaml`. If retrying becomes a real problem, a `client_uuid` for the farm is added in a later release.
 
-### نفس المشكلة في `POST /auth/register`
+### The same problem in `POST /auth/register`
 
-`POST /auth/register` كان مكتوب عليه أدوار مزرعة. الـ register هو اللي **بيعمل** المستخدم، فمفيش دور يتفحص. بقى `x-roles: public`، وبيرجّع `201` مع tokens (المستخدم بيدخل على طول)، و`409 EMAIL_ALREADY_REGISTERED` لو الإيميل مستخدم. المستخدم الجديد بيطلع بـ **صفر صفوف** في `farm_members`، وده طبيعي: `GET /farms` بيرجّع قائمة فاضية، و`GET /farms/active` بيرجّع `404 NO_ACTIVE_FARM` — وده تعريف حالة "معنديش مزرعة" اللي شاشتها في الـ App فيها زرار إنشاء مزرعة وبس.
+`POST /auth/register` used to carry farm roles. Registration is what **creates** the user, so there is no role to check. It is now `x-roles: public`, returns `201` with tokens (the user is signed in immediately), and returns `409 EMAIL_ALREADY_REGISTERED` when the address is taken. A new user comes out with **zero rows** in `farm_members`, which is normal: `GET /farms` returns an empty list and `GET /farms/active` returns `404 NO_ACTIVE_FARM`, which is the definition of the "no farm yet" state whose screen in the App carries nothing but a create-farm button.
 
-## نسيت كلمة السر: reset password (قرار 2026-12-02)
+## Forgotten password: reset (decision 2026-12-02)
 
-مش في الـ PRD، بس من غيره الحساب بيتقفل للأبد لو الباسورد اتنسي. الإضافة مسجّلة في `00-overview/scope-and-drivers.md` (قرارات 2026-12-02) ومحسوبة في الـ contract.
+Not in the PRD, but without it an account is locked forever when the password is forgotten. The addition is recorded in `00-overview/scope-and-drivers.md` (decisions of 2026-12-02) and counted in the contract.
 
-| الخطوة | الـ endpoint | السلوك |
+| Step | Endpoint | Behaviour |
 | :-- | :-- | :-- |
-| 1 | `POST /auth/password-reset/request` `{email}` | بيرجّع **`202` دايماً** سواء الإيميل موجود أو لأ (مفيش account enumeration). لو موجود: بيتولّد token عشوائي (مرة واحدة، صلاحيته TBD ~30 دقيقة)، بيتخزن **hash** منه في `users.password_reset_token_hash` مع `password_reset_expires_at`، ويتكتب فوق أي token قديم. الـ Backend بيبعته على الإيميل بـ SMTP |
-| 2 | `POST /auth/password-reset/confirm` `{token, new_password}` | بيتحقق من الـ hash والصلاحية. صح ← `204`: الباسورد بيتغير، `password_reset_token_hash` و`password_reset_expires_at` بيتمسحوا، و`token_version` بيزيد (كل الـ sessions القديمة بتبطل). غلط أو منتهي أو مستخدم قبل كده ← `400 RESET_TOKEN_INVALID` |
+| 1 | `POST /auth/password-reset/request` `{email}` | Returns **`202` always**, whether or not the address exists (no account enumeration). When it exists, a random token is generated (single use, lifetime TBD ~30 minutes), its **hash** is stored in `users.password_reset_token_hash` with `password_reset_expires_at`, overwriting any older token. The Backend sends it by SMTP |
+| 2 | `POST /auth/password-reset/confirm` `{token, new_password}` | Verifies the hash and the expiry. Correct gives `204`: the password changes, `password_reset_token_hash` and `password_reset_expires_at` are cleared, and `token_version` increments, which kills every old session. Wrong, expired or already used gives `400 RESET_TOKEN_INVALID` |
 
-- **الإيميل مجاني:** SMTP عادي من environment variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`). أي مزوّد SMTP بخطة مجانية يكفي (مثلاً Brevo أو Gmail SMTP). المزوّد نفسه TBD، والشرط: مجاني. التفاصيل في `deployment.md`.
-- لو الإيميل مش بيتبعت في بيئة التطوير، الـ Backend بيسجّل الحدث في الـ logs وبس (بدون الـ token نفسه) — عشان الـ testing ميتعطّلش.
-- Rate limiting على الـ request: TBD (مش في الـ PRD). المقترح: طلب واحد كل دقيقة لكل إيميل.
-- الـ reset مش بيلمس `farm_members` ولا أي داتا مزرعة.
+- **Email is free:** plain SMTP from environment variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`). Any SMTP provider with a free plan is enough (Brevo or Gmail SMTP, for example). The provider itself is TBD, and the condition is that it is free. Details in `deployment.md`.
+- If email is not configured in a development environment, the Backend logs the event and nothing more, without the token itself, so testing is not blocked.
+- Rate limiting on the request is TBD (not in the PRD). The proposal is one request per minute per address.
+- The reset touches neither `farm_members` nor any farm data.
 
-## الأدوار في نقاط لسه مفتوحة (الـ PRD ساكت)
+## Role questions still open (the PRD is silent)
 
-1. ~~**مين يقدر يعمل Create farm**~~ — **اتحسم (2026-12-02):** أي مستخدم مسجّل يعمل مزرعة ويبقى Owner لها (transaction واحدة). شوف فوق.
-2. **Worker بيحدّث status الـ mission**: المصفوفة بتسمح بـ "Execute & Complete" للكل. المقترح إن الـ PATCH بتاع الـ status مفتوح للأربعة وباقي التعديلات للـ Owner وFarm Manager وAgronomist. TBD.
-3. **الـ Worker و"Longitudinal Analytics (View Only)"**: قراءة بس. مفيش endpoint كتابة في الـ analytics أصلاً.
-4. **عضو بدور واحد في كل مزرعة**. نفس المستخدم ممكن يكون Owner في مزرعة وWorker في تانية.
+1. ~~**Who can create a farm**~~: **settled (2026-12-02).** Any registered user can create a farm and becomes its Owner, in one transaction. See above.
+2. **Whether the Worker can update a mission's status**: the matrix allows "Execute & Complete" for everyone. The proposal is that the status PATCH is open to all four roles and every other edit belongs to Owner, Farm Manager and Agronomist. TBD.
+3. **The Worker and "Longitudinal Analytics (View Only)"**: read only. There is no write endpoint in analytics at all.
+4. **A member holds one role per farm.** The same user can be Owner in one farm and Worker in another.
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-مدد الـ tokens، النقاط 2 و3 و4 فوق، صلاحية token الـ reset، rate limit على الـ reset و على تنبيه تأكيد الإيميل، الـ social login (مش في الـ PRD)، وهل الفريق هيحتاج Firebase fallback ولا لأ.
+Token lifetimes, points 2, 3 and 4 above, the reset token lifetime, rate limiting on the reset and on the email-verification notice, social login (not in the PRD), and whether the team needs the Firebase fallback at all.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001 (JWT)، ADR-005 (FastAPI)، ADR-007 (Firebase fallback).
+ADR-001 (JWT), ADR-005 (FastAPI), ADR-007 (Firebase fallback).

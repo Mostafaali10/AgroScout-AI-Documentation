@@ -3,66 +3,66 @@
 Status: Proposed     Date: 2026-12-02     Owner: AI     Version: 0.1
 PRD refs: FR-AGT-01..05, NFR-SAFE-01/02, NFR-USE-01
 
-> ده اقتراح مش قرار. الفريق هو اللي يوافق عليه. الـ AI track (مصطفى + أمنية) هو اللي بيختار المزوّد في الآخر.
+> This is a proposal, not a decision. The team is the one who approves it. The AI track (Mostafa and Omnia) is the one who picks the provider in the end.
 
-## السياق
+## Context
 
-الـ PRD بيطلب مستشار زراعي محادث (FR-AGT-01..05) بيرد على أسئلة عن أمراض الأوراق والآفات، وبيرتّب رده: أعراض ← أسباب ← تأثير ← وقاية وعلاج، وبيرجّع `disclaimer` إجباري ومصادر وconfidence "لو مدعومين". الـ PRD **مبيقولش** أي LLM ولا أي طريقة استرجاع، والـ SDD كان بيقول "مفيش ADR للـ Agent" — وده بيخالف قاعدة المستند نفسه: مفيش تقنية في الـ SDD من غير ADR.
+The PRD asks for a conversational agricultural advisor (FR-AGT-01..05) that answers questions about leaf diseases and pests, and orders its answer: symptoms → causes → impact → prevention and treatment, and returns a mandatory `disclaimer`, sources and a confidence "where supported". The PRD **does not say** which LLM or which retrieval method, and the SDD used to say "there is no ADR for the Agent", which breaks the document's own rule: no technology in the SDD without an ADR.
 
-قيدين حقيقيين:
+Two real constraints:
 
-1. **ميزانية صفر.** مصطفى حدد (2026-12-02) إن كل حاجة في المشروع تبقى مجانية: مفيش خدمة مدفوعة ولا مكتبة مدفوعة.
-2. **مفيش GPU في الـ deployment.** الشكل في `06-cross-cutting/deployment.md` container واحد على خطة مجانية. الموديل اللي محتاج GPU مش داخل فيه.
+1. **Zero budget.** Mostafa set it (2026-12-02): everything in the project stays free, with no paid service and no paid library.
+2. **No GPU in the deployment.** The shape in `06-cross-cutting/deployment.md` is one container on a free plan. A model that needs a GPU does not fit in it.
 
-الـ contract (I5) ثابت ومش بيتغير بالقرار ده: سؤال + سياق المزرعة ← `reply` + `disclaimer` + `confidence` + `sources`.
+The contract (I5) is fixed and does not change with this decision: a question plus farm context → `reply` + `disclaimer` + `confidence` + `sources`.
 
-## الخيارات
+## The options
 
-### A. LLM مستضاف بخطة مجانية + RAG محلي
+### A. Hosted LLM on a free plan with local RAG
 
-- الـ AI Agent بيشتغل كـ module جوه الـ Backend (أو service صغير جنبه) وبيكلم مزوّد LLM عبر HTTP بـ API key في environment variable. فيه مزوّدين بخطط مجانية بحدود يومية/دقيقة (مثلاً Groq، Google AI Studio، أو الموديلات المجانية على OpenRouter). الحدود بتتغير، فلازم تتأكد وقت التنفيذ.
-- الاسترجاع (RAG) من مكتبة المعرفة اللي الفريق بيجمعها أصلاً (PDF عن أنواع النباتات والأمراض — شغل SCRUM-7): تقسيم لنصوص صغيرة، تحويلها لـ embeddings بموديل مفتوح بيشتغل على CPU (`sentence-transformers`)، وتخزين المتجهات في Postgres.
-- **بيدّي:** جودة رد كويسة من غير أي ميزانية، ومفيش حاجة تتثبت على جهاز حد، والـ demo بيشتغل من أي مكان.
-- **بيكلّف:** الاعتماد على خدمة خارجية وحدودها. لو الحد خلص أو المزوّد وقع، الـ Agent بيرجّع `503 AGENT_UNAVAILABLE` (المسار موجود في I5 أصلاً). وفيه اعتماد على إنترنت وقت الـ demo.
+- The AI Agent runs as a module inside the Backend (or a small service next to it) and talks to an LLM provider over HTTP with an API key in an environment variable. Some providers have free plans with daily or per-minute limits (for example Groq, Google AI Studio, or the free models on OpenRouter). The limits change, so they must be confirmed at implementation time.
+- Retrieval (RAG) from the knowledge library the team is already collecting (PDFs on plant species and diseases, SCRUM-7 work): split into small chunks, turn them into embeddings with an open model that runs on CPU (`sentence-transformers`), and store the vectors in Postgres.
+- **Gives:** good answer quality with no budget, nothing to install on anyone's machine, and a demo that runs from anywhere.
+- **Costs:** a dependency on an external service and its limits. If the limit runs out or the provider goes down, the Agent returns `503 AGENT_UNAVAILABLE` (the path already exists in I5). It also depends on internet during the demo.
 
-### B. موديل مفتوح شغال محلياً (Ollama / vLLM)
+### B. An open model running locally (Ollama / vLLM)
 
-- موديل مفتوح صغير (7B مثلاً) على لابتوب فيه رام كفاية، والـ Backend بيكلمه على الشبكة المحلية.
-- **بيدّي:** مجاني تماماً، شغال offline، ومفيش حدود ولا تسريب داتا خارج المشروع.
-- **بيكلّف:** مش هيشتغل على خطة استضافة مجانية (رام وCPU)، فمش هيبقى شغال في الـ deployment الحقيقي. جودة الرد أقل، وسرعة الرد على CPU بطيئة في الـ demo. كمان أي حد في الفريق عايز يجرب لازم ينزّل الموديل (GBs).
+- A small open model (7B, say) on a laptop with enough RAM, and the Backend talks to it over the local network.
+- **Gives:** completely free, works offline, no limits and no data leaving the project.
+- **Costs:** it will not run on a free hosting plan (RAM and CPU), so it will not be running in the real deployment. Answer quality is lower, and response speed on CPU is slow in the demo. Also, anyone on the team who wants to try it has to download the model (GBs).
 
-### C. API مدفوع (OpenAI / Anthropic / غيرهم)
+### C. A paid API (OpenAI / Anthropic / others)
 
-- أفضل جودة واستقرار.
-- **مرفوض** بقيد الميزانية (2026-12-02). لو الفريق لقى تمويل بعدين، ده يتغير بـ ADR جديد.
+- The best quality and stability.
+- **Rejected** by the budget constraint (2026-12-02). If the team finds funding later, that changes with a new ADR.
 
-## القرار المقترح (التوصية)
+## Proposed decision (the recommendation)
 
-1. **A للـ demo والـ deployment، والـ B كـ fallback محلي.** الاتنين ورا واجهة واحدة (`AgentClient` بـ method واحدة: `answer(question, context) -> reply, confidence, sources, disclaimer`)، فتبديل المزوّد بيبقى تغيير إعدادات مش تغيير كود.
-2. **الـ RAG على مكتبة الفريق نفسها** (PDF النباتات والأمراض). التقسيم والـ embeddings في الـ AI track، والمتجهات في Postgres. لو حجم المكتبة صغير (آلاف القطع مش ملايين)، حساب التشابه في Python كفاية ومش محتاج إضافة زي pgvector على الـ Postgres المجاني.
-3. **الـ `disclaimer` مش مسؤولية الـ LLM.** الـ Backend بيحطه من `DISCLAIMER_TEXT` لو الـ Agent مارجّعهوش (I5 قاعدة 1)، وده نفس الثابت اللي بيتكتب في `detections.disclaimer`. يعني الـ Agent ممكن ينسى، والـ نظام لأ.
-4. **الـ `sources` بتتاخد من القطع المسترجعة** (عنوان الملف + الصفحة/القسم)، عشان NFR-SAFE-02 يبقى عنده حاجة حقيقية يوريها، مش مصادر مخترعة من الموديل.
-5. **مفيش بيانات حساب في الـ context** (D7 قاعدة 2): سياق زراعي بس — تاريخ المحادثة، آخر التشخيصات، آخر القراءات.
-6. **الـ prompt بيرتّب الرد** بالشكل اللي FR-AGT-03 بيطلبه (أعراض، أسباب، تأثير، وقاية وعلاج) وبيرجّع `confidence` بس لو الموديل بيدعمها فعلاً — مش رقم يتخترع.
+1. **A for the demo and the deployment, and B as a local fallback.** Both behind one interface (`AgentClient` with one method: `answer(question, context) -> reply, confidence, sources, disclaimer`), so switching provider is a settings change, not a code change.
+2. **RAG over the team's own library** (the plant and disease PDFs). Chunking and embeddings are in the AI track, and the vectors are in Postgres. If the library is small (thousands of chunks, not millions), computing similarity in Python is enough and does not need an extension like pgvector on the free Postgres.
+3. **The `disclaimer` is not the LLM's responsibility.** The Backend sets it from `DISCLAIMER_TEXT` if the Agent did not return it (I5 rule 1), and that is the same constant that is written into `detections.disclaimer`. Meaning the Agent may forget, and the system will not.
+4. **The `sources` come from the retrieved chunks** (file title plus page or section), so NFR-SAFE-02 has something real to show, not sources invented by the model.
+5. **No account data in the context** (D7 rule 2): agricultural context only, meaning conversation history, the latest diagnoses and the latest readings.
+6. **The prompt orders the answer** in the shape FR-AGT-03 asks for (symptoms, causes, impact, prevention and treatment) and returns `confidence` only if the model actually supports it, not a number made up.
 
-## النتايج
+## Consequences
 
-**إيجابية**
+**Positive**
 
-- مفيش ميزانية ومفيش GPU.
-- الـ contract (I5) مش بيتأثر باختيار المزوّد، فالـ Flutter والـ Backend مش مستنيين قرار الـ AI.
-- مكتبة المعرفة بتاعة الفريق بقت جزء من النظام مش PDF مفتوح في فولدر.
+- No budget and no GPU.
+- The contract (I5) is not affected by the provider choice, so Flutter and the Backend are not waiting on the AI decision.
+- The team's knowledge library became part of the system instead of a PDF sitting open in a folder.
 
-**سلبية / بنتحملها**
+**Negative, and accepted**
 
-- حدود الخطة المجانية بتتغير، والـ demo ممكن يتعطّل لو الحد خلص. التخفيف: fallback محلي (B) + `503 AGENT_UNAVAILABLE` كمسار معرّف.
-- جودة الرد مش هتبقى زي API مدفوع. مقبولة لمشروع تخرج، وبتتقاس بجودة الـ RAG أكتر من الموديل نفسه.
-- المكتبة لازم تتجمّع وتتنضف قبل ما الـ RAG يبقى مفيد — وده شغل SCRUM-7 اللي لسه شغال.
+- Free plan limits change, and the demo can break if the limit runs out. Mitigation: the local fallback (B) plus `503 AGENT_UNAVAILABLE` as a defined path.
+- Answer quality will not match a paid API. Acceptable for a graduation project, and it is measured by RAG quality more than by the model itself.
+- The library has to be collected and cleaned before RAG is useful, and that is SCRUM-7 work that is still running.
 
-## الـ TBDs اللي بيفتحها
+## TBDs this opens
 
-المزوّد بالظبط، الموديل، موديل الـ embeddings، حجم المكتبة، طريقة التقسيم (chunk size)، وعدد الرسائل N اللي بتتبعت كـ history.
+The exact provider, the model, the embeddings model, the library size, the chunking method (chunk size), and the number of messages N sent as history.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001 (الـ Backend اللي بيستضيف الـ Agent)، ADR-003 (الـ AI Service اللي جنبه)، ADR-005 (FastAPI).
+ADR-001 (the Backend hosting the Agent), ADR-003 (the AI Service next to it), ADR-005 (FastAPI).

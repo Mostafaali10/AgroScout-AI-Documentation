@@ -2,29 +2,29 @@
 Status: Draft    Owner: Flutter    Version: 0.1.0 (contract)
 PRD refs: FR-CAM-01..03, FR-SYNC-03/04, NFR-REL-02
 
-## الغرض
+## Purpose
 
-رفع صورة واحدة مع GPS وtimestamp وclient UUID. التكرار بنفس الـ UUID مبيعملش سجل جديد.
+Upload one image with its GPS, timestamp and client UUID. A repeat with the same UUID does not create a second record.
 
-Provider: Backend. Consumer: App (Sync Queue). مسار الصورة للموبايل: App ← Backend ← App (النتيجة بتتقرا من الـ Backend بـ I2). المصدر الكامل: `03-api/openapi.yaml` (`POST /fields/{field_id}/detections`).
+Provider: Backend. Consumer: App (sync queue). The phone image path is App to Backend to App: the result is read back from the Backend over I2. The full source is `03-api/openapi.yaml` (`POST /fields/{field_id}/detections`).
 
-## الطلب
+## Request
 
-`POST /api/v1/fields/{field_id}/detections`، `multipart/form-data`، `Authorization: Bearer <access_token>`.
+`POST /api/v1/fields/{field_id}/detections`, `multipart/form-data`, `Authorization: Bearer <access_token>`.
 
-| الحقل | النوع | إجباري | ملاحظة |
+| Field | Type | Required | Note |
 | :-- | :-- | :-- | :-- |
-| image | ملف (JPEG) | نعم | الصيغ والحجم الأقصى TBD |
-| client_uuid | UUID | نعم | بيتولد في الـ App وقت الالتقاط. بيتخزّن في Local DB وبيتعاد استخدامه في كل retry |
-| captured_at | ISO-8601 UTC | نعم | وقت الالتقاط، مش وقت الرفع |
-| lat, lon | number | لا | "لو متاح" (FR-CAM-02). الموبايل بيسجّلهم لحظة الالتقاط. الدرون محتاج GPS خاص بيه (OQ-2، TBD) |
-| source | `phone` أو `drone_file` | نعم | `phone` هو الأساسي (OQ-1). `drone_file` محجوز، ومسار الدرون TBD (I7) |
-| mission_id | UUID | لا | لو الصورة جزء من mission |
+| image | file (JPEG) | yes | Formats and maximum size TBD |
+| client_uuid | UUID | yes | Generated in the App at the moment of capture. Stored in the Local DB and reused on every retry |
+| captured_at | ISO-8601 UTC | yes | The capture time, not the upload time |
+| lat, lon | number | no | "Where available" (FR-CAM-02). The phone records them at the moment of capture. The drone needs its own GPS (OQ-2, TBD) |
+| source | `phone` or `drone_file` | yes | `phone` is the primary source (OQ-1). `drone_file` is reserved, and the drone path is TBD (I7) |
+| mission_id | UUID | no | When the image is part of a mission |
 
-## النجاح
+## Success
 
-- `202 Accepted`: سجل جديد، أو سجل `failed` اتعمله retry. الـ `status` = `processing`.
-- `200 OK`: الـ `client_uuid` موجود بالفعل وحالته `processing` أو `completed`. بيرجّع السجل الموجود ومفيش تكرار.
+- `202 Accepted`: a new record, or a `failed` record that was retried. `status` is `processing`.
+- `200 OK`: the `client_uuid` already exists and its status is `processing` or `completed`. It returns the existing record and creates nothing.
 
 ```json
 {
@@ -43,28 +43,28 @@ Provider: Backend. Consumer: App (Sync Queue). مسار الصورة للموب�
 }
 ```
 
-## الأخطاء
+## Errors
 
 ```json
 { "error": { "code": "CLIENT_UUID_CONFLICT", "message": "client_uuid already used for a different field", "details": [], "request_id": "req_01" } }
 ```
 
-| HTTP | code | الـ App يعمل إيه |
+| HTTP | Code | What the App does |
 | :-- | :-- | :-- |
-| 401 | UNAUTHENTICATED | refresh للـ token وبعدها يعيد. لو فشل يسيب العنصر `pending_upload` |
-| 403 | FORBIDDEN | العنصر `failed` بدون retry تلقائي (الدور مش مسموح) |
-| 404 | NOT_FOUND | الـ field اتمسح. العنصر `failed` |
-| 409 | CLIENT_UUID_CONFLICT | نفس UUID مع field تاني. العنصر `failed`، وده bug لازم يتبلّغ |
-| 413 / 415 | PAYLOAD_TOO_LARGE / UNSUPPORTED_MEDIA_TYPE | `failed`، بدون retry |
-| 422 | VALIDATION_ERROR | `failed`، بدون retry |
-| 5xx / timeout | INTERNAL_ERROR | `failed` ثم retry بنفس `client_uuid` |
+| 401 | UNAUTHENTICATED | Refresh the token and retry. If that fails, leave the item `pending_upload` |
+| 403 | FORBIDDEN | The item goes `failed` with no automatic retry (the role is not permitted) |
+| 404 | NOT_FOUND | The field was deleted. The item goes `failed` |
+| 409 | CLIENT_UUID_CONFLICT | The same UUID against a different field. The item goes `failed`, and this is a bug to report |
+| 413 / 415 | PAYLOAD_TOO_LARGE / UNSUPPORTED_MEDIA_TYPE | `failed`, no retry |
+| 422 | VALIDATION_ERROR | `failed`, no retry |
+| 5xx / timeout | INTERNAL_ERROR | `failed`, then a retry with the same `client_uuid` |
 
-## قواعد
+## Rules
 
-1. الـ Backend بيخزّن الصورة بمفتاح مشتق من `client_uuid` عشان الـ retry الجزئي مياخدش نسخة تانية.
-2. فيه unique index على `detections.client_uuid`.
-3. الـ retry لسجل `failed` بيعيد تشغيل الـ inference على الصورة المخزّنة. الصورة في الـ retry بتتجاهل.
+1. The Backend stores the image under a key derived from `client_uuid`, so a partial retry never ends up with a second copy.
+2. There is a unique index on `detections.client_uuid`.
+3. A retry of a `failed` record restarts inference on the stored image. The image sent with the retry is ignored.
 
-## الـ TBDs
+## TBDs
 
-مسار الدرون ومصدر الـ GPS بتاعه (OQ-2، I7). الحجم الأقصى للصورة. (I6 اتحسم، شوف `I6-field-camera.md`.)
+The drone path and its GPS source (OQ-2, I7). The maximum image size. (I6 is settled; see `I6-field-camera.md`.)

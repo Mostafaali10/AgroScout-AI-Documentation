@@ -2,34 +2,34 @@
 Status: Proposed     Date: 2026-12-01     Owner: Flutter + Backend + Embedded     Version: 0.1
 PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03, NFR-PERF-01
 
-> القرار ده جاي من Mostafa يوم 2026-12-01 (OQ-1، وجزء من OQ-2). الـ ADR نفسه لسه Proposed لحد ما الفريق يوافق. بيحسم الجزء 2 من ADR-002 جزئياً.
+> This decision came from Mostafa on 2026-12-01 (OQ-1, and part of OQ-2). The ADR itself stays Proposed until the team agrees. It partly settles the second half of ADR-002.
 
-## القرار
+## The decision
 
-1. **الكاميرا الأساسية هي كاميرا الموبايل.**
-2. الـ **location بيتسجّل لحظة الالتقاط** وبيتربط بالنبات المصاب (`lat` و`lon` على الـ detection).
-3. الـ **model لازم يفضل source-agnostic**، عشان يشتغل بعدين على كاميرا درون.
-4. **مسار كاميرا الدرون مؤجّل: TBD.**
-5. مسار الصورة للموبايل: **App ← Backend ← App**. الـ App بيرفع الصورة للـ Backend (I1) وبعدين **بيقرا النتيجة من الـ Backend** (I2). الصور مبتتبعتش من App لـ App.
+1. **The primary camera is the phone camera.**
+2. The **location is recorded at the moment of capture** and bound to the affected plant (`lat` and `lon` on the detection).
+3. The **model must stay source-agnostic**, so it works later on a drone camera.
+4. **The drone camera path is deferred: TBD.**
+5. The phone image path is **App to Backend to App**. The App uploads the image to the Backend (I1) and then **reads the result back from the Backend** (I2). Images are never sent App to App.
 
-## الدرون (OQ-2): ليه لسه TBD
+## The drone (OQ-2): why it is still TBD
 
-الدرون لما بيصوّر لوحده محتاج **مصدر GPS خاص بيه** (EXIF في الصورة أو telemetry log بتاع الدرون)، **مش GPS الموبايل**. وده سبب إن المسار واللوكيشن بتوعه فاضلين مفتوحين. I7 يفضل TBD.
+A drone that captures on its own needs **its own GPS source**, from EXIF in the image or from the drone's telemetry log, **not the phone's GPS**. That is why its path and location remain open. I7 stays TBD.
 
-## ملاحظة تفسير (للمراجعة)
+## Interpretation note (for review)
 
-الـ inference بيحصل على الـ Backend بس (CAP-AI-01)، فالـ App مبيعرفش إن في مرض وقت الالتقاط. فالتفسير المكتوب هنا إن "اللحظة" = لحظة التقاط الصورة اللي بتتحلل، وإن الـ GPS بيتسجّل ساعتها وبيتربط بالـ detection لما يطلع مرض. لو القصد حاجة تانية، يتعدّل.
+Inference runs on the Backend only (CAP-AI-01), so the App does not know at capture time whether there is a disease. The reading recorded here is therefore that "the moment" means the moment the image was captured for analysis, and the GPS is recorded then and bound to the detection once a disease comes back. If that is not the intent, this note is what changes.
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- صفر hardware، وGPS جاهز في الموبايل (NFR-PERF-01).
-- الـ pipeline كاملة بتتجرّب على صور حقيقية.
+**Positive**
+- Zero hardware, and GPS is ready on the phone (NFR-PERF-01).
+- The whole pipeline is exercised on real images.
 
-**سلبية / بنتحملها**
-- مفيش مسار للدرون لحد ما يتقرر. الـ `source = drone_file` في I1 محجوز بس.
-- كاميرا غير الموبايل مش مغطّاها القرار ده.
+**Negative, and accepted**
+- There is no drone path until it is decided. `source = drone_file` in I1 is reserved only.
+- Any camera other than the phone is not covered by this decision.
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-002 (الجزء 2)، ADR-006 (telemetry: الـ sensors مستقلة عن الصور)، ADR-003 (الـ AI).
+ADR-002 (part 2), ADR-006 (telemetry: sensors independent of images), ADR-003 (the AI).

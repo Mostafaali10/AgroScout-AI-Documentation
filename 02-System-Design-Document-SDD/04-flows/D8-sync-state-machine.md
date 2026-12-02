@@ -1,11 +1,11 @@
 # D8: Sync Lifecycle (State Machine)
 Status: Draft    Owner: Flutter    Version: 0.3
-Updated: 2026-12-02 (اتشال اختصار `Uploading → Completed`؛ المسار بقى متسلسل زي FR-SYNC-03 وAC-06.3) و2026-12-03 (ألوان الحالات)
+Updated 2026-12-02 (removed the `Uploading → Completed` shortcut; the path is now sequential as FR-SYNC-03 and AC-06.3 require) and 2026-12-03 (state colours)
 PRD refs: FR-SYNC-03, FR-SYNC-04, FR-SYNC-05, NFR-REL-03
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إيه الحالات الخمسة اللي كل عنصر في الـ queue بيمر بيها، وإيه اللي بينقله من واحدة للتانية؟
+Which five states does every item in the queue pass through, and what moves it from one to the next?
 
 ```mermaid
 stateDiagram-v2
@@ -33,60 +33,60 @@ stateDiagram-v2
   Failed : Failed
 ```
 
-**Legend**: 5 حالات بالظبط زي FR-SYNC-03. اللون: أزرق = الحالة على الموبايل (`pending_upload`, `uploading`)، أخضر = عند الـ Backend (`processing`, `completed`)، أحمر = `failed`. الأسماء المعروضة للمستخدم: Pending Upload, Uploading, Processing, Completed, Failed. الـ codes في الـ API والـ DB: `pending_upload`, `uploading`, `processing`, `completed`, `failed`.
+**Legend**: exactly 5 states, as FR-SYNC-03 requires. Colour: blue = the state lives on the phone (`pending_upload`, `uploading`), green = the state lives at the Backend (`processing`, `completed`), red = `failed`. The names shown to the user: Pending Upload, Uploading, Processing, Completed, Failed. The codes in the API and the DB: `pending_upload`, `uploading`, `processing`, `completed`, `failed`.
 
-PRD refs: فوق. Owner: Flutter.
+PRD refs: above. Owner: Flutter.
 
-## جدول الانتقالات
+## Transition table
 
-| من | إلى | الشرط |
+| From | To | Condition |
 | :-- | :-- | :-- |
-| (جديد) | Pending Upload | الصورة اتحفظت في Local DB |
-| Pending Upload | Uploading | فيه شبكة والـ queue وصل لدور العنصر |
-| Uploading | Processing | الـ Backend رد `202`، أو رد `200` بحالة `processing`، أو رد `200` بحالة `completed` (retry لسجل خلص قبل كده) |
-| Uploading | Failed | timeout أو خطأ شبكة أو خطأ من الـ Backend |
-| Uploading | Pending Upload | الـ App اتقفل أثناء الرفع (recovery عند الفتح) |
-| Processing | Completed | النتيجة اتخزنت. الـ GET رجّع `completed`، أو الـ `200` رجّع `completed` فالعنصر عدّى الخطوتين ورا بعض |
-| Processing | Failed | الـ GET رجّع `failed` |
-| Failed | Pending Upload | retry تلقائي أو يدوي بنفس `client_uuid` |
+| (new) | Pending Upload | The image was saved to the Local DB |
+| Pending Upload | Uploading | There is a network and the queue reached this item's turn |
+| Uploading | Processing | The Backend answered `202`, or `200` with status `processing`, or `200` with status `completed` (a retry of a record that already finished) |
+| Uploading | Failed | Timeout, network error, or an error from the Backend |
+| Uploading | Pending Upload | The App was closed during the upload (recovery on open) |
+| Processing | Completed | The result was stored. The GET returned `completed`, or the `200` returned `completed` and the item walked both steps in order |
+| Processing | Failed | The GET returned `failed` |
+| Failed | Pending Upload | An automatic or manual retry with the same `client_uuid` |
 
-**مفيش انتقال تاني غير اللي في الجدول.** أي انتقال مش موجود هنا = bug، وميتنفذش.
+**There is no transition outside this table.** Any transition not listed here is a bug, and must not be implemented.
 
-## ليه اتشال اختصار `Uploading → Completed` (قرار 2026-12-02)
+## Why the `Uploading → Completed` shortcut was removed (decision 2026-12-02)
 
-النسخة السابقة كانت فيها سهم زيادة: `Uploading → Completed` لما الـ Backend يرد `200` بحالة `completed` (يعني العنصر ده اترفع قبل كده وخلص). الاختصار ده كان بيخالف حاجتين:
+The previous version had one extra arrow: `Uploading → Completed` when the Backend answered `200` with status `completed`, meaning the item had already been uploaded and finished. That shortcut broke two things:
 
-- **FR-SYNC-03** بيطلب "انتقال متسلسل" بين الخمس حالات.
-- **AC-06.3** شرط النجاح بتاعه: "Every sync item logs each of the five states **without illegal state skips**". الاختصار ده هو نفسه الـ skip اللي الـ AC بيمنعه.
+- **FR-SYNC-03** requires a sequential path through the five states.
+- **AC-06.3** has this as its pass condition: "Every sync item logs each of the five states **without illegal state skips**". The shortcut was exactly the skip the acceptance criterion forbids.
 
-**الحل اللي اتاخد:** الـ App بيمر بالحالتين دايماً، بس من غير ما يستنى حاجة. لما الـ `200` يرجع `completed`:
+**What was done instead:** the App always walks both states, without waiting on anything. When the `200` returns `completed`:
 
-1. `uploading → processing` (الـ Backend قبل العنصر والنتيجة موجودة).
-2. النتيجة بتتخزن في Local DB في نفس الدورة.
+1. `uploading → processing` (the Backend accepted the item and the result already exists).
+2. The result is stored in the Local DB in the same cycle.
 3. `processing → completed`.
 
-خطوتين ورا بعض في نفس الـ tick، مش خطوة واحدة. مفيش شغل زيادة على الشبكة (مفيش GET إضافي، النتيجة جاية في نفس الـ `200`)، ومفيش skip في السجل. الاختصار كان بيوفّر سطر كود واحد ومكانش بيوفّر أي وقت للمستخدم.
+Two steps in the same tick, not one. No extra network traffic (no additional GET, the result arrives in the same `200`), and no skip in the log. The shortcut saved one line of code and saved the user no time at all.
 
-## ملاحظات
+## Notes
 
-1. الـ Backend بيخزّن `processing`, `completed`, `failed` بس (`detections.status`). الحالتين `pending_upload` و`uploading` في الـ App بس، لأن الـ Backend مفيش عنده سجل قبل ما الطلب يوصله.
-2. العنصر في أي حالة غير `completed` بيظهر في مؤشر الـ pending على الـ Dashboard (FR-DASH-05).
-3. مفيش حالة اسمها "Offline". الـ offline هو `pending_upload` عادي (FR-SYNC-05).
-4. كل انتقال بيتكتب في **سجل انتقالات append-only** في Local DB (الاسم والشكل على Flutter track، D9). السجل ده هو اللي بيتقرأ في الـ test، وهو اللي بيخلي AC-06.3 قابل للتحقق.
-5. الحالة النهائية `Failed` مش نهائية فعلياً: `Failed → Pending Upload` هو الـ retry. الـ `Completed` هو الوحيد النهائي.
+1. The Backend stores only `processing`, `completed` and `failed` (`detections.status`). `pending_upload` and `uploading` exist in the App only, because the Backend has no record before the request arrives.
+2. An item in any state other than `completed` shows in the pending indicator on the dashboard (FR-DASH-05).
+3. There is no state called "Offline". Offline is simply `pending_upload` (FR-SYNC-05).
+4. Every transition is written to an **append-only transition log** in the Local DB (name and shape belong to the Flutter track, D9). That log is what the test reads, and what makes AC-06.3 verifiable.
+5. `Failed` is not really final: `Failed → Pending Upload` is the retry. `Completed` is the only final state.
 
-## Test (من الـ traceability)
+## Test (from traceability)
 
-**State-transition test (AC-06.3):** كل صف في الجدول فوق يتجرّب لوحده، ويتأكد إن السجل فيه الحالتين بالترتيب ومفيهوش أي انتقال برّه الجدول.
+**State-transition test (AC-06.3):** every row in the table above is exercised on its own, and the log is checked for both states in order with no transition outside the table.
 
-**حالة الـ retry لسجل خلص (السهم اللي كان اختصار):** ارفع صورة، استنى `completed`، رجّع العنصر يدوياً لـ `Failed` ثم `Pending Upload`، وأعد الـ POST بنفس `client_uuid`. الـ Backend هيرد `200` بحالة `completed`. المتوقع في السجل: `pending_upload → uploading → processing → completed` (أربع خطوات بالترتيب)، ومفيش `uploading → completed` مباشرة. وعلى الـ Backend: سجل واحد بس.
+**Retry of an already-finished record (the arrow that used to be a shortcut):** upload an image, wait for `completed`, move the item back to `Failed` then `Pending Upload` by hand, and re-send the POST with the same `client_uuid`. The Backend answers `200` with status `completed`. Expected in the log: `pending_upload → uploading → processing → completed` (four steps in order), with no direct `uploading → completed`. On the Backend: one record only.
 
-**عنصر `Failed` يتعاد 5 مرات بنفس `client_uuid`** = سجل واحد على الـ Backend (NFR-REL-02، AC-06.4).
+**A `Failed` item retried 5 times with the same `client_uuid`** gives one record on the Backend (NFR-REL-02, AC-06.4).
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-backoff وعدد المحاولات (Flutter).
+Backoff and the attempt count (Flutter).
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
 ADR-004 (Local DB).

@@ -1,13 +1,13 @@
 # D13: Deployment (Simple)
 Status: Draft    Owner: Backend    Version: 0.3
-Updated 2026-12-01 (OQ-5/6) و2026-12-02 (SMTP الـ password reset) و2026-12-03 (حد عناصر الرسمة بقى 12)
+Updated 2026-12-01 (OQ-5/6), 2026-12-02 (SMTP for password reset) and 2026-12-03 (the diagram element limit became 12)
 PRD refs: OQ-5, CAP-AI-01, CAP-AI-05, NFR-PERF-02
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إيه اللي بيشتغل فين؟
+What runs where?
 
-> الـ Backend بقى FastAPI (OQ-5، ADR-005). الـ hosting لسه TBD. ده الشكل المقترح في ADR-001 وحالته Proposed.
+> The Backend is FastAPI (OQ-5, ADR-005). Hosting is still TBD. This is the shape proposed in ADR-001, which is Proposed.
 
 ```mermaid
 flowchart LR
@@ -33,47 +33,47 @@ flowchart LR
   classDef other fill:#EEEEEE,stroke:#777777,color:#222222
 ```
 
-**Legend**: متصل = Confirmed أو Resolved أو جزء من الاقتراح الأساسي. متقطع = TBD (I5 بس). عدد العناصر: 7 (الحد 12).
+**Legend**: solid = Confirmed, Resolved, or part of the base proposal. Dashed = TBD (I5 only). Element count: 7, against a limit of 12.
 
-**حد الـ 12 عنصر (2026-12-03):** الرقم اللي كان مكتوب هنا 10، واتغيّر لـ 12 لأن D2 بيرسم 12 عنصر بشكل شرعي: 6 containers جوه النظام (App، Backend، Database، Object Store، AI Service، AI Agent) + الكاميرا والـ Local DB جوه صندوق الـ App + ESP32 + الدرون + الـ Map Provider + المستخدم. مفيش اتنين فيهم يتدمجوا من غير ما يتشال interface أو container حقيقي، فالحد بقى 12 وD13 (7 عناصر) وD1 (7 برّه الحدود + 3 جوه) تحته.
+**The 12-element limit (2026-12-03):** the number written here used to be 10 and is now 12, because D2 legitimately draws 12 elements: 6 containers inside the system (App, Backend, Database, Object Store, AI Service, AI Agent), the camera and the Local DB inside the App box, the ESP32, the drone, the Map Provider and the user. No two of them merge without deleting an interface or a real container, so the limit is 12, and D13 (7 elements) and D1 (7 outside plus 3 inside) sit under it.
 
-PRD refs: فوق. Owner: Backend.
+PRD refs: above. Owner: Backend.
 
-## الشكل المقترح
+## The proposed shape
 
-- **Container واحد** على Render **أو** Railway (الاختيار TBD). جواه الـ Backend والـ AI Service (كـ module بنفس الـ process) والـ background worker.
-- **Postgres واحد** managed من نفس المزوّد.
-- **Object Store واحد** للصور (المزوّد TBD). السبب: الـ filesystem في الـ container مؤقت، وأي صورة تتخزن عليه ممكن تضيع مع إعادة التشغيل.
-- **مفيش broker (MQTT) ولا websocket server** (ADR-006). الـ ESP32 بيعمل POST كل 5 لـ 15 دقيقة، والـ App بيعمل polling كل 10 لـ 15 ثانية طول ما شاشة المراقبة مفتوحة. الـ traffic ده كله HTTP عادي على نفس الـ container.
-- مفيش load balancer، ولا queue منفصلة، ولا cache، ولا Kubernetes. الـ PRD مش بيطلب أي منهم (playbook §13).
+- **One container** on Render **or** Railway (the choice is TBD). Inside it: the Backend, the AI Service as a module in the same process, and the background worker.
+- **One managed Postgres** from the same provider.
+- **One Object Store** for images (provider TBD). The reason: the container's filesystem is temporary, and any image stored on it can be lost when the container restarts.
+- **No broker (MQTT) and no websocket server** (ADR-006). The ESP32 POSTs every 5 to 15 minutes, and the App polls every 10 to 15 seconds while the monitoring screen is open. All of that traffic is plain HTTP against the same container.
+- No load balancer, no separate queue, no cache, no Kubernetes. The PRD asks for none of them (playbook §13).
 
-## الـ configuration
+## Configuration
 
-كلها environment variables في الـ container (مش في الـ repo): عنوان الـ Database، بيانات الـ Object Store، سر توقيع الـ JWT، مسار ملفات الـ Model، عنوان الـ AI Agent، والنص القياسي للـ disclaimer (`DISCLAIMER_TEXT`). الأسماء بيحددها الـ Backend owner.
+All of it is environment variables in the container, never in the repo: the Database address, the Object Store credentials, the JWT signing secret, the model files path, the AI Agent address, and the standard disclaimer text (`DISCLAIMER_TEXT`). The names are the Backend owner's call.
 
-**SMTP الـ password reset (2026-12-02):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`. أي مزوّد SMTP بخطة مجانية يكفي (Brevo أو Gmail SMTP مثلاً) — المزوّد TBD والشرط إنه مجاني، والحد اليومي للمزوّد لازم يتأكد قبل الاستخدام. لو الـ SMTP مش متظبط في بيئة التطوير، الـ Backend بيسجّل إن الطلب حصل في الـ logs وبس (من غير الـ token)، فالـ flow ميتعطّلش.
+**SMTP for password reset (2026-12-02):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`. Any SMTP provider with a free plan is enough (Brevo or Gmail SMTP, for example); the provider is TBD and the condition is that it is free, and the provider's daily limit must be checked before use. If SMTP is not configured in a development environment, the Backend logs that the request happened and nothing more, without the token, so the flow is not blocked.
 
-## الـ worker والـ restarts
+## The worker and restarts
 
-الـ worker بيشتغل في نفس الـ process. لو الـ container اتعمله restart والـ inference شغال، السجل يفضل `processing`. لذلك عند الـ startup الـ Backend بيدوّر على سجلات `processing` ويعيد تشغيلها (الصورة متخزنة، فالإعادة آمنة). ده بيغني عن queue منفصلة.
+The worker runs in the same process. If the container restarts while inference is running, the record stays `processing`. So on startup the Backend looks for `processing` records and reruns them; the image is stored, so a rerun is safe. That is what makes a separate queue unnecessary.
 
-## الـ Health check
+## Health check
 
-`GET /health` (موجود في openapi).
+`GET /health` (present in openapi).
 
-## المخاطر والقيود (مش متحقق منها في المستند ده)
+## Risks and constraints (not verified in this document)
 
-| الخطر | الأثر | الخطوة |
+| Risk | Effect | Step |
 | :-- | :-- | :-- |
-| الـ inference على CPU | بطيء، خصوصاً لو الموديل كبير | قياس زمن الـ inference بالموديل المختار قبل ما نقفل الـ hosting. GPU مش في الشكل ده (CAP-AI-05 سايبها TBD) |
-| الـ plans المجانية ممكن توقف الـ container لو مفيش استخدام أو تحدّ الذاكرة | الـ ESP32 والـ App يلاقوا الـ Backend بطيء أول طلب، وممكن الموديل ميتحمّلش. الـ ESP32 بيبعت كل 5 لـ 15 دقيقة وبينام، فلازم نتأكد إن الـ node بيستحمل أول طلب بطيء | **مراجعة حدود الـ plan الحالية عند الاختيار.** الأرقام دي بتتغير ومش متحقق منها هنا |
-| الـ backups | مش متحددة | تتحقق من خيارات الـ Postgres المُدار عند اختيار المزوّد |
-| الـ CI/CD والـ environments (dev / staging) | مش محددة | TBD (Backend owner) |
+| Inference on CPU | Slow, especially with a large model | Measure inference time with the chosen model before closing the hosting choice. GPU is not in this shape (CAP-AI-05 leaves it TBD) |
+| Free plans may stop the container when idle or cap memory | The ESP32 and the App find the Backend slow on the first request, and the model may not fit. The ESP32 sends every 5 to 15 minutes and sleeps in between, so the node must tolerate a slow first request | **Review the current plan limits when choosing.** Those numbers change and are not verified here |
+| Backups | Undefined | Check the managed Postgres backup options when choosing the provider |
+| CI/CD and environments (dev, staging) | Undefined | TBD (Backend owner) |
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-Render أم Railway، مزوّد الـ Object Store، CPU مقابل GPU للـ AI Service، مكان الـ AI Agent (LLM)، الـ CI/CD، الـ domain والشهادة.
+Render or Railway, the Object Store provider, CPU versus GPU for the AI Service, where the AI Agent runs (LLM), CI/CD, the domain and the certificate.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-001 (الشكل والـ hosting)، ADR-003 (inference).
+ADR-001 (shape and hosting), ADR-003 (inference).

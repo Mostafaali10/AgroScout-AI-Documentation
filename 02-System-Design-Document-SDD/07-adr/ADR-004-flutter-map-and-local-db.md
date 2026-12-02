@@ -1,53 +1,53 @@
 # ADR-004: Flutter Map and Local DB
-Status: **Superseded (partly)** — see ADR-007     Date: 2026-12-01 (updated 2026-12-02)     Owner: Flutter     Version: 0.2
+Status: **Superseded (partly)**: see ADR-007     Date: 2026-12-01 (updated 2026-12-02)     Owner: Flutter     Version: 0.2
 PRD refs: OQ-7, FR-MAP-01..04, FR-SYNC-01..04, NFR-REL-01, NFR-ARCH-01/02
 
-> **بانر Superseded (2026-12-02):** اختيار الخريطة (OQ-7) واختيار SQLite بدل Hive اتحسموا في **ADR-007**. اللي لسه مفتوح هنا: `drift` ولا `sqflite` — وده قرار Flutter track. **الباقي تاريخ اقتراح، للسياق بس.**
+> **Superseded banner (2026-12-02):** the map choice (OQ-7) and the choice of SQLite over Hive were settled in **ADR-007**. What is still open here is `drift` versus `sqflite`, which is a Flutter track decision. **The rest is proposal history, kept for context only.**
 
-> ده اقتراح مش قرار. الفريق هو اللي يوافق عليه. القرار فيه جزئين: الخريطة (OQ-7)، والـ local DB (OQ-7).
+> This is a proposal, not a decision. The team is what approves it. The decision has two parts: the map (OQ-7) and the local DB (OQ-7).
 
-> **تحديث 2026-12-01:** OQ-7 اتحسم في **ADR-007**: `flutter_map` مع OpenStreetMap، SQLite (`drift` أو `sqflite`، مش Hive)، وFirebase fallback اختياري للـ auth والـ push بس. I8 اتقفل. الاختيار بين `drift` و`sqflite` بقى للـ Flutter track. الباقي في الملف ده تاريخ الاقتراح الأصلي.
+> **Update 2026-12-01:** OQ-7 was settled in **ADR-007**: `flutter_map` with OpenStreetMap, SQLite (`drift` or `sqflite`, not Hive), and Firebase as an optional fallback for auth and push only. I8 is closed. The choice between `drift` and `sqflite` belongs to the Flutter track. The rest of this file is the history of the original proposal.
 
-## السياق
+## Context
 
-الـ PRD سايب مكتبة الخريطة (Google Maps vs Mapbox، `google_maps_flutter` vs `flutter_map`) والـ local DB (SQLite vs Hive) وحدود Firebase TBD. الـ Local DB هو اللي بيحقق NFR-REL-01 (الحفظ قبل الإرسال) وبيشغّل الـ Sync Queue (D5, D8) والـ filters في الـ History (FR-HIST-02).
+The PRD leaves the map library (Google Maps versus Mapbox, `google_maps_flutter` versus `flutter_map`), the local DB (SQLite versus Hive) and the Firebase boundaries TBD. The Local DB is what delivers NFR-REL-01 (save before sending) and it runs the sync queue (D5, D8) and the History filters (FR-HIST-02).
 
-## الخيارات
+## Options
 
-### الجزء 1: الخريطة
+### Part 1: The map
 
-**A. `flutter_map` مع OpenStreetMap tiles**: من غير API key أو حساب فوترة، ومفتوحة، وتشتغل مع markers وpolygons للحدود (FR-MAP-01/02). جودة الخريطة أبسط. OSM عنده tile usage policy للسيرفرات العامة، فلازم نراجعها قبل أي استخدام فعلي، ولو الاستخدام زاد ننقل لـ tile provider تاني (ممكن نفس `flutter_map`).
+**A. `flutter_map` with OpenStreetMap tiles**: no API key, no billing account, open, and it handles markers and boundary polygons (FR-MAP-01/02). Map quality is plainer. OSM has a tile usage policy for its public servers, so that has to be reviewed before any real use, and if usage grows we move to another tile provider, possibly still through `flutter_map`.
 
-**B. `flutter_map` مع Mapbox tiles**: جودة أعلى، لكن حساب وkey وحدود استخدام.
+**B. `flutter_map` with Mapbox tiles**: better quality, but an account, a key and usage limits.
 
-**C. `google_maps_flutter`**: جودة وتجربة معروفة، لكن محتاج key وفوترة وإعداد بالمنصة.
+**C. `google_maps_flutter`**: good quality and a familiar experience, but a key, billing and per-platform setup.
 
-### الجزء 2: الـ Local DB
+### Part 2: The Local DB
 
-**A. SQLite عن طريق `drift`**: queries علاقية بتناسب الـ Sync Queue (بالحالة والتاريخ) وفلاتر الـ History، وmigrations، وtype-safe.
+**A. SQLite through `drift`**: relational queries that suit the sync queue (by state and time) and the History filters, plus migrations and type safety.
 
-**B. SQLite الخام (`sqflite`)**: نفس المحرك من غير الـ abstraction، كود SQL يدوي أكتر.
+**B. Raw SQLite (`sqflite`)**: the same engine without the abstraction, and more hand-written SQL.
 
-**C. Hive**: key-value سريع وسهل، لكن الـ queries (فلاتر + ترتيب + joins) أصعب.
+**C. Hive**: fast and easy key-value, but queries with filters, ordering and joins are harder.
 
-## القرار المقترح (التوصية)
+## Proposed decision (recommendation)
 
-1. **الخريطة**: `flutter_map` مع OpenStreetMap tiles (I8). ده الأبسط من غير keys. الـ I8 اتقفل في ADR-007.
-2. **الـ Local DB**: SQLite عن طريق **drift** للـ offline queue والـ cache (NFR-REL-01، FR-SYNC-01). الـ schema المحلي بيتفصّل في ملف الـ Flutter track (D9).
-3. **Firebase**: مش مطلوب. (اتحسم لاحقاً في ADR-007: fallback اختياري للـ auth والـ push بس، وStorage مش مستخدم.)
+1. **Map**: `flutter_map` with OpenStreetMap tiles (I8). It is the simplest option with no keys. I8 was closed in ADR-007.
+2. **Local DB**: SQLite through **drift** for the offline queue and the cache (NFR-REL-01, FR-SYNC-01). The local schema is detailed in the Flutter track file (D9).
+3. **Firebase**: not required. Settled later in ADR-007: an optional fallback for auth and push only, with Storage not used.
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- مفيش حساب أو فوترة للخريطة في v1.
-- الـ Sync Queue والـ History filters بتتكتب بـ queries مباشرة.
-- نفس الـ Local DB بيخدم الـ offline كله.
+**Positive**
+- No map account or billing in v1.
+- The sync queue and the History filters are written as direct queries.
+- The same Local DB serves all of the offline behaviour.
 
-**سلبية / بنتحملها**
-- `drift` بيضيف code generation ومكتبة للفريق يتعلمها.
-- الخريطة أقل تفصيلاً من Google، وبنعتمد على tile server عام مفتوح له سياسة استخدام (نراجعها).
-- أي offline map tiles (تحميل الخريطة مسبقاً) مش في الـ PRD ومش في الاقتراح ده.
+**Negative, and accepted**
+- `drift` adds code generation and a library the team has to learn.
+- The map is less detailed than Google, and we depend on a public open tile server with a usage policy to review.
+- Offline map tiles, meaning pre-downloading the map, are not in the PRD and not in this proposal.
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-001 (الـ Backend اللي الـ queue بترفع له)، ADR-002 (استيراد صور الدرون من الـ App).
+ADR-001 (the Backend the queue uploads to), ADR-002 (drone image import from the App).

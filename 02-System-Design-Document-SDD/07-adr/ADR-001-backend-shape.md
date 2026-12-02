@@ -2,71 +2,71 @@
 Status: Proposed     Date: 2026-12-01     Owner: Backend     Version: 0.1
 PRD refs: OQ-5, CAP-AI-01, NFR-REL-02, FR-FRM-03, FR-SETT-04
 
-> ده اقتراح مش قرار. الفريق هو اللي يوافق عليه.
+> This is a proposal, not a decision. The team is what approves it.
 
-> **تحديث 2026-12-01:** الـ framework اتحسم: **FastAPI** (OQ-5، ADR-005). باقي الاقتراح (PostgreSQL، JWT، modular monolith، Render/Railway) لسه Proposed. الخيار B (Supabase كـ Backend) مش هو الاختيار. المسار الوسط (Supabase كـ Postgres وStorage مُدار بس) لسه مش متقرر.
+> **Update 2026-12-01:** the framework is settled: **FastAPI** (OQ-5, ADR-005). The rest of the proposal (PostgreSQL, JWT, modular monolith, Render/Railway) is still Proposed. Option B (Supabase as the Backend) is not the choice. The middle path (Supabase as managed Postgres and Storage only) is not decided yet.
 
-## السياق
+## Context
 
-الـ PRD سايب الـ Backend stack مفتوح (OQ-5): الـ framework، قاعدة البيانات، object storage، الـ hosting. الـ Backend engineer واحد ومبتدئ، والمشروع تخرج بمدة محدودة. اللي لازم الـ Backend يعمله حسب الـ PRD:
+The PRD leaves the Backend stack open (OQ-5): the framework, the database, object storage, hosting. The Backend engineer is one junior developer, and this is a graduation project with a fixed timeline. What the PRD requires the Backend to do:
 
-- auth وأدوار وعزل بين المزارع،
-- استقبال صور idempotent واستدعاء AI Service،
-- تخزين readings من الـ ESP32 Node،
-- analytics بسيطة، وتوليد PDF،
-- وسيط للـ AI Agent.
+- auth, roles and isolation between farms,
+- idempotent image ingestion and calling the AI Service,
+- storing readings from the ESP32 Node,
+- simple analytics, and PDF generation,
+- a proxy for the AI Agent.
 
-مفيش في الـ PRD حاجة بتحتاج scale مستقل لأي جزء (playbook قرار 5).
+Nothing in the PRD needs an independent scale for any part (playbook decision 5).
 
-## الخيارات
+## Options
 
-### A. Modular monolith: FastAPI + PostgreSQL + JWT، container واحد
+### A. Modular monolith: FastAPI + PostgreSQL + JWT, one container
 
-Backend واحد بـ Python (نفس لغة فريق الـ AI) مقسّم لـ modules (auth, farms, detections, sensors, chat, reports). Postgres للداتا وObject Store للصور. الـ AI Service module في نفس الـ process.
+One Backend in Python, the same language as the AI team, split into modules (auth, farms, detections, sensors, chat, reports). Postgres for data and an Object Store for images. The AI Service is a module in the same process.
 
-- **بيدّي**: تحكم كامل في الـ idempotency والـ sync والـ PDF والـ roles. لغة واحدة مع الـ AI Service فمفيش سيرفر تاني. الـ business logic قابلة للـ unit test.
-- **بيكلّف**: الـ Backend engineer لازم يكتب ويصون auth وrole checks وupload handling بنفسه، وده أكبر مصدر ممكن يطلع منه bug أمني عند مبتدئ.
+- **Gives:** full control over idempotency, sync, PDF and roles. One language shared with the AI Service, so no second server. The business logic is unit-testable.
+- **Costs:** the Backend engineer has to write and maintain auth, role checks and upload handling, which is the largest possible source of security bugs in a junior's hands.
 
-### B. Supabase (auth + storage + Postgres في مكان واحد)
+### B. Supabase (auth, storage and Postgres in one place)
 
-الـ App يتكلم مع Supabase مباشرة في معظم الحالات.
+The App talks to Supabase directly for most things.
 
-- **بيوفّر**: signup/login/refresh جاهزين، storage مع access rules، Postgres مُدار، وREST تلقائي على الجداول. ده بيشيل أكتر حتة بتتعب مبتدئ (auth وإدارة السيرفر الأساسية).
-- **بيخبّي**: 
-  1. **الصلاحيات بتتحوّل لـ SQL policies** (row-level security). عزل المزارع (FR-FRM-03) والأدوار الأربعة لازم تتكتب كـ policies، وده أصعب في الـ debugging والـ testing من كود Python عادي.
-  2. **لسه محتاجين سيرفر**: الـ AI Service (Python) والـ PDF والـ AI Agent proxy مش هيشتغلوا جوه Supabase. يعني هنفضل نشغّل Backend تاني، فالنتيجة أنظمة اتنين مش واحد.
-  3. الـ idempotency بـ `client_uuid` والـ state machine محتاجين منطق server-side برضه.
-  4. الـ schema والـ policies والـ limits بتتحكم فيها منصة خارجية. لازم نتحقق من حدود الـ plan المجاني الحالية قبل الاعتماد عليه (مش متحقق منها هنا).
-  5. الربط بالمنصة: الخروج منها لاحقاً بيكلّف شغل.
+- **Saves:** signup, login and refresh out of the box, storage with access rules, managed Postgres, and automatic REST over the tables. That removes the part that wears a junior down most: auth and basic server administration.
+- **Hides:**
+  1. **Permissions turn into SQL policies** (row-level security). Farm isolation (FR-FRM-03) and the four roles have to be written as policies, which is harder to debug and test than ordinary Python code.
+  2. **A server is still needed.** The AI Service (Python), PDF generation and the AI Agent proxy do not run inside Supabase. So we would still run a second Backend, and end up with two systems instead of one.
+  3. Idempotency by `client_uuid` and the state machine still need server-side logic.
+  4. The schema, the policies and the limits are controlled by an outside platform. The current free plan limits would have to be checked before relying on it, and they are not verified here.
+  5. Platform lock-in: leaving later costs work.
 
 ### C. Firebase (Auth + Storage + Firestore)
 
-الـ PRD بيذكر Firebase كـ TBD (OQ-7). مش مناسب كـ Backend أساسي هنا: الداتا في الـ ERD علاقية (farms ← fields ← detections) والـ analytics (group by يوم / مرض / field) أسهل بكتير على SQL. ممكن يفضل مرشح لـ push notifications فقط، وده قرار منفصل (OQ-7).
+The PRD mentions Firebase as TBD (OQ-7). It is a poor fit as the main Backend here: the data in the ERD is relational (farms to fields to detections) and the analytics (group by day, disease or field) are far easier in SQL. It may remain a candidate for push notifications only, which is a separate decision (OQ-7).
 
-## القرار المقترح (التوصية)
+## Proposed decision (recommendation)
 
-**الخيار A**: modular monolith بـ FastAPI + PostgreSQL + JWT، container واحد على Render أو Railway (D13)، وObject Store للصور.
+**Option A**: a modular monolith with FastAPI + PostgreSQL + JWT, one container on Render or Railway (D13), and an Object Store for images.
 
-السبب: الـ Backend محتاج منطق مخصص (idempotency، roles، AI orchestration، PDF) وكله بيتكتب بـ Python على أي حال، ومعاه الـ AI Service. B بيشيل الـ auth بس وبيدّي بدلها عبء الـ RLS.
+The reason: the Backend needs custom logic (idempotency, roles, AI orchestration, PDF) and all of it is written in Python anyway, alongside the AI Service. Option B removes auth only and replaces it with the RLS burden.
 
-**المسار الوسط لو الـ Backend engineer اتأخر**: نستخدم Supabase كـ **Postgres + Storage مُدار بس**، ونفضّل الـ FastAPI والـ JWT زي ما هو. بنوفّر إدارة الـ database والـ storage من غير ما نتنازل عن الـ logic. ده بيتراجع عنه الفريق في نقطة المراجعة تحت.
+**The middle path if the Backend engineer falls behind:** use Supabase as **managed Postgres and Storage only**, and keep FastAPI and JWT as they are. That saves database and storage administration without giving up the logic. The team revisits this at the review point below.
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- Backend واحد وdeployment واحد (D13)، ومفيش حاجة تنقسم قبل ما الحمل يطلب.
-- نفس الـ API والـ OpenAPI شغالين مهما كان الـ hosting.
-- الـ idempotency (NFR-REL-02) والـ roles (§4 F19) بيتختبروا بـ unit tests عادية.
+**Positive**
+- One Backend and one deployment (D13), and nothing splits before the load asks for it.
+- The same API and OpenAPI work whatever the hosting.
+- Idempotency (NFR-REL-02) and roles (§4 F19) are tested with ordinary unit tests.
 
-**سلبية / بنتحملها**
-- الـ Backend owner لازم يكتب auth ويتأكد منه. الحل: استخدام مكتبات جاهزة ومراجعة الكود من عضو تاني، وعدم اختراع crypto.
-- لو الحمل زاد كتير هنضطر نقسّم (playbook قرار 5).
-- الـ AI Service على CPU في نفس الـ container (ADR-003، D13).
+**Negative, and accepted**
+- The Backend owner has to write auth and get it right. The mitigation: use established libraries, have another member review the code, and never invent crypto.
+- If load grows a lot we will have to split (playbook decision 5).
+- The AI Service runs on CPU in the same container (ADR-003, D13).
 
-## نقطة المراجعة
+## Review point
 
-لو لحد نهاية الـ milestone الأول (المتفق عليه في الفريق) الـ auth والـ farms والـ detections مش شغالين، نرجع لـ B أو للمسار الوسط.
+If by the end of the first milestone, as agreed in the team, auth, farms and detections are not working, we fall back to B or to the middle path.
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-003 (AI Service في نفس الـ container)، ADR-002 (telemetry endpoint).
+ADR-003 (AI Service in the same container), ADR-002 (telemetry endpoint).

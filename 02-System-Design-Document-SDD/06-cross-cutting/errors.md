@@ -1,15 +1,15 @@
 # Error Handling
 Status: Draft    Owner: Backend    Version: 0.4
-Updated: 2026-12-03 (NODE_ALREADY_PAIRED لربط العُقد بالـ QR، FR-MON-06؛ VERIFICATION_TOKEN_INVALID لدورة تأكيد الإيميل، FR-AUTH-05)
+Updated: 2026-12-03 (NODE_ALREADY_PAIRED for QR node pairing, FR-MON-06; VERIFICATION_TOKEN_INVALID for the email-verification loop, FR-AUTH-05)
 PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-06, FR-MON-06
 
-## الغرض
+## Purpose
 
-شكل واحد للأخطاء في الـ API، وإيه اللي الـ App والـ ESP32 Node يعملوه لكل خطأ.
+One shape for every API error, and what the App and the ESP32 Node should do with each one.
 
-## الشكل
+## Shape
 
-كل خطأ بيرجع بنفس الـ body:
+Every error returns the same body:
 
 ```json
 {
@@ -22,75 +22,75 @@ PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH
 }
 ```
 
-- `code` ثابت ومقروء للآلة. الـ App بيترجمه (عربي / إنجليزي، NFR-USE-01). `message` للمطوّر ومش بيتعرض للمستخدم.
-- `request_id` بيتكتب في الـ logs، عشان نربط شكوى مستخدم بسطر في الـ log.
-- **`401` مش معناه واحد دايماً.** `UNAUTHENTICATED` معناها الـ token وحش (الـ App يعمل refresh). `INVALID_CREDENTIALS` معناها بيانات الدخول نفسها غلط، وملهاش أي علاقة بالـ token، فمفيش refresh. الاتنين `401` لأن الاتفاقية (`RFC 9110`) بتقول كده، والفرق في الـ `code`.
-- **`409 EMAIL_ALREADY_REGISTERED` مش تسريب.** الإيميل مش سر: المستخدم اللي بيسجّل بيعرف لو الإيميل بتاعه مسجّل ولا لأ من شاشة الـ login أصلاً. الـ `POST /auth/password-reset/request` بالعكس بيرجّع `202` دايماً ومبيقولش حاجة، عشان مايتحولش لأداة اكتشاف حسابات.
+- `code` is fixed and machine-readable. The App translates it (Arabic or English, NFR-USE-01). `message` is for developers and is never shown to the user.
+- `request_id` is written to the logs, so a user's complaint can be tied to one log line.
+- **`401` does not always mean the same thing.** `UNAUTHENTICATED` means the token is bad (the App refreshes). `INVALID_CREDENTIALS` means the credentials themselves are wrong, has nothing to do with the token, and gets no refresh. Both are `401` because the convention (RFC 9110) says so, and the `code` carries the difference.
+- **`409 EMAIL_ALREADY_REGISTERED` is not a leak.** An email address is not a secret: a user registering already learns whether their address is taken from the login screen. `POST /auth/password-reset/request` does the opposite and always returns `202` without saying anything, so it cannot become an account-discovery tool.
 
-## الأكواد
+## Codes
 
-| HTTP | code | معناه | الـ App يعيد؟ |
+| HTTP | Code | Meaning | Does the App retry? |
 | :-- | :-- | :-- | :-- |
-| 400 | BAD_REQUEST | طلب مش مفهوم (JSON باظ) | لا |
-| 400 | RESET_TOKEN_INVALID | token الـ reset غلط أو منتهي أو مستخدم قبل كده | لا. يطلب reset جديد |
-| 400 | VERIFICATION_TOKEN_INVALID | token تأكيد الإيميل غلط أو منتهي أو مستخدم قبل كده (FR-AUTH-05) | لا. يطلب تنبيه جديد من البانر |
-| 401 | UNAUTHENTICATED | token مفقود أو منتهي أو مبطّل | refresh مرة، ثم login |
-| 401 | INVALID_CREDENTIALS | إيميل أو باسورد غلط في `POST /auth/login` | **لا refresh**. يعرض رسالة ويخلي المستخدم يعيد الكتابة |
-| 403 | FORBIDDEN | الدور مش مسموح | لا |
-| 404 | NOT_FOUND | مش موجود، أو المستخدم مش عضو في المزرعة | لا |
-| 404 | NO_ACTIVE_FARM | المستخدم مش عضو في أي مزرعة (`GET /farms/active`). دي مش حالة خطأ في الحقيقة، دي حالة «معنديش مزرعة» | لا. يعرض شاشة إنشاء مزرعة |
-| 409 | CLIENT_UUID_CONFLICT | نفس `client_uuid` على field تاني | لا (bug) |
-| 409 | EMAIL_ALREADY_REGISTERED | الإيميل مستخدم في `POST /auth/register` | لا. رسالة على حقل الإيميل |
-| 409 | CONFLICT | تعارض تاني (مثلاً اسم محجوز) | لا |
-| 409 | NODE_ALREADY_PAIRED | الـ `hardware_id` المقروء من الـ QR مربوط بنود تاني (FR-MON-06) | لا. يعرض إن العقدة مربوطة خلاص، ويخلي المستخدم يمسح كود تاني أو يفتح النود الموجودة |
-| 413 | PAYLOAD_TOO_LARGE | الصورة أكبر من الحد (TBD) | لا |
-| 415 | UNSUPPORTED_MEDIA_TYPE | صيغة صورة مش مدعومة | لا |
-| 422 | VALIDATION_ERROR | حقل ناقص أو قيمة غلط | لا |
-| 422 | NO_DATA_IN_RANGE | تقرير من غير بيانات | لا |
-| 429 | RATE_LIMITED | (لو اتفعّل rate limit، TBD) | بعد مهلة |
-| 500 | INTERNAL_ERROR | خطأ في الـ Backend | نعم، backoff |
-| 500 | REPORT_FAILED | فشل توليد PDF | نعم، يدوي |
-| 502/503 | AGENT_UNAVAILABLE | الـ AI Agent مش متاح | نعم، يدوي |
-| 503 | SERVICE_UNAVAILABLE | الـ Backend مش جاهز (مثلاً startup) | نعم، backoff |
+| 400 | BAD_REQUEST | The request is unreadable (broken JSON) | No |
+| 400 | RESET_TOKEN_INVALID | The reset token is wrong, expired or already used | No. Request a new reset |
+| 400 | VERIFICATION_TOKEN_INVALID | The email verification token is wrong, expired or already used (FR-AUTH-05) | No. Request a new notice from the banner |
+| 401 | UNAUTHENTICATED | Token missing, expired or revoked | Refresh once, then log in |
+| 401 | INVALID_CREDENTIALS | Wrong email or password on `POST /auth/login` | **No refresh.** Show a message and let the user retype |
+| 403 | FORBIDDEN | The role is not permitted | No |
+| 404 | NOT_FOUND | Not there, or the user is not a member of the farm | No |
+| 404 | NO_ACTIVE_FARM | The user is not a member of any farm (`GET /farms/active`). This is not really an error, it is the "no farm yet" state | No. Show the create-a-farm screen |
+| 409 | CLIENT_UUID_CONFLICT | The same `client_uuid` against a different field | No (bug) |
+| 409 | EMAIL_ALREADY_REGISTERED | The address is taken on `POST /auth/register` | No. Message on the email field |
+| 409 | CONFLICT | Another conflict, such as a reserved name | No |
+| 409 | NODE_ALREADY_PAIRED | The `hardware_id` read from the QR code is already paired to another node (FR-MON-06) | No. Show that the node is already paired and let the user scan another code or open the existing node |
+| 413 | PAYLOAD_TOO_LARGE | The image is over the limit (TBD) | No |
+| 415 | UNSUPPORTED_MEDIA_TYPE | Unsupported image format | No |
+| 422 | VALIDATION_ERROR | A missing field or a bad value | No |
+| 422 | NO_DATA_IN_RANGE | A report with no data | No |
+| 429 | RATE_LIMITED | If rate limiting is enabled (TBD) | After a delay |
+| 500 | INTERNAL_ERROR | A Backend error | Yes, with backoff |
+| 500 | REPORT_FAILED | PDF generation failed | Yes, manually |
+| 502/503 | AGENT_UNAVAILABLE | The AI Agent is unavailable | Yes, manually |
+| 503 | SERVICE_UNAVAILABLE | The Backend is not ready (for example during startup) | Yes, with backoff |
 
-## فشل `POST /farms` من غير رد واضح (FR-FRM-06)
+## `POST /farms` failing with no clear answer (FR-FRM-06)
 
-إنشاء المزرعة مش idempotent (مفيش idempotency key). فأي فشل مش معروف نتيجته **مش** بيتعامل كفشل، عشان لو الـ App بعت تاني ممكن يبقى فيه مزرعتين من نية واحدة:
+Farm creation is not idempotent (there is no idempotency key). So any failure whose outcome is unknown is **not** treated as a failure, because a second send could turn one intention into two farms:
 
-| الحالة | الـ App يعمل إيه |
+| Case | What the App does |
 | :-- | :-- |
-| `201` | اتعملت. يفتحها |
-| `401` | التوكن. refresh مرة، وبعد كده login |
-| `422` | الطلب نفسه غلط. رسالة على الحقل، ومفيش إعادة |
-| `5xx`، timeout، اتصال اتقطع | **مفيش إعادة تلقائية**. يقرا `GET /farms` تاني، يدوّر على المزرعة، ولو لقاها يفتحها ويقول للمستخدم إنها اتعملت؛ لو مش موجودة يعرض «إعادة المحاولة» والمستخدم هو اللي يدوس |
+| `201` | Created. Open it |
+| `401` | The token. Refresh once, then log in |
+| `422` | The request itself is wrong. Message on the field, no retry |
+| `5xx`, timeout, connection dropped | **No automatic retry.** Re-read `GET /farms`, look for the farm, and if it is there open it and tell the user it was created; if it is not there show "Retry" and let the user press it |
 
-القاعدة على الـ App مش على الـ Backend: الـ Backend مبيعرفش إن العميل شك في النتيجة. عشان كده الحل قراءة القائمة قبل أي إعادة إرسال، مش retry أعمى. نفس القاعدة في `06-cross-cutting/auth-and-roles.md` وفي وصف العملية في `03-api/openapi.yaml`.
+The rule lives on the App, not the Backend: the Backend cannot know the client doubted the outcome. That is why the fix is reading the list before any resubmission, not a blind retry. The same rule is in `06-cross-cutting/auth-and-roles.md` and in the operation description in `03-api/openapi.yaml`.
 
-## أخطاء الـ AI (جوه الـ detection مش في الـ HTTP)
+## AI errors (inside the detection, not in HTTP)
 
-الـ POST بيرد 202 قبل الـ inference، فخطأ الـ AI مش بيظهر كـ HTTP error. بيظهر في السجل:
+The POST answers 202 before inference, so an AI failure never shows up as an HTTP error. It shows up in the record:
 
-| failure_code | معناه |
+| failure_code | Meaning |
 | :-- | :-- |
-| INFERENCE_FAILED | الـ AI Service رجّع خطأ (`MODEL_ERROR`) |
-| INFERENCE_TIMEOUT | الـ timeout (القيمة TBD) |
-| UNSUPPORTED_IMAGE | الصورة متفكّتش |
+| INFERENCE_FAILED | The AI Service returned an error (`MODEL_ERROR`) |
+| INFERENCE_TIMEOUT | The timeout (value TBD) |
+| UNSUPPORTED_IMAGE | The image could not be decoded |
 
-الحالة `failed` في الـ detection + `failure_code`. الـ App يعرض Failed (NFR-REL-03) ويعمل retry بنفس `client_uuid`.
+The detection goes `failed` with that `failure_code`. The App shows Failed (NFR-REL-03) and retries with the same `client_uuid`.
 
-## الـ ESP32 Node (I3)
+## The ESP32 Node (I3)
 
-| HTTP | الـ node يعمل إيه |
+| HTTP | What the node does |
 | :-- | :-- |
-| 201 | عادي |
-| 401 | يقف عن الإرسال. المفتاح غلط أو الـ node اتلغى |
-| 422 | يتجاهل القراءة دي (فيها قيمة غلط) |
-| 5xx / مفيش رد | يحاول في الدورة اللي بعدها. هل يخزّن القراءة (buffer)؟ قرار الـ Embedded |
+| 201 | Normal |
+| 401 | Stop sending. The key is wrong or the node was revoked |
+| 422 | Drop this reading (it carries a bad value) |
+| 5xx / no response | Try again on the next cycle. Whether it buffers the reading is the Embedded track's decision |
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-حد الـ rate limit، الـ timeout للـ inference، حجم الصورة الأقصى.
+The rate limit, the inference timeout, the maximum image size.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
 ADR-001.

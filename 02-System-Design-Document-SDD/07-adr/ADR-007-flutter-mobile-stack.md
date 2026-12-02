@@ -2,36 +2,36 @@
 Status: Proposed     Date: 2026-12-01     Owner: Flutter     Version: 0.1
 PRD refs: OQ-7, FR-MAP-01..04, FR-SYNC-01..04, NFR-REL-01, NFR-ARCH-01/02
 
-> القرار ده جاي من Mostafa يوم 2026-12-01 (OQ-7). الـ ADR نفسه لسه Proposed لحد ما الفريق يوافق. بيحسم ADR-004 وبيحدد حدود Firebase.
+> This decision came from Mostafa on 2026-12-01 (OQ-7). The ADR itself stays Proposed until the team agrees. It settles ADR-004 and fixes the Firebase boundaries.
 
-## القرار
+## The decision
 
-1. **الخريطة**: `flutter_map` مع **OpenStreetMap tiles**. مش Mapbox ومش Google Maps.
-2. **Offline storage**: **SQLite** (`drift` أو `sqflite`). مش Hive. الاختيار بين `drift` و`sqflite` يرجع للـ Flutter track (ADR-004 كان رشّح `drift`).
-3. **Firebase**: **fallback اختياري بس**، لـ auth وpush notifications، ولو الفريق مقدرش يعمل auth وnotifications على FastAPI. **Firebase Storage مش مستخدم**. الصور بتروح للـ Object Store.
+1. **Map**: `flutter_map` with **OpenStreetMap tiles**. Not Mapbox and not Google Maps.
+2. **Offline storage**: **SQLite** (`drift` or `sqflite`), not Hive. The choice between `drift` and `sqflite` goes back to the Flutter track (ADR-004 recommended `drift`).
+3. **Firebase**: an **optional fallback only**, for auth and push notifications, and only if the team cannot do auth and notifications on FastAPI. **Firebase Storage is not used.** Images go to the Object Store.
 
-## اللي ده بيقفله
+## What this closes
 
-- I8 (App ← Map Provider): `flutter_map` مع OSM tiles.
-- حدود Firebase اللي كانت TBD في ADR-004 وauth-and-roles.
+- I8 (App to Map Provider): `flutter_map` with OSM tiles.
+- The Firebase boundaries that were TBD in ADR-004 and in auth-and-roles.
 
-## ملاحظات
+## Notes
 
-- OSM عنده tile usage policy للسيرفرات العامة. تتراجع قبل أي استخدام فعلي (من ADR-004).
-- Offline map tiles (تحميل مسبق) مش في القرار ده ومش في الـ PRD.
-- لو Firebase اتستخدم للـ push، بيبعت إشارة بس والـ App يعمل نفس الـ GET. ملوش أثر على الـ contracts (I2).
+- OSM has a tile usage policy for its public servers. Review it before any real use (from ADR-004).
+- Offline map tiles, meaning pre-downloading, are not in this decision and not in the PRD.
+- If Firebase is used for push, it sends a signal only and the App makes the same GET. It has no effect on the contracts (I2).
 
-## النتايج
+## Consequences
 
-**إيجابية**
-- مفيش API key أو فوترة للخريطة.
-- الـ Sync Queue وفلاتر الـ History بتتكتب بـ queries علاقية.
-- مفيش dependency إجبارية على Firebase.
+**Positive**
+- No map API key and no billing.
+- The sync queue and the History filters are written as relational queries.
+- No forced dependency on Firebase.
 
-**سلبية / بنتحملها**
-- الخريطة أقل تفصيلاً من Google.
-- لو Firebase اتفعّل كـ fallback، بيبقى فيه جهة تانية للـ auth ولازم تتوافق مع الأدوار (auth-and-roles).
+**Negative, and accepted**
+- The map is less detailed than Google.
+- If Firebase is enabled as the fallback, there is a second party in auth, and it has to line up with the roles (auth-and-roles).
 
-## ADRs مرتبطة
+## Related ADRs
 
-ADR-004 (اتحسم هنا)، ADR-005 (FastAPI)، ADR-001.
+ADR-004 (settled here), ADR-005 (FastAPI), ADR-001.

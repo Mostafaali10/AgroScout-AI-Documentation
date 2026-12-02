@@ -1,14 +1,14 @@
 # D6: Telemetry
 Status: Draft    Owner: Embedded    Version: 0.2
-Updated 2026-12-01 (OQ-3/6) و2026-12-03 (ألوان الـ lanes، ونص الـ note بقى إنجليزي زي باقي الرسمة)
+Updated 2026-12-01 (OQ-3/6) and 2026-12-03 (lane colours, and the note text moved to English like the rest of the diagram)
 PRD refs: CAP-IOT-01/02/04/05, FR-MON-01/02/05, NFR-PERF-02, NFR-ARCH-03
 Integrations: I3, I2
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إزاي القراءة بتوصل من الـ ESP32 Node لحد الـ Dashboard؟
+How does a reading get from the ESP32 Node to the dashboard?
 
-> **I3 اتحسم (OQ-3 وOQ-6، 2026-12-01).** HTTP REST POST كل 5 لـ 15 دقيقة، الـ ESP32 بيعمل deep sleep بين الإرسال والتاني. مفيش MQTT ولا broker ولا اتصال دايم. التفاصيل في `01-integration/contracts/I3-telemetry.md` وADR-006 (Proposed).
+> **I3 is settled (OQ-3 and OQ-6, 2026-12-01).** HTTP REST POST every 5 to 15 minutes, and the ESP32 deep-sleeps between one send and the next. No MQTT, no broker, no permanent connection. Details in `01-integration/contracts/I3-telemetry.md` and ADR-006 (Proposed).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
@@ -37,11 +37,11 @@ sequenceDiagram
   Note over Backend,App: sensor risk ratio (TBD-RISK-01): not designed yet - no equation, no thresholds
 ```
 
-**Legend**: كل الأسهم متصلة (Resolved). اللون: بنفسجي = Embedded (الـ ESP32 Node)، أخضر = Backend (الـ Backend والـ Database)، أزرق = Flutter (الـ App). الـ polling هو معنى "live monitoring". مفيش websockets. عدد الـ lanes: 4 (الحد 5).
+**Legend**: every arrow is solid (Resolved). Colour: purple = Embedded (the ESP32 Node), green = Backend (the Backend and the Database), blue = Flutter (the App). Polling is what "live monitoring" means here. No websockets. Lane count: 4, against a maximum of 5.
 
-PRD refs: فوق. Owner: Embedded.
+PRD refs: above. Owner: Embedded.
 
-## الـ payload (مقترح في ADR-002)
+## The payload (proposed in ADR-002)
 
 ```json
 {
@@ -52,22 +52,22 @@ PRD refs: فوق. Owner: Embedded.
 }
 ```
 
-## القواعد
+## Rules
 
-1. الـ core الثلاثة (temperature, humidity, soil moisture) والـ optional (battery, leaf wetness, soil temp) كلهم nullable. الـ sensor اللي فشل في قراءة مبيمنعش الباقي (CAP-IOT-02).
-2. `readings` مصفوفة عشان الـ node يبعت batch أو قراءة واحدة. الـ cadence كل 5 لـ 15 دقيقة (OQ-6).
-3. `recorded_at` اختياري. لو الـ node مفيهوش ساعة، الـ Backend بيستخدم وقت الاستلام.
-4. القراءة المكررة (نفس `node_id` و`recorded_at`) بتتعدّ duplicate ومبتتخزنش تاني.
-5. الـ Backend بيحدّث `last_seen_at` عشان حالة online/offline (FR-MON-02). العتبة لازم تبقى أكبر من 15 دقيقة، والقيمة TBD.
-6. اللي بيحصل لو الـ node مقدرش يبعت (buffer ولا لأ): قرار الـ Embedded track.
-7. الـ sensors مستقلة تماماً عن الصور (OQ-3): مفيش ربط بين أي reading وأي detection. القراءات بتتخزن وبتتقرا كـ stream لوحدها.
-8. الكاميرا event-driven، والـ sensors periodic.
-9. الـ sensor-derived risk ratio اللي الـ PRD بيطلبه (OQ-03) لسه TBD-RISK-01: مفيش معادلة ولا thresholds، ومفيش حقل في الـ API ولا في الـ dashboard لسه.
+1. The three core readings (temperature, humidity, soil moisture) and the optional ones (battery, leaf wetness, soil temperature) are all nullable. A sensor that failed on one reading does not block the others (CAP-IOT-02).
+2. `readings` is an array so the node can send a batch or a single reading. The cadence is every 5 to 15 minutes (OQ-6).
+3. `recorded_at` is optional. If the node has no clock, the Backend uses the receive time.
+4. A duplicate reading (same `node_id` and `recorded_at`) is counted as a duplicate and not stored again.
+5. The Backend updates `last_seen_at`, which drives online and offline (FR-MON-02). The threshold must be longer than 15 minutes and the value is TBD.
+6. What happens when the node cannot send, buffering or not, is the Embedded track's decision.
+7. Sensors are fully independent of images (OQ-3): no reading is linked to any detection. Readings are stored and read as their own stream.
+8. The camera is event-driven and the sensors are periodic.
+9. The sensor-derived risk ratio the PRD asks for (OQ-03) is still TBD-RISK-01: no equation, no thresholds, and no field in the API or on the dashboard yet.
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-نوع الاتصال الشبكي للـ node (مش محدد في الـ PRD)، عتبة offline، الـ buffering على الـ node، والـ sensor-derived risk ratio (TBD-RISK-01).
+The node's network connection type (not set in the PRD), the offline threshold, buffering on the node, and the sensor-derived risk ratio (TBD-RISK-01).
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-006 (القرار)، ADR-002 (الاقتراح الأصلي).
+ADR-006 (the decision), ADR-002 (the original proposal).

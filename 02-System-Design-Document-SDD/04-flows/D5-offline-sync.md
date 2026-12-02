@@ -1,12 +1,12 @@
 # D5: Offline Sync
 Status: Draft    Owner: Flutter    Version: 0.3
-Updated: 2026-12-02 (المسار بقى متسلسل: مفيش `uploading → completed`) و2026-12-03 (ألوان الـ lanes)
+Updated 2026-12-02 (the path became sequential: no `uploading → completed`) and 2026-12-03 (lane colours)
 PRD refs: FR-SYNC-01..05, NFR-REL-01/02/03, FR-DASH-05
 Integrations: I1, I2
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إيه اللي بيحصل لما الشبكة تقطع وترجع، وإزاي الـ retry مبيعملش سجلات مكررة؟
+What happens when the network drops and comes back, and how a retry avoids duplicate records?
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
@@ -48,23 +48,23 @@ sequenceDiagram
   App->>LocalDB: mark completed
 ```
 
-**Legend**: الـ loop بيشتغل على كل عنصر `pending_upload` بالترتيب. الحالات = D8. اللون: أزرق = Flutter (الـ App والـ Local DB)، أخضر = Backend، برتقالي = AI.
+**Legend**: the loop runs over every `pending_upload` item in order. The states are D8. Colour: blue = Flutter (the App and the Local DB), green = Backend, orange = AI.
 
-PRD refs: فوق. Owner: Flutter. عدد الـ lanes: 5 (الحد 7).
+PRD refs: above. Owner: Flutter. Lane count: 5, against a maximum of 7.
 
-## القواعد
+## Rules
 
-1. **مفيش نتيجة AI للصورة offline** قبل ما تترفع وتتعالج (FR-SYNC-05). الـ UI بيعرض "Awaiting Backend Upload/Processing" لحد `completed`.
-2. الـ `client_uuid` بيتولد مرة واحدة وقت الالتقاط ومبيتغيرش في أي retry.
-3. الـ retry بعد timeout ممكن يوصل لسجل الـ Backend خزّنه فعلاً. الـ Backend يرجّع السجل (200). ده اللي بيحقق NFR-REL-02: نفس الـ payload 5 مرات = سجل واحد. لو السجل رجع `completed`، العنصر بيعدي `processing` الأول وبعدين `completed` — خطوتين ورا بعض في نفس الدورة، مش خطوة واحدة (D8، AC-06.3).
-4. الـ token ممكن ينتهي وإحنا offline. الـ App يعمل refresh قبل الرفع. لو الـ refresh فشل، العناصر تفضل `pending_upload` والمستخدم يتطلب منه login. **مفيش عنصر بيتمسح**. ده جزء من FR-AUTH-08: المستخدم اللي دخل قبل كده بيوصل للداتا المخزنة بتوكن منتهي، والشاشات بتفضل تقرا من الـ Local DB بمؤشر offline، ومفيش ادعاء إن الـ session أونلاين. الصلاحيات بتتراجع على السيرفر عند أول sync (العضوية اتشالت ← `404`، والـ farm بتتشال والعنصر بيتعلم `failed`)، وكل صف محلي مربوط بـ `user_id` فمفيش داتا حساب بتتسرب لحساب تاني. التفاصيل في `06-cross-cutting/auth-and-roles.md`.
-5. لو الـ App اتقفل وهو `uploading`، عند الفتح بيرجّع العنصر لـ `pending_upload`.
-6. فترة الـ retry (backoff) وعدد المحاولات: TBD (Flutter).
+1. **There is no AI result for an image offline** before it is uploaded and processed (FR-SYNC-05). The UI shows "Awaiting Backend Upload/Processing" until `completed`.
+2. The `client_uuid` is generated once at capture and never changes on any retry.
+3. A retry after a timeout can hit a record the Backend already stored. The Backend returns that record (200). That is what delivers NFR-REL-02: the same payload five times gives one record. If the returned record is already `completed`, the item passes through `processing` first and then `completed`: two steps in the same cycle, not one shortcut (D8, AC-06.3).
+4. The token can expire while offline. The App refreshes before uploading. If the refresh fails, the items stay `pending_upload` and the user is asked to log in again. **No item is deleted.** This is part of FR-AUTH-08: a user who signed in earlier still reaches the stored data with an expired token, the screens keep reading from the Local DB with an offline marker, and nothing claims the session is online. Permissions are re-checked on the server at the first sync (membership removed means `404`, the farm is dropped and the item is marked `failed`), and every local row is bound to a `user_id`, so no account data leaks into another account. Details in `06-cross-cutting/auth-and-roles.md`.
+5. If the App is closed while an item is `uploading`, opening it again returns the item to `pending_upload`.
+6. The retry backoff and the attempt count are TBD (Flutter).
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-backoff، حد أقصى للمحاولات قبل ما يبقى الـ retry يدوي، حجم الـ queue الأقصى على الموبايل.
+Backoff, the maximum number of attempts before a retry becomes manual, the maximum queue size on the phone.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-004 (Local DB)، ADR-001 (الـ idempotency على الـ Backend).
+ADR-004 (Local DB), ADR-001 (idempotency on the Backend).

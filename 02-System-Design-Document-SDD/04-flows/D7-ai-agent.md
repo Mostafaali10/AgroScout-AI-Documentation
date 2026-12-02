@@ -1,12 +1,12 @@
 # D7: AI Agent
 Status: Draft    Owner: AI    Version: 0.3
-Updated: 2026-12-02 (نفس النص القياسي بيتستخدم في نتيجة التشخيص، والـ Agent ليه ADR-009) و2026-12-03 (ألوان الـ lanes)
+Updated 2026-12-02 (the same standard text is used on the detection result, and the Agent got ADR-009) and 2026-12-03 (lane colours)
 PRD refs: FR-AGT-01..05, NFR-SAFE-01/02
 Integrations: I9, I5
 
-## السؤال اللي الرسمة بتجاوب عليه
+## The question this diagram answers
 
-إزاي سؤال المستخدم بيوصل للـ AI Agent ومعاه سياق المزرعة، ومين بيضمن إن الـ disclaimer ظاهر؟
+How does the user's question reach the AI Agent with the farm context, and who guarantees the disclaimer is visible?
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
@@ -34,25 +34,25 @@ sequenceDiagram
   App-->>User: show reply with a visible disclaimer
 ```
 
-**Legend**: كل الأسهم Confirmed. عدد الـ lanes: 5 (الحد 5). اللون: أزرق = Flutter (الـ App)، أخضر = Backend (الـ Backend والـ Database)، برتقالي = AI (الـ AI Agent).
+**Legend**: every arrow is Confirmed. Lane count: 5, against a maximum of 5. Colour: blue = Flutter (the App), green = Backend (the Backend and the Database), orange = AI (the AI Agent).
 
-PRD refs: فوق. Owner: AI.
+PRD refs: above. Owner: AI.
 
-## القواعد
+## Rules
 
-1. **الـ disclaimer إجباري** (FR-AGT-05, NFR-SAFE-01). الـ Agent المفروض يرجّعه. الـ Backend يتأكد، ولو ناقص يحط النص القياسي. الـ App يعرضه بشكل واضح. الـ UI test في الـ playbook بيتأكد إنه ظاهر.
-   - نفس النص القياسي (`DISCLAIMER_TEXT` في الـ Backend) هو اللي بيتكتب كمان في `detections.disclaimer` لما الـ detection يخلص (2026-12-02). مصدر واحد للتنبيه: رد الشات وسجل التشخيص.
-   - التنبيه مطلوب على **شاشة تفاصيل التشخيص** كمان مش الشات بس (NFR-SAFE-01 verification: "disclaimer visibility on diagnostic detail views and chat screens").
-2. السياق بيحتوي بيانات زراعية بس (history، آخر detections، آخر readings). مفيش بيانات حساب المستخدم.
-3. الـ multi-turn: الـ `conversation_id` بيجمّع الرسائل، والـ Backend بيبعت آخر N رسالة (FR-AGT-04). قيمة N TBD.
-4. confidence وsources بيظهروا "لو مدعومين" (NFR-SAFE-02).
-5. صورة في الـ chat (FR-AGT-02 "لو مدعوم"): الـ contract بيمرّر `detection_id` بس.
-6. الـ Agent مش متاح: `503 AGENT_UNAVAILABLE`. الـ chat محتاج اتصال، ومفيش offline للـ chat في الـ PRD.
+1. **The disclaimer is mandatory** (FR-AGT-05, NFR-SAFE-01). The Agent is expected to return it. The Backend checks, and substitutes the standard text when it is missing. The App shows it clearly. The playbook's UI test checks that it is visible.
+   - The same standard text (`DISCLAIMER_TEXT` in the Backend) is also written into `detections.disclaimer` when a detection completes (2026-12-02). One source for the notice: the chat reply and the detection record.
+   - The notice is required on the **detection detail screen** as well, not only in the chat (NFR-SAFE-01 verification: "disclaimer visibility on diagnostic detail views and chat screens").
+2. The context carries agronomic data only (history, recent detections, latest readings). No user account data.
+3. Multi-turn: `conversation_id` groups the messages, and the Backend sends the last N messages (FR-AGT-04). The value of N is TBD.
+4. Confidence and sources are shown "if supported" (NFR-SAFE-02).
+5. An image in the chat (FR-AGT-02, "if supported"): the contract passes only `detection_id`.
+6. Agent unavailable: `503 AGENT_UNAVAILABLE`. The chat needs a connection, and there is no offline chat in the PRD.
 
-## الـ TBDs المفتوحة
+## Open TBDs
 
-الـ LLM والـ RAG: **ADR-009 (Proposed)** فيه الخيارات المجانية والتوصية، والقرار النهائي ملك AI track. نص الـ disclaimer النهائي، قيمة N.
+The LLM and the RAG: **ADR-009 (Proposed)** carries the free options and a recommendation, and the final decision belongs to the AI track. The final disclaimer text, and the value of N.
 
-## الـ ADRs المرتبطة
+## Related ADRs
 
-ADR-009 (الـ LLM والـ RAG بتاع الـ Agent، Proposed 2026-12-02).
+ADR-009 (the LLM and RAG behind the Agent, Proposed 2026-12-02).
