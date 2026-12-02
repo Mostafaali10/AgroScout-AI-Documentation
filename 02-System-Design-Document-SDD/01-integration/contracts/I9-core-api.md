@@ -1,7 +1,7 @@
 # I9: App → Backend (Core API)
-Status: Draft    Owner: Backend    Version: 0.3.0 (contract)
-Updated: 2026-12-02 (password reset، قايمة conversations، PATCH/DELETE للـ sensor nodes، `x-roles` بقى ليها قاموس، ثم تنبيه تأكيد الإيميل و`/farms/active`)
-PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-01..04, FR-SETT-01/04, FR-AGT-01..05, FR-DASH-01..05
+Status: Draft    Owner: Backend    Version: 0.4.0 (contract)
+Updated: 2026-12-03 (ربط العُقد بالـ QR بـ `hardware_id`، والقراءات القريبة في تفاصيل التشخيص، ومراجعة التشخيص خرجت من الـ contract)
+PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-01..04, FR-SETT-01/04, FR-AGT-01..05, FR-DASH-01..05, FR-MON-01..06
 
 ## الغرض
 
@@ -15,10 +15,10 @@ PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-0
 | Farms + Members | `/farms`, `/farms/active`, `/farms/{farm_id}/members` | حسب `auth-and-roles.md`. `GET/PUT /farms/active` بيقف عند الهوية + عضوية المزرعة المطلوبة |
 | Fields | `/farms/{farm_id}/fields`, `/fields/{field_id}` | Owner, Farm Manager |
 | Missions | `/farms/{farm_id}/missions`, `/missions/{mission_id}` | Owner, Farm Manager, Agronomist (إنشاء) |
-| History | `GET /farms/{farm_id}/detections` + filters | الكل |
+| History | `GET /farms/{farm_id}/detections` + filters، و`GET /detections/{detection_id}` بيرجع `nearby_readings` (نافذة حول `captured_at`، قراءة وقت الطلب) | الكل |
 | Analytics | `/farms/{farm_id}/analytics/trends`, `/pathogens`, `/hotspots` | Owner, Farm Manager, Agronomist, Worker (قراءة فقط) |
 | Chat | `POST /farms/{farm_id}/chat/messages`, `GET /farms/{farm_id}/chat/conversations`, `GET …/conversations/{id}/messages` | الكل |
-| Sensors | `GET/POST /fields/{field_id}/sensor-nodes`, `PATCH/DELETE …/sensor-nodes/{node_id}` | قراءة: الكل. كتابة: Owner, Farm Manager |
+| Sensors | `GET/POST /fields/{field_id}/sensor-nodes`, `PATCH/DELETE …/sensor-nodes/{node_id}`. الـ `POST` هو عملية الربط (FR-MON-06): بياخد `hardware_id` المقروء من الـ QR، والكود المكرر بيرجع `409 NODE_ALREADY_PAIRED` | قراءة: الكل. كتابة: Owner, Farm Manager |
 
 ## مثال: login
 

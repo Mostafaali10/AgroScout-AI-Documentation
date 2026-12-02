@@ -1,7 +1,7 @@
 # Auth and Roles
-Status: Draft    Owner: Backend    Version: 0.3
-Updated: 2026-12-02 (فصل فحص الهوية عن فحص العضوية، إنشاء المزرعة في transaction، reset password، ثم جولة مطابقة الـ PRD: دورة حياة الـ session، تأكيد الإيميل، active farm، وقاعدة إعادة المحاولة)
-PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-05, FR-FRM-06, §4 F19 (Proposed), `03-Users-and-Roles/user-roles.md`, NFR-REL-01
+Status: Draft    Owner: Backend    Version: 0.4
+Updated: 2026-12-03 (دور التعيين بقى `AssignmentRole` بتلات قيم والـ owner مش بيتعين، ومراجعة التشخيص خرجت من v1)
+PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-05, FR-FRM-06, FR-MON-06, §4 F19 (Proposed), `03-Users-and-Roles/user-roles.md`, NFR-REL-01
 
 ## الغرض
 
@@ -82,15 +82,19 @@ PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-0
 | Capture / submit photos & GPS | Yes | Yes | Yes | Yes | `POST /fields/{id}/detections` |
 | View offline sync queue status | Yes | Yes | Yes | Yes | App فقط |
 | View AI detections | Yes | Yes | Yes | Yes | `GET /detections…`, `/map-markers` |
-| Confirm / correct AI diagnosis | Yes | No | Yes | No | `PUT /detections/{id}/review` |
+| Confirm / correct AI diagnosis | — | — | — | — | خارج v1 (F-04 مؤجل، 2026-12-03). مفيش endpoint ومفيش جدول |
 | Consult AI Agent | Yes | Yes | Yes | Yes | `POST /farms/{id}/chat/messages` |
 | View live sensor readings | Yes | Yes | Yes | Yes | `GET /fields/{id}/sensor-…` |
-| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes`, `PATCH`/`DELETE …/{node_id}` |
+| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes` (FR-MON-06، بياخد `hardware_id` من الـ QR)، `PATCH`/`DELETE …/{node_id}` |
 | Export PDF reports | Yes | Yes | Yes | No | `POST /farms/{id}/reports` |
 | Longitudinal analytics | Yes | Yes | Yes | View only | `GET /farms/{id}/analytics/…` |
 | Manage roles & permissions | Yes | No | No | No | `/farms/{id}/members…` |
 
 الـ openapi.yaml فيه `x-roles` على كل operation بنفس الجدول.
+
+### دور التعيين مقابل دور الحساب (2026-12-03)
+
+الجدول فوق بيقول كل دور **بيملك** إيه. اللي بيتعين على مزرعة تلات أدوار بس: `farm_manager`، `agronomist`، `worker`. الـ `owner` ملك للمزرعة نفسها: الـ Backend بيكتبه وقت الإنشاء جوه نفس الـ transaction (D-01)، ومبيتعينش لحد عن طريق عمليات الأعضاء. عشان كده الـ `openapi.yaml` فيه enum تاني `AssignmentRole` بالتلات قيم دي، وهو المستخدم في `POST /farms/{id}/members` و`PATCH /farms/{id}/members/{user_id}`؛ والـ `Role` بأربع قيم باقي في `Farm.my_role` وفي `Member.role` عشان الـ owner يظهر في قايمة الأعضاء زي ما هو. طلب بيبعت `owner` في التعيين بيرجع `422 VALIDATION_ERROR`، والـ PRD بيقول نفس الحاجة في `FR-FRM-05`.
 
 ## قيم `x-roles` (قرار 2026-12-02)
 

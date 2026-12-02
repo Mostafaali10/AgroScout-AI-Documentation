@@ -16,7 +16,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Objective**: Provides a centralized operational overview of the currently active farm and recent field activities.
 - **Key Capabilities**:
   - Displays primary farm information and summary status.
-  - Highlights recent plant disease detections and prioritized alerts.
+  - Lists recent plant disease detections, newest first; no ranking, severity, or alert score in v1 `(Decision: 2026-12-03)`.
   - Presents latest telemetry readings from ground-node sensors (temperature, humidity, soil moisture).
   - Supplies one-tap navigation shortcuts to Farm Map, Live Monitoring, Scouting Missions, History, Farm Analytics, and Export Reports.
   - Displays pending offline synchronization counters when un-uploaded records exist locally.
@@ -39,6 +39,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Key Capabilities**:
   - Displays periodic readings (reported every ~5 to 15 minutes) of ambient air temperature, relative humidity, and soil moisture.
   - Reports hardware operational status of connected ground nodes.
+  - Links a physical node to a field by scanning the QR code on its enclosure `(Source: §4 F17; Decision: 2026-12-03)`.
   - Displays incoming optical images from the mobile phone camera. Streaming video is **[TBD]**.
   - Surfaces backend-generated disease analysis results and allows opening full detection records.
   - The app polls the Backend every 10 to 15 seconds; no MQTT or websockets in the initial release `(Source: §3 F3; Decision: 2026-12-01, OQ-01, OQ-06)`.
@@ -48,7 +49,7 @@ The following twelve features constitute the baseline functional inventory of th
 ### FEAT-04: History & Details `[Confirmed]` (Source: §3 F4)
 - **Objective**: Comprehensive historical repository of past field inspections, sensor logs, and visual diagnostic records.
 - **Key Capabilities**:
-  - Catalogs past inspections displaying disease name, leaf photo, date/time, GPS coordinates, AI confidence score, and associated sensor readings where available.
+  - Catalogs past inspections displaying disease name, leaf photo, date/time, GPS coordinates, AI confidence score, and the sensor readings from the same field around the capture time `(Decision: 2026-12-03)`.
   - Provides multi-parameter filtering by farm, registered field, date interval, and diagnosed pathogen type.
   - Allows users to select any historical record and view its precise origin on the interactive Farm Map `(Source: §3 F4)`.
 
@@ -98,7 +99,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Objective**: Generates shareable, printable PDF agronomic inspection reports for field records and agricultural consulting.
 - **Key Capabilities**:
   - Compiles foliar detection photos, disease identifications, capture timestamps, and GPS coordinates.
-  - Incorporates concurrent sensor telemetry (temperature, humidity, moisture) when available.
+  - Incorporates the sensor readings (temperature, humidity, moisture) of the same field over the period the report covers `(Decision: 2026-12-03)`.
   - Exports formatted PDF files for a selected farm, specific field, or scouting mission.
   - Facilitates instant saving to device storage or sharing via mobile share sheets `(Source: §3 F9)`.
 

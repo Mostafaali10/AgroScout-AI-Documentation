@@ -24,6 +24,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
 +--------------------------+------------------------------------+------------------------------------+
 ```
 
+> **Promoted into v1 (2026-12-03):** QR Code Ground-Node Pairing (F17) is now a v1 requirement, `FR-MON-06`. It moved out of the Optional column above and is tracked in the baseline. Everything else in this catalog keeps the priority shown.
+
 ---
 
 ## 2. AI & Computer Vision Enhancements `[Proposed]` (Source: §4)
@@ -34,8 +36,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
    Analyze environmental correlations (ambient temperature, air humidity, and soil moisture) to estimate the epidemiological likelihood of fungal/bacterial spread before visible foliar symptoms appear.
 3. **Multiple Disease Detection `[Priority: Medium]` (Source: §4 F3)**:
    Detect and localize more than one disease or physiological deficiency within a single foliage image, rendering distinct bounding boxes for each diagnosed pathology.
-4. **Expert Review Workflow `[Priority: Medium]` (Source: §4 F4)**:
-   Enable professional agronomists to review computer vision diagnoses, permitting them to confirm or correct the identification while preserving original model predictions for auditability.
+4. **Expert Review Workflow `[Priority: Medium]` (Source: §4 F4)** **[Not adopted for v1]** (Decision: 2026-12-03):
+   Enable professional agronomists to review computer vision diagnoses, permitting them to confirm or correct the identification while preserving original model predictions for auditability. Not adopted for v1: a review needs a reviewer screen, a reviewer role rule and a review table, and none of the three exists yet; the review operation and its table were removed from the v1 design and recorded in the SDD deferred list (`00-overview/scope-and-drivers.md`).
 
 ---
 
@@ -80,8 +82,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
 
 ## 6. Additional Differentiating Enhancements `[Proposed]` (Source: §4)
 
-17. **QR Code Ground-Node Pairing (Source: §4 F17)**:
-    Affix unique QR codes to physical ESP32 enclosures, allowing field workers to link a sensor node to a specific parcel by scanning it in the mobile app.
+17. **QR Code Ground-Node Pairing (Source: §4 F17)** **[Adopted for v1]** (Decision: 2026-12-03):
+    Affix unique QR codes to physical ESP32 enclosures, allowing field workers to link a sensor node to a specific parcel by scanning it in the mobile app. Adopted as `FR-MON-06` with `AC-03.5`: a node that cannot be linked to a field cannot report into the product at all.
 18. **Farm Activity Logbook (Source: §4 F18)**:
     Maintain a chronological audit log recording farm management events such as irrigation, fertilizer application, and manual chemical treatments.
 19. **Multi-User RBAC Permissions (Source: §4 F19)**:

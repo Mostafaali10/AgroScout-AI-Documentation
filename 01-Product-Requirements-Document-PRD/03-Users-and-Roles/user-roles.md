@@ -41,10 +41,14 @@ The project source explicitly defines four operational user roles under Feature 
 | **Image & Location** | Capture / Submit Photos & GPS | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F11` |
 | | View Offline Sync Queue Status | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F6` |
 | **Diagnosis & AI** | View AI Detections & Bounding Boxes | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F3, §3 F4` |
-| | Confirm / Correct AI Diagnosis | **Yes** | No | **Yes** | No | `§4 F4` |
+| | Confirm / Correct AI Diagnosis | — | — | — | — | `§4 F4` deferred out of v1 (Decision: 2026-12-03) |
 | | Consult AI Agricultural Agent | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F12` |
 | **Sensors & Telemetry** | View Live Sensor Readings | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F3` |
 | | Pair Nodes via QR Code | **Yes** | **Yes** | No | No | `§4 F17` |
 | **Reporting & Analytics** | Export PDF Inspection Reports | **Yes** | **Yes** | **Yes** | No | `§3 F9` |
 | | Access Longitudinal Analytics | **Yes** | **Yes** | **Yes** | View Only | `§3 F7` |
 | **User Administration** | Manage Roles & Permissions | **Yes** | No | No | No | `§4 F19` |
+
+### Assignment roles `(Decision: 2026-12-03)`
+
+The four roles above are what a user can *hold* on a farm. The roles that can be *given* to a member are only three: `Farm Manager`, `Agronomist`, and `Worker`. `Owner` belongs to the farm itself, is set by the Backend when the farm is created, and is never assignable through the member operations (`FR-FRM-05`).

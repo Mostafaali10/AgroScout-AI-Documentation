@@ -44,9 +44,9 @@ PRD refs: `system-flow.md`, `user-roles.md`, `product-scope.md`. Owner: Backend 
 
 | Actor | بيعمل إيه | Status |
 | :-- | :-- | :-- |
-| Farm Owner | إدارة كاملة للمزارع والحسابات والأدوار، ومراجعة التشخيص | Proposed (F19) |
+| Farm Owner | إدارة كاملة للمزارع والحسابات والأدوار (مراجعة التشخيص مش في v1، 2026-12-03) | Proposed (F19) |
 | Farm Manager | إعداد المزارع والـ fields والـ sensors وإدارة الـ missions | Proposed (F19) |
-| Agronomist | مراجعة وتصحيح التشخيص، وإنشاء missions، وتقارير | Proposed (F19) |
+| Agronomist | إنشاء missions، والتقارير، وقراءة التشخيصات (مراجعة التشخيص مش في v1، 2026-12-03) | Proposed (F19) |
 | Worker | تصوير ورفع الصور، وتنفيذ checklist الـ mission | Proposed (F19) |
 
 ## الأنظمة والأجهزة اللي برّه الحدود

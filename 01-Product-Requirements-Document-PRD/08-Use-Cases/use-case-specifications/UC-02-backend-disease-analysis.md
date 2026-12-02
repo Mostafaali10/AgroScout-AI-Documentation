@@ -27,7 +27,7 @@
 6. Backend records the diagnostic result from image analysis alone. Ground-node sensor readings follow a separate periodic path and are not linked to the image or the detection `(Source: §2, §3 F4; Decision: 2026-12-01, OQ-03)`.
 7. Backend updates inspection record with pathogen name, confidence score, and bounding boxes, transitioning status to `Completed` `(Source: §3 F4, §3 F6)`.
 8. Flutter mobile application receives updated data and renders:
-   - A high-priority alert on the **Dashboard** `(Source: §3 F1)`.
+   - The new detection at the top of the **Dashboard** list, ordered by capture time and carrying no severity or priority `(Source: §3 F1; Decision: 2026-12-03)`.
    - An interactive pin at the exact GPS coordinates on the **Farm Map** `(Source: §3 F2)`.
    - A diagnostic entry in the **Live Monitoring** feed `(Source: §3 F3)`.
    - An archived entry in the searchable **History & Details** catalog `(Source: §3 F4)`.
@@ -41,4 +41,4 @@
   3. Mobile client displays failure state in sync queue and offers manual or scheduled retry.
 - **4b. Sensor-Derived Risk Path `[Confirmed]`**:
   1. Independently of image analysis, when periodic ground-node readings show high air humidity (>90%), the backend indicates elevated fungal risk as part of the sensor-derived risk ratio `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
-  2. Backend surfaces an elevated risk advisory flag from this sensor path for agronomist review; it is not attached to an image detection `(Source: §4 F4)`.
+  2. Backend surfaces an elevated risk advisory flag from this sensor path to the agronomist; it is not attached to an image detection `(Source: §4 F4)`. The advisory is not a review record: the review workflow is out of v1 `(Decision: 2026-12-03)`.

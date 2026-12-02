@@ -8,7 +8,7 @@
 
 ## 1. Module Objective `[Confirmed]` (Source: §3 F1)
 
-Provides an executive and operational overview of the active farm, highlighting urgent agronomic events, recent disease detections, ground sensor telemetry, and offline synchronization status.
+Provides an executive and operational overview of the active farm: recent disease detections, the latest ground sensor telemetry with any reading above the documented humidity baseline marked, and offline synchronization status.
 
 ---
 
@@ -19,15 +19,15 @@ Provides an executive and operational overview of the active farm, highlighting 
 - **Rationale**: Farmers need instant visibility into current farm operations without navigating deep into sub-menus.
 - **Verification**: Functional UI verification and farm switcher testing.
 
-### FR-DASH-02: Recent Disease Detections & Alerts `[Confirmed]` (Source: §3 F1)
-- **Requirement Statement**: The dashboard shall present a prioritized summary of recent plant-disease detections and high-priority alerts for the selected farm.
-- **Rationale**: Rapid awareness of foliar infections enables timely containment before pathogen propagation.
-- **Verification**: Integration testing confirming newly processed backend detections appear in the dashboard alert queue.
+### FR-DASH-02: Recent Disease Detections `[Confirmed]` (Source: §3 F1; Decision: 2026-12-03)
+- **Requirement Statement**: The dashboard shall list the most recent plant-disease detections of the selected farm, newest first. The list is ordered by capture time: the dashboard does not rank detections, and carries no severity, priority, or alert score.
+- **Rationale**: Rapid awareness of foliar infections enables timely containment before pathogen propagation. A ranking would need a severity model, and there is no data yet on which to define one; ordering by capture time is what the stored records already support.
+- **Verification**: Integration testing confirming newly processed backend detections appear at the top of the dashboard list, ordered by capture time, with no severity or priority value attached.
 
-### FR-DASH-03: Latest Sensor Telemetry Panel `[Confirmed]` (Source: §3 F1)
-- **Requirement Statement**: The dashboard shall display the most recently ingested telemetry readings from ground nodes, including ambient temperature, relative humidity, and soil moisture.
-- **Rationale**: Immediate awareness of microclimate conditions helps assess plant stress and disease susceptibility.
-- **Verification**: Verify that the latest sensor telemetry matches database records for connected ESP32 nodes.
+### FR-DASH-03: Latest Sensor Telemetry Panel `[Confirmed]` (Source: §3 F1; Decision: 2026-12-03)
+- **Requirement Statement**: The dashboard shall display the most recently ingested telemetry readings from ground nodes, including ambient temperature, relative humidity, and soil moisture, and shall mark any reading whose relative humidity is above 90%, the fungal-risk baseline already recorded in `UC-02`. The mark is a display rule on the reading itself; it is not a risk score, and no risk ratio is computed in v1 (`OQ-03`).
+- **Rationale**: Immediate awareness of microclimate conditions helps assess plant stress and disease susceptibility. The one threshold the product already records is enough to point at a reading that matters, without inventing a model the team has no data for.
+- **Verification**: Verify that the latest sensor telemetry matches database records for connected ESP32 nodes, that a reading above 90% humidity is marked, and that a reading below it is not.
 
 ### FR-DASH-04: Module Navigation Shortcuts `[Confirmed]` (Source: §3 F1)
 - **Requirement Statement**: The dashboard shall provide one-tap shortcuts to the Farm Map, Live Monitoring, Scouting Missions, History, Farm Analytics, and Export Reports.

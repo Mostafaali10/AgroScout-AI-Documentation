@@ -12,7 +12,7 @@ The confirmed baseline for the AgroScout AI platform comprises twelve functional
 
 | Feature ID | Feature Name | Core Functional Responsibility | Source Reference |
 | :--- | :--- | :--- | :--- |
-| **F-01** | **Dashboard** | Overview of selected farm, recent activity, recent disease detections, alerts, latest sensor readings, shortcuts, pending sync status, and optional weather info. | `§3 F1` |
+| **F-01** | **Dashboard** | Overview of selected farm, recent activity, recent disease detections (newest first), latest sensor readings with any reading above the humidity baseline marked, shortcuts, pending sync status, and optional weather info. | `§3 F1; Decision: 2026-12-03` |
 | **F-02** | **Farm Map** | Geospatial rendering of the active Farm View (its registered fields and their boundaries), sensors, and GPS-linked disease detection pins with clickable details (image, label, timestamp, confidence). A farm has no polygon of its own. | `§3 F2; Decision: 2026-12-02` |
 | **F-03** | **Live Monitoring** | Current or recent sensor telemetry (temp, air humidity, soil moisture, device status) refreshed by polling every 10 to 15 seconds, camera imagery, and backend disease analysis. | `§3 F3` |
 | **F-04** | **History & Details** | Historical inspection log with disease name, image, timestamp, GPS, confidence, sensor context, multi-factor filtering, and map navigation. | `§3 F4` |

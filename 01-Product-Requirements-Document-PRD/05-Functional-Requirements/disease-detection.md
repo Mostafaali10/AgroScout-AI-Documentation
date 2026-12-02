@@ -45,7 +45,7 @@ flowchart LR
 
 ### CAP-AI-04: Cross-Module Output Distribution `[Confirmed]` (Source: §3)
 - **Requirement Statement**: The verified diagnosis (image, disease name, confidence score, bounding boxes, and timestamp) shall be distributed across the platform:
-  - Pinned to the **Dashboard** as high-priority alerts `(Source: §3 F1)`.
+  - Listed at the top of the **Dashboard** as the most recent detection, with no priority or severity ranking `(Source: §3 F1; Decision: 2026-12-03)`.
   - Plotted as interactive pins on the **Farm Map** `(Source: §3 F2)`.
   - Displayed in **Live Monitoring** feeds `(Source: §3 F3)`.
   - Indexed in **History & Details** for longitudinal filtering `(Source: §3 F4)`.

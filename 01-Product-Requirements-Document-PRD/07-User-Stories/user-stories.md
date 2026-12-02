@@ -28,7 +28,7 @@ All user stories are derived directly from the twelve core features and explicit
 ---
 
 ### Epic 1: Dashboard & Operational Overview (`FEAT-01`)
-- **US-01.1 (Farm Summary & Alerts)**: As a Farmer, I want to see my farm information, recent disease detections, alerts, and latest sensor readings on the dashboard, so that I have an immediate snapshot of field conditions `(Source: §3 F1)`.
+- **US-01.1 (Farm Summary & Recent Detections)**: As a Farmer, I want to see my farm information, the most recent disease detections, and the latest sensor readings with any reading above the humidity baseline marked, so that I have an immediate snapshot of field conditions `(Source: §3 F1; Decision: 2026-12-03)`.
 - **US-01.2 (Navigation Shortcuts)**: As a Field Worker, I want quick shortcuts to the map, monitoring, missions, history, analytics, and reports, so that I can navigate to active work with one tap `(Source: §3 F1)`.
 - **US-01.3 (Pending Sync Counter)**: As a Field Scout, I want to see an indicator showing how many records are pending synchronization, so that I know whether my offline field records have reached the server `(Source: §3 F1)`.
 - **US-01.4 (Weather Context)**: As a Farmer, I want to view weather information on the dashboard when a data feed is connected, so that I can anticipate weather-induced crop risks `(Source: §3 F1)`.
@@ -38,7 +38,7 @@ All user stories are derived directly from the twelve core features and explicit
 ### Epic 2: Geospatial Farm Map (`FEAT-02`)
 - **US-02.1 (Field Boundary Visualization)**: As a Farm Manager, I want to see every field of my active farm drawn on an interactive map, so that I can see each field's boundary clearly. A farm is a view that groups its fields and has no outline of its own `(Source: §3 F2; Decision: 2026-12-02)`.
 - **US-02.2 (Geotagged Disease Pins)**: As an Agronomist, I want disease detections to appear as markers on the map when valid GPS or zones are available, so that I know exactly where infections are occurring `(Source: §3 F2)`.
-- **US-02.3 (Marker Detail Inspection)**: As a Farmer, I want to tap a map marker to view the foliage photo, disease label, timestamp, and confidence score, so that I can inspect the visual evidence behind the alert `(Source: §3 F2)`.
+- **US-02.3 (Marker Detail Inspection)**: As a Farmer, I want to tap a map marker to view the foliage photo, disease label, timestamp, and confidence score, so that I can inspect the visual evidence behind the detection `(Source: §3 F2)`.
 - **US-02.4 (Spatial Navigation)**: As a Field Scout, I want to pan and zoom between fields and affected areas inside my active farm, and switch farms from the selector, so that I can plan my inspection walking route `(Source: §3 F2; Decision: 2026-12-02)`.
 
 ---
@@ -48,11 +48,12 @@ All user stories are derived directly from the twelve core features and explicit
 - **US-03.2 (Visual Feed Viewing)**: As a Farm Manager, I want to view incoming camera imagery from the field (mobile phone camera; video feeds are TBD), so that I can visually verify crop canopy conditions remotely `(Source: §3 F3)`.
 - **US-03.3 (Live Diagnosis Display)**: As an Agronomist, I want to see backend-generated disease results and open full detection details from the monitoring view, so that I can review incoming diagnoses immediately `(Source: §3 F3)`.
 - **US-03.4 (Adaptive Update Cadence)**: As an Embedded Engineer, I want the client telemetry interface to poll the backend every 10 to 15 seconds while nodes report every ~5 to 15 minutes, so that device power is preserved `(Source: §3 F3)`.
+- **US-03.5 (QR Node Pairing)**: As a Farm Manager, I want to link a new sensor node to a field by scanning the QR code on its enclosure, so that the node's readings land under the right field without typing serial numbers and without linking the same node twice `(Source: §4 F17; Decision: 2026-12-03)`.
 
 ---
 
 ### Epic 4: History & Agronomic Auditing (`FEAT-04`)
-- **US-04.1 (Historical Log Review)**: As an Agronomist, I want to review past inspection records showing disease name, photo, date/time, GPS coordinates, confidence score, and concurrent sensor readings, so that I have a complete diagnostic audit trail `(Source: §3 F4)`.
+- **US-04.1 (Historical Log Review)**: As an Agronomist, I want to review past inspection records showing disease name, photo, date/time, GPS coordinates, confidence score, and the sensor readings from the same field around the capture time, so that I have a complete diagnostic audit trail `(Source: §3 F4; Decision: 2026-12-03)`.
 - **US-04.2 (Multi-Filter Auditing)**: As a Farm Manager, I want to filter historical records by farm, field, date range, and disease type, so that I can evaluate specific seasonal pathogen outbreaks `(Source: §3 F4)`.
 - **US-04.3 (Map Re-Localization)**: As a Field Scout, I want to open any historical finding's location on the farm map, so that I can walk back to the exact physical spot for re-inspection `(Source: §3 F4)`.
 

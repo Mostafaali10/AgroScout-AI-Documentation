@@ -1,6 +1,6 @@
 # Data Dictionary
-Status: Draft    Owner: Backend + Flutter    Version: 0.3
-Updated: 2026-12-02 (disclaimer على الـ detection، حقول reset password في users، ثم جولة مطابقة الـ PRD: email_verified_at و active_farm_id في users)
+Status: Draft    Owner: Backend + Flutter    Version: 0.4
+Updated: 2026-12-03 (حذف detection_reviews من v1، و`hardware_id` في sensor_nodes لربط الـ QR)
 PRD refs: انظر عمود PRD لكل جدول
 
 ## الغرض
@@ -144,33 +144,20 @@ PRD: FR-CAM-01..03, FR-SYNC-03/04, FR-HIST-01..03, CAP-AI-02..04, NFR-REL-02
 | created_at | timestamptz | no |  | وقت وصول الطلب للـ Backend |
 | completed_at | timestamptz | yes |  |  |
 
-## detection_reviews
-
-تأكيد أو تصحيح التشخيص من Owner أو Agronomist. صف واحد لكل detection.
-
-PRD: §4 F4 (Proposed), user-roles.md
-
-| Column | Type | Null | Key | Notes |
-| :-- | :-- | :-- | :-- | :-- |
-| id | uuid | no | PK |  |
-| detection_id | uuid | no | FK, UK | detections.id |
-| reviewer_id | uuid | no | FK | users.id |
-| verdict | text | no |  | confirmed / corrected |
-| corrected_label | text | yes |  |  |
-| note | text | yes |  |  |
-| created_at | timestamptz | no |  |  |
+**مفيش جدول مراجعات في v1** (2026-12-03): مراجعة التشخيص (F-04) مؤجلة، فالـ `detection_reviews` اتشال من الـ contract ومن الداتا موديل. والقراءات القريبة اللي بتظهر في تفاصيل التشخيص (FR-HIST-01) مش عمود ومش جدول: بتتقرا وقت الطلب من `sensor_readings` بفلتر على الحقل والوقت، ومفيش أي ربط مخزّن بين قراءة وتشخيص (ADR-006).
 
 ## sensor_nodes
 
 ESP32 Node مسجّل على field.
 
-PRD: FR-MON-02, CAP-IOT-01/02
+PRD: FR-MON-02, FR-MON-06, CAP-IOT-01/02
 
 | Column | Type | Null | Key | Notes |
 | :-- | :-- | :-- | :-- | :-- |
 | id | uuid | no | PK |  |
 | field_id | uuid | no | FK | fields.id |
 | name | text | no |  |  |
+| hardware_id | text | no | UK | الكود المطبوع على ملصق الـ QR على جسم العقدة (FR-MON-06). unique على مستوى النظام كله: نفس العقدة متتربطش مرتين، والتكرار بيرجع `409 NODE_ALREADY_PAIRED` |
 | node_key_hash | text | no |  | hash لمفتاح الـ node (بيستخدمه في header الـ telemetry). المفتاح نفسه مش بيتخزّن |
 | is_active | bool | no |  | `false` = الـ node مبطّل (key مش مقبول على `/telemetry`). `DELETE /fields/{field_id}/sensor-nodes/{node_id}` بيحطها `false` ومبيمسحش الصف ولا القراءات |
 | last_seen_at | timestamptz | yes |  | آخر إرسال. منه بتتحسب حالة online/offline (العتبة TBD، لازم تبقى أكبر من 15 دقيقة) |
@@ -226,6 +213,8 @@ PRD: FR-AGT-01..05, NFR-SAFE-01/02
 | detections | (field_id, disease_label) | analytics (FR-ANL-02) |
 | sensor_readings | UNIQUE (node_id, recorded_at) | منع تكرار القراءة |
 | sensor_readings | (node_id, recorded_at DESC) | آخر قراءة وفترات زمنية |
+| sensor_readings | (recorded_at) + join على sensor_nodes.field_id | القراءات القريبة في تفاصيل التشخيص (FR-HIST-01): نافذة وقت على مستوى الحقل |
+| sensor_nodes | UNIQUE (hardware_id) | ربط الـ QR: كود واحد لعقدة واحدة (FR-MON-06) |
 | farm_members | PK (farm_id, user_id) + INDEX (user_id) | فحص الصلاحية وقائمة مزارع المستخدم |
 | chat_messages | (conversation_id, created_at) | الـ history بتاع الـ chat |
 | chat_messages | (farm_id, user_id, conversation_id) | قايمة الـ conversations بتاعة المستخدم في المزرعة (`GET /farms/{id}/chat/conversations`) |

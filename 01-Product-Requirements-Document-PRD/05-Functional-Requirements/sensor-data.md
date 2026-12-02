@@ -68,7 +68,7 @@ Sensor readings are periodic and independent of the camera and of image analysis
   - **Dashboard**: Showing latest microclimate parameters `(Source: §3 F1)`.
   - **Live Monitoring**: Displaying the latest stored sensor metrics and device statuses (the app polls the Backend) `(Source: §3 F3)`.
   - **History & Details**: Showing historical environmental conditions by farm and field, independent of image detections `(Source: §3 F4)`.
-  - **Export Reports**: Incorporating concurrent sensor telemetry in PDF exhibits `(Source: §3 F9)`.
+  - **Export Reports**: Incorporating the readings of the same field over the period the report covers in PDF exhibits `(Source: §3 F9; Decision: 2026-12-03)`.
 - **Rationale**: Ensures farmers and agronomists have environmental context available on the same screens as disease information. Sensor readings are not joined to individual image detections.
 - **Verification**: Verify that telemetry ingested from Node A updates Dashboard, Live Monitoring, and History views for the parent field.
 

@@ -34,6 +34,7 @@ This guarantees that:
 | **§3 F3.2** | `FEAT-03` | Live Monitoring | `FR-MON-03` | `US-03.2` | `AC-03.2` | Flutter & Mobile Camera |
 | **§3 F3.3** | `FEAT-03` | Live Monitoring | `FR-MON-04` | `US-03.3` | `AC-03.3` | Backend / AI Engine |
 | **§3 F3.4** | `FEAT-03` | Live Monitoring | `FR-MON-05` | `US-03.4` | `AC-03.4` | Ingestion / HTTP REST + polling |
+| **§4 F17** | `FEAT-03` | Live Monitoring | `FR-MON-06` | `US-03.5` | `AC-03.5` | Backend / Node Registry + Flutter |
 | **§3 F4.1** | `FEAT-04` | History & Details | `FR-HIST-01` | `US-04.1` | `AC-04.1` | Central DB & Mobile Cache|
 | **§3 F4.2** | `FEAT-04` | History & Details | `FR-HIST-02` | `US-04.2` | `AC-04.2` | Flutter / Filtering Logic|
 | **§3 F4.3** | `FEAT-04` | History & Details | `FR-HIST-03` | `US-04.3` | `AC-04.3` | Flutter / Map Routing |
@@ -82,7 +83,7 @@ Authentication is not a `§3` baseline feature, so these rows cite the recorded 
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-02` | `US-AUTH-02` | `AC-AUTH-02` | Backend Auth + Flutter |
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-03` | `US-AUTH-03` | `AC-AUTH-03` | Backend Auth + Flutter |
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-04` | `US-AUTH-04` | `AC-AUTH-04` | Backend Auth + Flutter |
-| **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-05` | `US-AUTH-05` | `AC-AUTH-05` | Flutter (Backend pending) |
+| **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-05` | `US-AUTH-05` | `AC-AUTH-05` | Flutter + Backend Auth |
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-06` | `US-AUTH-06` | `AC-AUTH-06` | Backend Auth |
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-07` | `US-AUTH-07` | `AC-AUTH-07` | Backend Auth |
 | **Decision 2026-12-02** | `FEAT-00` | Authentication & Session | `FR-AUTH-08` | `US-AUTH-08` | `AC-AUTH-08` | Flutter / Local DB |

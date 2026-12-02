@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AgroScout AI Backend API
-  version: 0.3.0
+  version: 0.3.1
   description: 'Draft. Source of truth: PRD. Status Draft, Owner Backend. TBDs from the PRD stay TBD: they are marked with `# TBD-...` comments and in the TBD section of each document, not with an x-status extension (no endpoint is TBD today).
     Decision of 2026-12-01 (OQ-5): the Backend is FastAPI, and this file is the contract FastAPI is expected to implement.
     Going forward FastAPI should generate this file from code. Any difference between the generated file and this one is
@@ -9,7 +9,11 @@ info:
     The telemetry endpoint (I3) follows ADR-006 (Proposed): periodic HTTP REST POST, no MQTT.
     Decision of 2026-12-02 (PRD alignment round): POST /auth/email-verification/resend, GET /farms/active and PUT /farms/active
     are added; POST /farms carries the check-before-resubmit rule; POST /farms/{farm_id}/members is a direct add with no
-    invitation and no acceptance step.'
+    invitation and no acceptance step.
+    Decision of 2026-12-03 (blocker round): PUT /detections/{detection_id}/review is removed from v1 and deferred; GET
+    /detections/{detection_id} returns nearby_readings; POST /fields/{field_id}/sensor-nodes takes the scanned hardware_id
+    and is the FR-MON-06 pairing operation; member assignment uses AssignmentRole, which has no owner; the dashboard carries
+    no priority, severity or alert field.'
 servers:
 - url: https://TBD.example.com/api/v1
   description: Host TBD (deployment.md)
@@ -140,7 +144,7 @@ paths:
       - Auth
       summary: Start a password reset (always 202)
       x-roles: public
-      x-prd: '— (decision 2026-12-02: not in the PRD)'
+      x-prd: FR-AUTH-06
       x-integration: I9
       description: Returns 202 whether or not the email exists, so it cannot be used to discover accounts. If the
         account exists the Backend emails a single-use token and stores only its hash (users.password_reset_token_hash,
@@ -163,7 +167,7 @@ paths:
       - Auth
       summary: Set a new password with a reset token
       x-roles: public
-      x-prd: '— (decision 2026-12-02: not in the PRD)'
+      x-prd: FR-AUTH-07
       x-integration: I9
       description: On success the password changes, the reset fields are cleared and users.token_version is
         incremented, so every refresh token issued before the reset stops working.
@@ -472,7 +476,7 @@ paths:
                   type: string
                   format: email
                 role:
-                  $ref: '#/components/schemas/Role'
+                  $ref: '#/components/schemas/AssignmentRole'
       responses:
         '201':
           description: Added
@@ -506,7 +510,7 @@ paths:
               - role
               properties:
                 role:
-                  $ref: '#/components/schemas/Role'
+                  $ref: '#/components/schemas/AssignmentRole'
       responses:
         '200':
           description: Updated
@@ -907,18 +911,35 @@ paths:
     get:
       tags:
       - Detections
-      summary: Get status and result of one detection
+      summary: Get one detection, with the sensor readings recorded around it
       x-roles: owner, farm_manager, agronomist, worker
-      x-prd: FR-MON-04, FR-SYNC-03, CAP-AI-04
+      x-prd: FR-MON-04, FR-SYNC-03, FR-HIST-01, CAP-AI-04
       x-integration: I2
+      description: Returns the detection and nearby_readings - the readings of the same field whose recorded_at falls
+        inside [from, to]. The window is resolved at read time; no link between a reading and a detection is stored
+        (ADR-006, OQ-3). When from and to are omitted the Backend uses captured_at minus and plus 30 minutes
+        (NEARBY_READINGS_WINDOW_MINUTES = 30). A field with no readings in the window returns an empty array, never null.
       operationId: getDetection
+      parameters:
+      - name: from
+        in: query
+        description: Start of the nearby-readings window. Defaults to captured_at minus the standard window.
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        description: End of the nearby-readings window. Defaults to captured_at plus the standard window.
+        schema:
+          type: string
+          format: date-time
       responses:
         '200':
-          description: Detection
+          description: Detection with nearby readings
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Detection'
+                $ref: '#/components/schemas/DetectionDetail'
         '401': *id002
         '403': *id003
         '404': *id004
@@ -944,34 +965,6 @@ paths:
         '401': *id002
         '403': *id003
         '404': *id004
-  /detections/{detection_id}/review:
-    parameters:
-    - $ref: '#/components/parameters/detection_id'
-    put:
-      tags:
-      - Detections
-      summary: Confirm or correct the AI diagnosis
-      x-roles: owner, agronomist
-      x-prd: §4 F4 (Proposed)
-      x-integration: I9
-      operationId: reviewDetection
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReviewRequest'
-      responses:
-        '200':
-          description: Review
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Review'
-        '401': *id002
-        '403': *id003
-        '404': *id004
-        '422': *id001
   /farms/{farm_id}/detections:
     parameters:
     - $ref: '#/components/parameters/farm_id'
@@ -1079,6 +1072,11 @@ paths:
       x-roles: owner, farm_manager, agronomist, worker
       x-prd: FR-DASH-01..03
       x-integration: I2
+      description: 'The active farm, its most recent detections (newest first, no ranking), the latest reading per node,
+        and the count of open missions. There is no alerts, priority or severity field anywhere in this contract
+        (2026-12-03): the App marks a reading whose humidity_pct is above 90 itself (FUNGAL_RISK_HUMIDITY_PCT = 90, the
+        baseline recorded in UC-02 of the PRD) and shows that mark on the reading. No risk score is computed in v1
+        (TBD-RISK-01).'
       operationId: getDashboard
       responses:
         '200':
@@ -1119,10 +1117,14 @@ paths:
     post:
       tags:
       - Sensors
-      summary: Register an ESP32 Node (returns its key once)
+      summary: Pair an ESP32 Node by the code on its QR label (returns its key once)
       x-roles: owner, farm_manager
-      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-prd: FR-MON-06, CAP-IOT-01
       x-integration: I9
+      description: 'Pairing (FR-MON-06). The technician scans the QR code on the enclosure, the App sends the scanned
+        code as hardware_id, and the field comes from the route. hardware_id is unique across the product: a code that
+        is already linked returns 409 NODE_ALREADY_PAIRED and no second node is created. The node key is generated by
+        the Backend and returned once.'
       operationId: createSensorNode
       requestBody:
         required: true
@@ -1132,9 +1134,14 @@ paths:
               type: object
               required:
               - name
+              - hardware_id
               properties:
                 name:
                   type: string
+                hardware_id:
+                  type: string
+                  description: The code printed on the node's QR label, read by the camera. Unique; one physical node
+                    cannot be linked twice.
       responses:
         '201':
           description: Created
@@ -1142,6 +1149,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SensorNodeCreated'
+        '409':
+          description: hardware_id is already linked to a node.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401': *id002
         '403': *id003
         '404': *id004
@@ -1155,7 +1168,7 @@ paths:
       - Sensors
       summary: Rename a node or deactivate it
       x-roles: owner, farm_manager
-      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-prd: FR-MON-06, CAP-IOT-01
       x-integration: I9
       description: is_active = false stops the node key from being accepted on POST /telemetry without touching the
         readings already stored.
@@ -1182,7 +1195,7 @@ paths:
       - Sensors
       summary: Revoke a node (soft delete)
       x-roles: owner, farm_manager
-      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-prd: FR-MON-06, CAP-IOT-01
       x-integration: I9
       description: Sets is_active = false and keeps every reading. The row is not deleted because sensor_readings
         references it and FR-HIST/FR-REP still need the history. Re-pairing the same physical node creates a new node
@@ -1676,6 +1689,17 @@ components:
       - farm_manager
       - agronomist
       - worker
+      description: The role a user holds on a farm. owner appears here because a farm always has one, and because
+        Farm.my_role can return it.
+    AssignmentRole:
+      type: string
+      enum:
+      - farm_manager
+      - agronomist
+      - worker
+      description: The roles a member can be given. owner is a property of the farm, written by the Backend when the
+        farm is created, and is never assignable (FR-FRM-05, 2026-12-03). A request that sends owner is rejected as
+        422 VALIDATION_ERROR. Used by POST /farms/{farm_id}/members and PATCH /farms/{farm_id}/members/{user_id}.
     RegisterRequest:
       type: object
       required:
@@ -1973,38 +1997,6 @@ components:
             minimum: 0
             maximum: 1
           description: '[x_min, y_min, x_max, y_max], normalized. Null if the model has no localization (CAP-AI-03).'
-    Review:
-      type: object
-      properties:
-        verdict:
-          type: string
-          enum:
-          - confirmed
-          - corrected
-        corrected_label:
-          type: string
-          nullable: true
-        note:
-          type: string
-          nullable: true
-        reviewer_id: *id005
-        created_at: *id006
-    ReviewRequest:
-      type: object
-      required:
-      - verdict
-      properties:
-        verdict:
-          type: string
-          enum:
-          - confirmed
-          - corrected
-        corrected_label:
-          type: string
-          nullable: true
-        note:
-          type: string
-          nullable: true
     Detection:
       type: object
       required:
@@ -2057,15 +2049,23 @@ components:
           description: 'Standard advisory text (NFR-SAFE-01, FR-AGT-05). Non-empty once status = completed; null
             while processing or failed. The diagnosis detail screen shows this value; the App does not keep its own
             copy of the text.'
-        review:
-          nullable: true
-          allOf:
-          - $ref: '#/components/schemas/Review'
         created_at: *id006
         completed_at:
           type: string
           format: date-time
           nullable: true
+    DetectionDetail:
+      allOf:
+      - $ref: '#/components/schemas/Detection'
+      - type: object
+        properties:
+          nearby_readings:
+            type: array
+            description: Readings of the same field whose recorded_at falls inside the requested window (default
+              captured_at plus or minus NEARBY_READINGS_WINDOW_MINUTES = 30). Read at request time; no stored link
+              (ADR-006, OQ-3). Empty array when there are none, never null.
+            items:
+              $ref: '#/components/schemas/SensorReading'
     MapMarker:
       type: object
       properties:
@@ -2089,6 +2089,10 @@ components:
         field_id: *id005
         name:
           type: string
+        hardware_id:
+          type: string
+          description: The code printed on the node's QR label, sent when the node is paired (FR-MON-06). Unique across
+            the product.
         is_active:
           type: boolean
         last_seen_at:

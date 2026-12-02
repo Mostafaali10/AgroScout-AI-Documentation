@@ -1,6 +1,6 @@
 # I2: Backend → App (Results delivery)
 Status: Draft    Owner: Backend    Version: 0.2.0 (contract)
-Updated: 2026-12-02 (disclaimer في الـ Detection)
+Updated: 2026-12-03 (القراءات القريبة في تفاصيل التشخيص، FR-HIST-01)
 PRD refs: FR-MON-04, FR-MAP-02/03, FR-HIST-01..03, CAP-AI-04, FR-SYNC-03, FR-DASH-02/03, NFR-SAFE-01
 
 ## الغرض
@@ -21,7 +21,7 @@ PRD refs: FR-MON-04, FR-MAP-02/03, FR-HIST-01..03, CAP-AI-04, FR-SYNC-03, FR-DAS
 
 | Endpoint | بيرجّع | PRD |
 | :-- | :-- | :-- |
-| `GET /api/v1/detections/{id}` | الحالة + النتيجة | FR-SYNC-03, FR-MON-04 |
+| `GET /api/v1/detections/{id}` | الحالة + النتيجة + `nearby_readings` (قراءات نفس الحقل في نافذة حول `captured_at`) | FR-SYNC-03, FR-MON-04, FR-HIST-01 |
 | `GET /api/v1/farms/{farm_id}/map-markers` | markers للـ detections اللي ليها GPS | FR-MAP-02 |
 | `GET /api/v1/farms/{farm_id}/dashboard` | آخر detections وآخر sensor readings | FR-DASH-02/03 |
 | `GET /api/v1/fields/{field_id}/sensor-readings/latest` | آخر قراءة لكل node (الـ Live monitoring بتعمل polling عليه كل 10 لـ 15 ثانية) | FR-MON-01/02 |
@@ -68,6 +68,7 @@ PRD refs: FR-MON-04, FR-MAP-02/03, FR-HIST-01..03, CAP-AI-04, FR-SYNC-03, FR-DAS
 4. **`disclaimer` جزء من الـ Detection نفسه** (2026-12-02، NFR-SAFE-01). أي رد فيه detection مكتمل بيجي معاه النص، فالـ App بيعرضه في شاشة تفاصيل التشخيص من غير ما يبني نص من عنده. `null` وهو `processing` أو `failed`.
 5. الـ MapMarker **مفيهوش** `disclaimer`: الماركر ملخص، والضغط عليه بيفتح تفاصيل الـ detection اللي فيها النص (AC-02.3).
 6. الـ `200` اللي بيرجع `completed` في retry (I1) معناه إن النتيجة موجودة، بس العنصر في الـ App لسه بيمر بـ `processing` الأول (D8).
+7. **القراءات القريبة مش رابط مخزّن** (2026-12-03، FR-HIST-01). `GET /detections/{id}` بيرجع `nearby_readings`: قراءات نفس الحقل اللي `recorded_at` بتاعها جوه النافذة `[from, to]`، والنافذة الافتراضية `captured_at` ± 30 دقيقة. الاستعلام بيحصل وقت الطلب على `(field_id, recorded_at)`، ومفيش أي عمود بيربط قراءة بتشخيص (ADR-006، OQ-3). لو مفيش قراءات في النافذة بيرجع مصفوفة فاضية مش `null`، والتطبيق بيعرض القسم فاضي.
 
 ## الـ TBDs
 

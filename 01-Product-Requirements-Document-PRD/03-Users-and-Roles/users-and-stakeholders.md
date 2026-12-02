@@ -29,7 +29,7 @@ The AgroScout AI platform serves distinct agricultural personas and internal dev
 ### A. The Farmer (Farm Owner) `[Confirmed]` (Source: §1, §3 F1-F12)
 - **Context**: Owns or leases one or more agricultural properties. Needs an overview of crop health without having to walk every meter of farmland every day.
 - **Key Responsibilities & Needs**:
-  - Review high-level farm health, weather conditions, and critical alerts on the Dashboard `(Source: §3 F1)`.
+  - Review recent detections, the latest sensor readings, and any reading above the humidity baseline on the Dashboard `(Source: §3 F1)`.
   - Switch between registered farms and fields to assess status independently `(Source: §3 F10)`.
   - Receive actionable early warnings of disease presence to avoid blanket pesticide costs `(Source: §1)`.
   - Consult the AI Agricultural Advisor for treatment guidelines `(Source: §3 F12)`.

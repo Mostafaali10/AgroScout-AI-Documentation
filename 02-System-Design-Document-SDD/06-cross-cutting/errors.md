@@ -1,7 +1,7 @@
 # Error Handling
 Status: Draft    Owner: Backend    Version: 0.3
-Updated: 2026-12-02 (أكواد الإيميل المكرر، الباسورد الغلط، وtoken الـ reset، ثم جولة مطابقة الـ PRD: NO_ACTIVE_FARM وقاعدة إعادة الإرسال على إنشاء المزرعة)
-PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-06
+Updated: 2026-12-03 (NODE_ALREADY_PAIRED لربط العُقد بالـ QR، FR-MON-06)
+PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-06, FR-MON-06
 
 ## الغرض
 
@@ -41,6 +41,7 @@ PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH
 | 409 | CLIENT_UUID_CONFLICT | نفس `client_uuid` على field تاني | لا (bug) |
 | 409 | EMAIL_ALREADY_REGISTERED | الإيميل مستخدم في `POST /auth/register` | لا. رسالة على حقل الإيميل |
 | 409 | CONFLICT | تعارض تاني (مثلاً اسم محجوز) | لا |
+| 409 | NODE_ALREADY_PAIRED | الـ `hardware_id` المقروء من الـ QR مربوط بنود تاني (FR-MON-06) | لا. يعرض إن العقدة مربوطة خلاص، ويخلي المستخدم يمسح كود تاني أو يفتح النود الموجودة |
 | 413 | PAYLOAD_TOO_LARGE | الصورة أكبر من الحد (TBD) | لا |
 | 415 | UNSUPPORTED_MEDIA_TYPE | صيغة صورة مش مدعومة | لا |
 | 422 | VALIDATION_ERROR | حقل ناقص أو قيمة غلط | لا |

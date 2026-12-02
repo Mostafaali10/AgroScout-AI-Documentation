@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-Status: Draft    Owner: الكل (كل track بيغطي صفوفه)    Version: 0.2
-Date: 2026-12-02
+Status: Draft    Owner: الكل (كل track بيغطي صفوفه)    Version: 0.3
+Date: 2026-12-03
 PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-traceability-matrix.md`, `09-Acceptance-Criteria/acceptance-criteria.md`, `05-Functional-Requirements/FR-00-authentication.md` (FR-AUTH-01..08), FR-01..FR-12, CAP-AI-01..05, CAP-IOT-01..05, NFR-*
 
 ## الغرض
@@ -51,8 +51,8 @@ PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-tra
 | ID | المتطلب | عنصر SDD | الاختبار | الحالة |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-DASH-01 | اسم المزرعة النشطة وملخصها | `GET /farms/{farm_id}/dashboard` → `Dashboard.farm` | AC-01.1 (UI + integration) | ✅ مغطى |
-| FR-DASH-02 | آخر التشخيصات | `GET /farms/{farm_id}/dashboard` → `Dashboard.recent_detections`، جدول `detections` | AC-01.1 | ✅ مغطى |
-| FR-DASH-03 | آخر قراءات الـ sensors | `Dashboard.latest_readings` + `GET /fields/{field_id}/sensor-readings/latest`، جدول `sensor_readings` | AC-01.1 | ✅ مغطى |
+| FR-DASH-02 | آخر التشخيصات مرتبة بالأحدث، من غير ترتيب بأولوية ولا درجة خطورة (2026-12-03) | `GET /farms/{farm_id}/dashboard` → `Dashboard.recent_detections`، جدول `detections` | AC-01.1 | ✅ مغطى |
+| FR-DASH-03 | آخر قراءات الـ sensors، والتعليم على اللي رطوبتها فوق 90% | `Dashboard.latest_readings` + `GET /fields/{field_id}/sensor-readings/latest`، جدول `sensor_readings`. التعليم قاعدة عرض في الـ App (`FUNGAL_RISK_HUMIDITY_PCT = 90`)، مفيش عمود ولا درجة خطورة | AC-01.1 | ✅ مغطى |
 | FR-DASH-04 | الست اختصارات للتنقل | App فقط (D9) | AC-01.2 (UI) | 📱 App فقط |
 | FR-DASH-05 | عدّاد العناصر اللي لسه مترفعتش | App فقط (D9) + الحالات الخمسة في `D8` | AC-01.3 (offline test) | 📱 App فقط |
 | FR-DASH-06 | لوحة توقعات الطقس | مفيش. `scope-and-drivers.md`: خارج v1 baseline (مقترح ومشروط) | AC-01.4 | ⛔ خارج النطاق |
@@ -75,12 +75,13 @@ PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-tra
 | FR-MON-03 | عرض صور الكاميرا الحية | I6 (كاميرا الموبايل، ADR-008) + `POST /fields/{field_id}/detections` | AC-03.2 | ✅ مغطى |
 | FR-MON-04 | نتائج التحليل بتظهر في المراقبة | `GET /detections/{detection_id}` (I2، polling) | AC-03.3 | ✅ مغطى |
 | FR-MON-05 | الـ polling كل 10 لـ 15 ثانية | ADR-006 + `latestSensorReadings` (الوصف في openapi) | AC-03.4 | ✅ مغطى |
+| FR-MON-06 | ربط عقدة بالحقل بمسح الـ QR، والكود المربوط مرة ميتكررش | `POST /fields/{field_id}/sensor-nodes` بـ `hardware_id`، `sensor_nodes.hardware_id` UK، `409 NODE_ALREADY_PAIRED` | AC-03.5 | ✅ مغطى |
 
 ### F4: History & Details (FR-HIST)
 
 | ID | المتطلب | عنصر SDD | الاختبار | الحالة |
 | :-- | :-- | :-- | :-- | :-- |
-| FR-HIST-01 | سجل كامل: مرض، صورة، وقت، GPS، ثقة، قراءات | `GET /farms/{farm_id}/detections`، `detections`، `GET /detections/{id}/image` | AC-04.1 (DB query) | ✅ مغطى |
+| FR-HIST-01 | سجل كامل: مرض، صورة، وقت، GPS، ثقة، وقراءات قريبة من نفس الحقل | `GET /farms/{farm_id}/detections`، `detections`، `GET /detections/{id}/image`، و`GET /detections/{detection_id}` → `DetectionDetail.nearby_readings` (2026-12-03) | AC-04.1 (DB query) | ✅ مغطى |
 | FR-HIST-02 | فلترة بالمزرعة/الحقل/الفترة/المرض | query params على `GET /farms/{farm_id}/detections` (`field_id`, `status`, `disease_label`, `from`, `to`, `min_confidence`) | AC-04.2 | ✅ مغطى |
 | FR-HIST-03 | "افتح على الخريطة" | `detections.lat/lon` + `GET /farms/{farm_id}/map-markers` | AC-04.3 (cross-module) | ✅ مغطى |
 
@@ -214,7 +215,8 @@ PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-tra
 | CAP-AI-05، OQ-4 (الموديل والـ taxonomy) | TBD في الـ PRD نفسه. الـ contract ثابت (`label` نص حر + `model_version`) |
 | I7 (مسار صور الدرون) | TBD (OQ-2). مفيش contract، ومفيش حقل GPS للدرون |
 | TBD-RISK-01 (risk ratio من الـ sensors) | مش متصمم. مفيش endpoint ولا عمود (مسجّل في `scope-and-drivers.md`) |
-| الـ 24 feature المقترحة (FEAT-REC) | برّه النطاق الأساسي (12 feature) |
+| الـ 24 feature المقترحة (FEAT-REC) | برّه النطاق الأساسي (12 feature)، ما عدا F17 (ربط الـ QR) اللي دخل v1 كـ FR-MON-06 في 2026-12-03 |
+| مراجعة التشخيص (F-04، `PUT /detections/{id}/review`) | خرجت من v1 في 2026-12-03: الـ endpoint والجدول اتشالوا من الـ contract، والتأجيل مسجل في `00-overview/scope-and-drivers.md` |
 
 ---
 

@@ -25,9 +25,9 @@ Compiles inspection findings, diagnostic imagery, geolocation coordinates, and e
 - **Verification**: Inspect generated PDF structure and confirm presence of foliage images, pathogen labels, timestamps, and coordinates.
 
 ### FR-REP-03: Environmental Telemetry Inclusion `[Confirmed]` (Source: §3 F9)
-- **Requirement Statement**: Where ground-node sensors are linked to the inspected area, the report shall embed relevant concurrent environmental readings (ambient air temperature, air humidity, and soil moisture).
-- **Rationale**: Provides environmental context explaining fungal incubation and soil moisture deficits.
-- **Verification**: Export report for an area with active sensors and verify the presence of the sensor telemetry section.
+- **Requirement Statement**: Where ground-node sensors are linked to the inspected area, the report shall embed the environmental readings recorded in that field over the period the report covers (ambient air temperature, air humidity, and soil moisture). The readings are read from the field's telemetry stream when the report is generated; no reading is linked to an individual detection.
+- **Rationale**: Provides environmental context explaining fungal incubation and soil moisture deficits, over the same period the report already covers.
+- **Verification**: Export a report for a field with readings inside the covered period and verify the sensor telemetry section is present; export one for a field with no readings in that period and verify the report is produced without that section.
 
 ### FR-REP-04: Farm & Parcel Scope Selection `[Confirmed]` (Source: §3 F9)
 - **Requirement Statement**: The reporting module shall permit users to configure report boundaries, generating reports for an entire selected farm or scoped specifically to an individual registered field.

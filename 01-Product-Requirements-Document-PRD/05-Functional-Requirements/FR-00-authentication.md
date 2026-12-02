@@ -57,8 +57,8 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **Requirement Statement**: After registration the application shall show a persistent, dismissible notification stating that the email address has not been verified. The notification shall not block navigation, capture, sync, or any other capability, and no requirement in this PRD shall be conditional on verification.
 - **Rationale**: Verification is a courtesy prompt in v1, not a gate; a blocking gate would contradict `FR-AUTH-02`.
 - **Screen**: Application shell notification banner, visible across the authenticated screens until dismissed.
-- **API**: **Pending Backend Implementation.** The current SDD has no verification or resend operation, and no verified-email state on the user record.
-- **Verification**: Register and assert the banner appears and every module is reachable while it is visible. Blocked until the backend operation exists: assert the banner is absent for a verified address.
+- **API**: `POST /auth/email-verification/resend` (returns `202` whether or not the address is already verified), and `UserProfile.email_verified`, which the SDD reads from `users.email_verified_at`. The banner is driven by that field alone.
+- **Verification**: Register and assert the banner appears and every module is reachable while it is visible. Verify the address and assert the banner is gone on the next load; resend from the banner and assert `202` and that no capability changes.
 
 ### FR-AUTH-06: Password Reset Request `[Confirmed]` (Decision: 2026-12-02)
 - **Requirement Statement**: The system shall let a user request a password reset link by email, and shall acknowledge the request without revealing whether the address belongs to a registered account.

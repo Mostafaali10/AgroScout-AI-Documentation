@@ -22,7 +22,7 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 
 | كان في الفولدر القديم | بقى هنا |
 | :-- | :-- |
-| `06-API-Architecture/openapi.yaml` (3 عمليات) | `03-api/openapi.yaml` (39 path، 53 operation) |
+| `06-API-Architecture/openapi.yaml` (3 عمليات) | `03-api/openapi.yaml` (38 path، 52 operation) |
 | `06-API-Architecture/api-*.md` | `03-api/conventions.md` + `01-integration/contracts/I9-core-api.md` |
 | `07-Security-Architecture/authentication-authorization.md` (mTLS rover) | `06-cross-cutting/auth-and-roles.md` |
 | `05-Data-Architecture/*` | `02-data/erd.md` + `02-data/data-dictionary.md` |

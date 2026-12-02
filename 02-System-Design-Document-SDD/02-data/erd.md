@@ -1,6 +1,6 @@
 # D3: ERD
-Status: Draft    Owner: Backend + Flutter    Version: 0.3
-Updated: 2026-12-02 (disclaimer في detections، وتغطية الـ FRs بقت إشارة للمصفوفة، ثم جولة مطابقة الـ PRD: active_farm_id و email_verified_at)
+Status: Draft    Owner: Backend + Flutter    Version: 0.4
+Updated: 2026-12-03 (حذف detection_reviews من v1، و`hardware_id` في sensor_nodes لربط الـ QR)
 PRD refs: FR-FRM-01..04, FR-CAM-02, FR-SYNC-03/04, FR-MSN-01..03, FR-MON-01/02, CAP-IOT-01/02, FR-AGT-04/05, NFR-REL-02, NFR-SAFE-01
 
 ## السؤال اللي الرسمة بتجاوب عليه
@@ -18,7 +18,6 @@ erDiagram
   fields ||--o{ detections : has
   fields ||--o{ sensor_nodes : has
   sensor_nodes ||--o{ sensor_readings : sends
-  detections ||--o| detection_reviews : reviewed_by
   users ||--o{ chat_messages : writes
   farms ||--o{ chat_messages : scopes
   users {
@@ -67,15 +66,11 @@ erDiagram
     real confidence
     text disclaimer
   }
-  detection_reviews {
-    uuid id PK
-    uuid detection_id FK, UK
-    text verdict
-  }
   sensor_nodes {
     uuid id PK
     uuid field_id FK
     text name
+    text hardware_id UK
   }
   sensor_readings {
     bigint id PK
@@ -93,7 +88,7 @@ erDiagram
   }
 ```
 
-**Legend**: PK = primary key، FK = foreign key، UK = unique. الرسمة بتعرض الأعمدة المهمة بس والباقي في `data-dictionary.md`. الـ FKs الاختيارية اللي مش مرسومة كخط: `missions.field_id`, `missions.assigned_to`, `chat_messages.detection_id`, `users.active_farm_id`, `*.created_by/submitted_by/done_by/reviewer_id` (كلهم بيشاوروا على `users` أو `farms` أو الجدول المذكور). عدد الجداول: 11 (الحد الأقصى 12).
+**Legend**: PK = primary key، FK = foreign key، UK = unique. الرسمة بتعرض الأعمدة المهمة بس والباقي في `data-dictionary.md`. الـ FKs الاختيارية اللي مش مرسومة كخط: `missions.field_id`, `missions.assigned_to`, `chat_messages.detection_id`, `users.active_farm_id`, `*.created_by/submitted_by/done_by` (كلهم بيشاوروا على `users` أو `farms` أو الجدول المذكور). عدد الجداول: 10 (الحد الأقصى 12).
 
 PRD refs: فوق. Owner: Backend.
 
@@ -106,7 +101,8 @@ PRD refs: فوق. Owner: Backend.
 - **مفيش جدول analytics**. FR-ANL-01..04 بتتحسب من `detections` وقت الطلب (GROUP BY على اليوم/الأسبوع/المرض/الـ field).
 - **مفيش PostGIS ولا geometry types**. `lat/lon` أرقام عادية و`boundary` GeoJSON في jsonb. ده بسيط وكفاية للـ MVP. (البلاي بوك اقترح PostGIS في OQ-5، لكن ADR-001 مبيحتاجوش في v1.)
 - **عزل الـ farms (FR-FRM-03)**: `detections` و`sensor_nodes` مربوطين بـ `field_id`، والـ field بـ `farm_id`. كل query لازم تعدي على `farm_members` للمستخدم.
-- **الـ sensors مستقلة عن الصور (OQ-3)**: اتحسم (2026-12-01، ADR-006). مفيش أي عمود ولا علاقة بتربط `sensor_readings` بأي detection أو بنتيجة الـ AI. القراءة بتتخزن كسجل لوحدها وبتتقرا كـ stream لوحدها بالـ `node_id` والوقت. **ماتضيفش عمود ربط.**
+- **الـ sensors مستقلة عن الصور (OQ-3)**: اتحسم (2026-12-01، ADR-006). مفيش أي عمود ولا علاقة بتربط `sensor_readings` بأي detection أو بنتيجة الـ AI. القراءة بتتخزن كسجل لوحدها وبتتقرا كـ stream لوحدها بالـ `node_id` والوقت. **ماتضيفش عمود ربط.** القراءات القريبة اللي بتظهر في تفاصيل التشخيص (FR-HIST-01، 2026-12-03) بتتقرا بنفس الطريقة: استعلام على الحقل والوقت (`sensor_nodes.field_id` + `sensor_readings.recorded_at`)، مش عمود ربط.
+- **مفيش `detection_reviews` في v1** (2026-12-03): مراجعة التشخيص (F-04) مؤجلة، فالجدول اتشال من الـ ERD ومن الـ data dictionary. رجوعه في إصدار تاني بياخد endpoint و`AC` كمان، مش جدول لوحده.
 - **`sensor_readings` unique مركّب**: القيد `UNIQUE (node_id, recorded_at)` مش `UNIQUE (recorded_at)`. `recorded_at` لوحده مش unique، عشان node تاني يبقى قادر يبعت نفس التوقيت.
 
 ## تغطية الـ FRs
@@ -122,8 +118,8 @@ PRD refs: فوق. Owner: Backend.
 | FR-SYNC-03, NFR-REL-03 | `detections.status` + D8 |
 | FR-SYNC-04, NFR-REL-02 | `detections.client_uuid` UK |
 | FR-MSN-01..03 | `missions`, `mission_tasks` |
-| FR-MON-01/02, CAP-IOT-01/02 | `sensor_nodes`, `sensor_readings` |
-| FR-HIST-01..03, CAP-AI-04 | `detections` + indexes |
+| FR-MON-01/02, FR-MON-06, CAP-IOT-01/02 | `sensor_nodes` (`hardware_id` هو الربط بالـ QR)، `sensor_readings` |
+| FR-HIST-01..03, CAP-AI-04 | `detections` + indexes، والقراءات القريبة استعلام وقت الطلب على `sensor_readings` (مفيش عمود) |
 | FR-ANL-01..04 | استعلامات على `detections` |
 | FR-AGT-04/05, NFR-SAFE-01 | `chat_messages.disclaimer` + `detections.disclaimer` (شاشة تفاصيل التشخيص وشاشة الشات) |
 | FR-REP-01..05 | بتتولّد من `detections` و`sensor_readings`. مفيش جدول |
