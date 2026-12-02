@@ -1,6 +1,6 @@
 # D8: Sync Lifecycle (State Machine)
-Status: Draft    Owner: Flutter    Version: 0.2
-Updated: 2026-12-02 (اتشال اختصار `Uploading → Completed`؛ المسار بقى متسلسل زي FR-SYNC-03 وAC-06.3)
+Status: Draft    Owner: Flutter    Version: 0.3
+Updated: 2026-12-02 (اتشال اختصار `Uploading → Completed`؛ المسار بقى متسلسل زي FR-SYNC-03 وAC-06.3) و2026-12-03 (ألوان الحالات)
 PRD refs: FR-SYNC-03, FR-SYNC-04, FR-SYNC-05, NFR-REL-03
 
 ## السؤال اللي الرسمة بتجاوب عليه
@@ -9,6 +9,13 @@ PRD refs: FR-SYNC-03, FR-SYNC-04, FR-SYNC-05, NFR-REL-03
 
 ```mermaid
 stateDiagram-v2
+  classDef onDevice fill:#DCEBFF,stroke:#1E66D0,color:#0B2E63
+  classDef onBackend fill:#DDF3E1,stroke:#2E8B3E,color:#123D1A
+  classDef failed fill:#FBE3E3,stroke:#C0392B,color:#5A1414
+  class PendingUpload,Uploading onDevice
+  class Processing,Completed onBackend
+  class Failed failed
+
   [*] --> PendingUpload : photo saved to Local DB
   PendingUpload --> Uploading : network up, queue picks item
   Uploading --> Processing : 202, or 200 with status processing or completed
@@ -26,7 +33,7 @@ stateDiagram-v2
   Failed : Failed
 ```
 
-**Legend**: 5 حالات بالظبط زي FR-SYNC-03. الأسماء المعروضة للمستخدم: Pending Upload, Uploading, Processing, Completed, Failed. الـ codes في الـ API والـ DB: `pending_upload`, `uploading`, `processing`, `completed`, `failed`.
+**Legend**: 5 حالات بالظبط زي FR-SYNC-03. اللون: أزرق = الحالة على الموبايل (`pending_upload`, `uploading`)، أخضر = عند الـ Backend (`processing`, `completed`)، أحمر = `failed`. الأسماء المعروضة للمستخدم: Pending Upload, Uploading, Processing, Completed, Failed. الـ codes في الـ API والـ DB: `pending_upload`, `uploading`, `processing`, `completed`, `failed`.
 
 PRD refs: فوق. Owner: Flutter.
 

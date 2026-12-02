@@ -1,6 +1,6 @@
 # D13: Deployment (Simple)
-Status: Draft    Owner: Backend    Version: 0.2
-Updated 2026-12-01 (OQ-5/6) و2026-12-02 (SMTP الـ password reset)
+Status: Draft    Owner: Backend    Version: 0.3
+Updated 2026-12-01 (OQ-5/6) و2026-12-02 (SMTP الـ password reset) و2026-12-03 (حد عناصر الرسمة بقى 12)
 PRD refs: OQ-5, CAP-AI-01, CAP-AI-05, NFR-PERF-02
 
 ## السؤال اللي الرسمة بتجاوب عليه
@@ -33,7 +33,9 @@ flowchart LR
   classDef other fill:#EEEEEE,stroke:#777777,color:#222222
 ```
 
-**Legend**: متصل = Confirmed أو Resolved أو جزء من الاقتراح الأساسي. متقطع = TBD (I5 بس). عدد العناصر: 7 (الحد 10).
+**Legend**: متصل = Confirmed أو Resolved أو جزء من الاقتراح الأساسي. متقطع = TBD (I5 بس). عدد العناصر: 7 (الحد 12).
+
+**حد الـ 12 عنصر (2026-12-03):** الرقم اللي كان مكتوب هنا 10، واتغيّر لـ 12 لأن D2 بيرسم 12 عنصر بشكل شرعي: 6 containers جوه النظام (App، Backend، Database، Object Store، AI Service، AI Agent) + الكاميرا والـ Local DB جوه صندوق الـ App + ESP32 + الدرون + الـ Map Provider + المستخدم. مفيش اتنين فيهم يتدمجوا من غير ما يتشال interface أو container حقيقي، فالحد بقى 12 وD13 (7 عناصر) وD1 (7 برّه الحدود + 3 جوه) تحته.
 
 PRD refs: فوق. Owner: Backend.
 

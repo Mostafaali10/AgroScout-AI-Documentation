@@ -1,5 +1,5 @@
 # AgroScout AI / Growly AI: System Design Document (SDD)
-Status: Draft    Owner: Backend lead (الكل بيراجع)    Version: 0.5    Date: 2026-12-03 (مراجعة الـ SDD: 5 مشاكل + حاجات صغيرة، ثم مطابقة الـ PRD الجديد)
+Status: Draft    Owner: Backend lead (الكل بيراجع)    Version: 0.7    Date: 2026-12-03 (مراجعة الـ SDD: 5 مشاكل + حاجات صغيرة، ثم مطابقة الـ PRD الجديد، ثم الرسمات: ألوان + معرض، ثم الكاميرا جوه الـ App وحد العناصر 12)
 PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 
 ## إيه ده
@@ -28,7 +28,7 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 | `05-Data-Architecture/*` | `02-data/erd.md` + `02-data/data-dictionary.md` |
 | `03-System-Integration-Architecture/*` | `01-integration/integration-table.md` + الـ contracts |
 | `08-Deployment-Architecture/*` | `06-cross-cutting/deployment.md` |
-| `09-UML-Technical-Diagrams/*.drawio` | رسمات Mermaid جوه الملفات نفسها (D1..D8) |
+| `09-UML-Technical-Diagrams/*.drawio` | رسمات Mermaid جوه الملفات نفسها (D1..D13)، وفهرسها في `00-overview/diagram-gallery.md` |
 | `10-Architecture-Decisions/*` | `07-adr/ADR-001..009` |
 | `01-System-Overview/*`, `02-System-Architecture/*`, `04-Software-Architecture/*` | `00-overview/*` |
 
@@ -53,6 +53,7 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 | `00-overview/scope-and-drivers.md` | 0 | الكل | Draft |
 | `00-overview/context.md` (D1) | 1 | Backend lead | Draft |
 | `00-overview/overview.md` (D2 + جدول I1-I10) | 2 | Backend lead + كل track | Draft |
+| `00-overview/diagram-gallery.md` | 0 | Backend lead | Draft |
 | `01-integration/integration-table.md` | 2 | Backend lead | Draft |
 | `01-integration/contracts/I1, I2, I3, I4, I5, I6, I9, I10` | 4 | owner كل contract | Draft (Confirmed أو Resolved) |
 | `02-data/erd.md` (D3) | 3 | Backend + Flutter | Draft |
@@ -77,9 +78,10 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 | 0.1 | 2026-12-01 | النسخة الأولى اللي اتبنت من الـ PRD (مراحل 0..8). |
 | 0.2 | 2026-12-01 | قرارات OQ-1/2/3/5/6/7: الـ sensors مستقلة، الـ risk ratio بقى TBD-RISK-01، وتصحيح `recorded_at` المركّب في `sensor_readings`. |
 | 0.3 | 2026-12-02 | مراجعة كاملة: (1) `POST /farms` بقى transaction بيفحص الهوية بس فمفيش 403 لأول مستخدم، و`x-roles` بقى ليها قاموس؛ (2) اتشال اختصار `Uploading → Completed` من D8؛ (3) اتكتبت مصفوفة التتبع كاملة في `08-traceability/matrix.md`، وعلامات الصح في الـ README بقت مطابقة للواقع؛ (4) اتضافوا password reset، قايمة conversations للشات، `PATCH`/`DELETE` للـ sensor nodes، و`409`/`401` للـ register والـ login؛ (5) الـ disclaimer بقى حقل في `detections`؛ وحاجات صغيرة: `x-status` اتشال، `DetectionSource` اتصلحت، بانرات Superseded على ADR-002/004، ADR-009 للـ AI Agent. |
-
 | 0.4 | 2026-12-02 | مطابقة الـ PRD الجديد: (1) `POST /auth/email-verification/resend` + `users.email_verified_at` (FR-AUTH-05)؛ (2) `GET/PUT /farms/active` + `users.active_farm_id` وحالة `404 NO_ACTIVE_FARM` (FR-FRM-04، FR-FRM-05)؛ (3) قاعدة مفيش retry تلقائي على `POST /farms` والأول قراءة `GET /farms` (FR-FRM-06)؛ (4) قسم دورة حياة الـ session والأربع نقط بتاعة FR-AUTH-08 في `auth-and-roles.md`؛ (5) المصفوفة بقت فيها FR-AUTH-01..08 وFR-FRM-05/06 واتشال FR-SETT-02؛ (6) الفولدر ده بقى هو الـ SDD في الـ repo بدل الـ placeholder. |
 | 0.5 | 2026-12-03 | (1) جولة إزالة المعطّلات: `PUT /detections/{id}/review` و`detection_reviews` اتشالوا (D-13)، تفاصيل التشخيص بترجع `nearby_readings` (D-12)، الـ QR بقى عملية الربط بـ `hardware_id` + `409 NODE_ALREADY_PAIRED` (D-14)، `AssignmentRole` من غير owner (D-15)، والداشبورد بلا priority/severity (D-11). (2) جولة تأكيد الإيميل: `POST /auth/email-verification/confirm` + `400 VERIFICATION_TOKEN_INVALID`، فدورة FR-AUTH-05 اتقفلت (D-16). |
+| 0.6 | 2026-12-03 | الرسمات: ألوان ثابتة في التسع (D3 وD4–D8 كانوا من غير لون)، و`00-overview/diagram-gallery.md` فهرس كل الرسمات وألوانها، واتشالت ملفات StarUML لأنها كانت نسخة قديمة من D1 وD2 وD3. |
+| 0.7 | 2026-12-03 | (1) الكاميرا بقت جوه صندوق الـ App في D1 وD2 بلون Flutter بدل ما كانت صندوق خارجي بلون Embedded، والـ I6 بقى رايح للـ App وبعده I1 زي الـ contract (السبب: `context.md` نفسه بيقول إنها جزء من الـ App، والـ integration table بيقول «عن طريق App»)؛ (2) حد عناصر الرسمة بقى 12 بدل 10 في `deployment.md` لأن D2 بيرسم 12 عنصر من غير ما يتشال interface؛ (3) `UC-05` بقى ليه ملف مواصفات في الـ PRD. |
 
 **قاعدة الإصدارات:** رقم `Version` في أول كل ملف = إصدار **الملف نفسه** (بيزيد لما الملف يتغير). رقم الإصدار في الـ README = إصدار **المجموعة**. اللي مش اتغير في 0.3 لسه على 0.1، وده مقصود مش سهو.
 
@@ -105,13 +107,13 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 
 ## الأسماء الثابتة
 
-نفس الاسم لنفس الشيء في كل الملفات والرسمات: **Backend** (مش Server)، **App**، **AI Service**، **AI Agent**، **ESP32 Node**، **Local DB**، **Database**، **Object Store**. وملف `agroscout-sdd.mdj` (StarUML) بنفس الأسماء. (فيه كمان `agroscout-sdd-model-only.mdj` من غير الـ views.)
+نفس الاسم لنفس الشيء في كل الملفات والرسمات: **Backend** (مش Server)، **App**، **AI Service**، **AI Agent**، **ESP32 Node**، **Local DB**، **Database**، **Object Store**.
 
-> **ملاحظة على ملفات StarUML (2026-12-02):** الـ model layer اتحدّث بالأعمدة الجديدة (`detections.disclaimer`, `users.password_reset_*`). لو الـ diagram في StarUML مش ظاهر فيه العمود الجديد، افتحه واعمل re-layout للـ compartment — الرسمة نفسها مش بتتعدل من برّه البرنامج.
+> **ملفات StarUML اتشالت (2026-12-03):** `agroscout-sdd.mdj` و`agroscout-sdd-model-only.mdj` كانوا نسخة StarUML من D1 وD2 وD3. الرسمات بقت Mermaid في مكانها، والنسخة دي كانت لسه فيها `detection_reviews` و`users` من غير الأعمدة الجديدة — يعني كانت بتقول حاجة غير اللي المستند بيقوله. اتشالوا من الفولدر، والتاريخ في git بيحفظهم لو احتاجهم حد.
 
 ## ألوان الرسمات
 
-Flutter أزرق، Backend أخضر، AI برتقالي، Embedded بنفسجي، الباقي رمادي. سهم متصل = Confirmed في الـ PRD أو Resolved بقرار 2026-12-01، سهم متقطع = TBD (I7 بس). الرسمات Mermaid، كل واحدة أقل من 25 عنصر، وتتعرض في GitHub أو أي viewer بيدعم Mermaid.
+Flutter أزرق (ومنه الكاميرا، لأنها جوه الـ App)، Backend أخضر، AI برتقالي، Embedded بنفسجي، الباقي رمادي. سهم متصل = Confirmed في الـ PRD أو Resolved بقرار 2026-12-01، سهم متقطع = TBD (I7 بس). الرسمات Mermaid، كل واحدة أقل من 25 عنصر والـ containers فيها 12 كحد أقصى (السبب في `06-cross-cutting/deployment.md`)، وتتعرض في GitHub أو أي viewer بيدعم Mermaid. اللون مكتوب جوه الرسمة نفسها (`classDef` للـ flowcharts، `box` للـ sequence، `themeVariables` للـ ERD)، وفهرس كل رسمة وألوانها في `00-overview/diagram-gallery.md`.
 
 ## Checklist الإنجاز (playbook §12) حالياً
 

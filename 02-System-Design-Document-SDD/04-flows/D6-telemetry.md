@@ -1,6 +1,6 @@
 # D6: Telemetry
-Status: Draft    Owner: Embedded    Version: 0.1
-Updated 2026-12-01 (OQ-3/6)
+Status: Draft    Owner: Embedded    Version: 0.2
+Updated 2026-12-01 (OQ-3/6) و2026-12-03 (ألوان الـ lanes، ونص الـ note بقى إنجليزي زي باقي الرسمة)
 PRD refs: CAP-IOT-01/02/04/05, FR-MON-01/02/05, NFR-PERF-02, NFR-ARCH-03
 Integrations: I3, I2
 
@@ -11,11 +11,18 @@ Integrations: I3, I2
 > **I3 اتحسم (OQ-3 وOQ-6، 2026-12-01).** HTTP REST POST كل 5 لـ 15 دقيقة، الـ ESP32 بيعمل deep sleep بين الإرسال والتاني. مفيش MQTT ولا broker ولا اتصال دايم. التفاصيل في `01-integration/contracts/I3-telemetry.md` وADR-006 (Proposed).
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
 sequenceDiagram
-  participant Node as ESP32 Node
-  participant Backend
-  participant Database
-  participant App
+  box rgb(235, 221, 247) Embedded
+    participant Node as ESP32 Node
+  end
+  box rgb(221, 243, 225) Backend
+    participant Backend
+    participant Database
+  end
+  box rgb(220, 235, 255) Flutter
+    participant App
+  end
 
   Node->>Node: wake up (every 5-15 min), read sensors
   Node->>Backend: I3 POST /telemetry (X-Node-Key, readings)
@@ -27,10 +34,10 @@ sequenceDiagram
     App->>Backend: I2 GET latest sensor readings
     Backend-->>App: readings + node status
   end
-  Note over Backend,App: sensor risk ratio (TBD-RISK-01): لسه مش متصمم، مفيش معادلة ولا thresholds
+  Note over Backend,App: sensor risk ratio (TBD-RISK-01): not designed yet - no equation, no thresholds
 ```
 
-**Legend**: كل الأسهم متصلة (Resolved). الـ polling هو معنى "live monitoring". مفيش websockets. عدد الـ lanes: 4 (الحد 5).
+**Legend**: كل الأسهم متصلة (Resolved). اللون: بنفسجي = Embedded (الـ ESP32 Node)، أخضر = Backend (الـ Backend والـ Database)، أزرق = Flutter (الـ App). الـ polling هو معنى "live monitoring". مفيش websockets. عدد الـ lanes: 4 (الحد 5).
 
 PRD refs: فوق. Owner: Embedded.
 

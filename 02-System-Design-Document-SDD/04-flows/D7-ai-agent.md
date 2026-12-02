@@ -1,6 +1,6 @@
 # D7: AI Agent
-Status: Draft    Owner: AI    Version: 0.2
-Updated: 2026-12-02 (نفس النص القياسي بيتستخدم في نتيجة التشخيص، والـ Agent ليه ADR-009)
+Status: Draft    Owner: AI    Version: 0.3
+Updated: 2026-12-02 (نفس النص القياسي بيتستخدم في نتيجة التشخيص، والـ Agent ليه ADR-009) و2026-12-03 (ألوان الـ lanes)
 PRD refs: FR-AGT-01..05, NFR-SAFE-01/02
 Integrations: I9, I5
 
@@ -9,12 +9,19 @@ Integrations: I9, I5
 إزاي سؤال المستخدم بيوصل للـ AI Agent ومعاه سياق المزرعة، ومين بيضمن إن الـ disclaimer ظاهر؟
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
 sequenceDiagram
   actor User
-  participant App
-  participant Backend
-  participant Database
-  participant Agent as AI Agent
+  box rgb(220, 235, 255) Flutter
+    participant App
+  end
+  box rgb(221, 243, 225) Backend
+    participant Backend
+    participant Database
+  end
+  box rgb(255, 232, 204) AI
+    participant Agent as AI Agent
+  end
 
   User->>App: type a question
   App->>Backend: I9 POST /farms/{id}/chat/messages
@@ -27,7 +34,7 @@ sequenceDiagram
   App-->>User: show reply with a visible disclaimer
 ```
 
-**Legend**: كل الأسهم Confirmed. عدد الـ lanes: 5 (الحد 5).
+**Legend**: كل الأسهم Confirmed. عدد الـ lanes: 5 (الحد 5). اللون: أزرق = Flutter (الـ App)، أخضر = Backend (الـ Backend والـ Database)، برتقالي = AI (الـ AI Agent).
 
 PRD refs: فوق. Owner: AI.
 

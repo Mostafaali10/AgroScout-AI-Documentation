@@ -1,6 +1,6 @@
 # D5: Offline Sync
-Status: Draft    Owner: Flutter    Version: 0.2
-Updated: 2026-12-02 (المسار بقى متسلسل: مفيش `uploading → completed`)
+Status: Draft    Owner: Flutter    Version: 0.3
+Updated: 2026-12-02 (المسار بقى متسلسل: مفيش `uploading → completed`) و2026-12-03 (ألوان الـ lanes)
 PRD refs: FR-SYNC-01..05, NFR-REL-01/02/03, FR-DASH-05
 Integrations: I1, I2
 
@@ -9,12 +9,19 @@ Integrations: I1, I2
 إيه اللي بيحصل لما الشبكة تقطع وترجع، وإزاي الـ retry مبيعملش سجلات مكررة؟
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
 sequenceDiagram
   actor Worker
-  participant App
-  participant LocalDB as Local DB
-  participant Backend
-  participant AIService as AI Service
+  box rgb(220, 235, 255) Flutter
+    participant App
+    participant LocalDB as Local DB
+  end
+  box rgb(221, 243, 225) Backend
+    participant Backend
+  end
+  box rgb(255, 232, 204) AI
+    participant AIService as AI Service
+  end
 
   Note over App: no network
   Worker->>App: capture photo 1, 2, 3
@@ -41,7 +48,7 @@ sequenceDiagram
   App->>LocalDB: mark completed
 ```
 
-**Legend**: الـ loop بيشتغل على كل عنصر `pending_upload` بالترتيب. الحالات = D8.
+**Legend**: الـ loop بيشتغل على كل عنصر `pending_upload` بالترتيب. الحالات = D8. اللون: أزرق = Flutter (الـ App والـ Local DB)، أخضر = Backend، برتقالي = AI.
 
 PRD refs: فوق. Owner: Flutter. عدد الـ lanes: 5 (الحد 7).
 

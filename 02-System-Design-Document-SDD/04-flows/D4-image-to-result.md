@@ -1,6 +1,6 @@
 # D4: Image → Result
-Status: Draft    Owner: Flutter + Backend + AI    Version: 0.2
-Updated 2026-12-01 (OQ-1/2/3) و2026-12-02 (disclaimer على الـ detection)
+Status: Draft    Owner: Flutter + Backend + AI    Version: 0.3
+Updated 2026-12-01 (OQ-1/2/3) و2026-12-02 (disclaimer على الـ detection) و2026-12-03 (ألوان الـ lanes)
 PRD refs: FR-CAM-01..03, FR-SYNC-03/05, FR-MON-04, CAP-AI-01..04, NFR-REL-01/02
 Integrations: I1, I2, I4
 
@@ -9,13 +9,20 @@ Integrations: I1, I2, I4
 مين بيعمل إيه، وبأنهي ترتيب، من لحظة التصوير لحد ما النتيجة تظهر؟
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
 sequenceDiagram
   actor Worker
-  participant App
-  participant Backend
-  participant ObjectStore as Object Store
-  participant Database
-  participant AIService as AI Service
+  box rgb(220, 235, 255) Flutter
+    participant App
+  end
+  box rgb(221, 243, 225) Backend
+    participant Backend
+    participant ObjectStore as Object Store
+    participant Database
+  end
+  box rgb(255, 232, 204) AI
+    participant AIService as AI Service
+  end
 
   Worker->>App: capture photo (GPS captured at that moment + time)
   App->>App: save to Local DB (pending_upload, client_uuid)
@@ -33,7 +40,7 @@ sequenceDiagram
   Note over App,Backend: failure: status failed, App retries with the same client_uuid
 ```
 
-**Legend**: سهم متصل = Confirmed. الحالات بين الأقواس هي حالات D8. الـ polling في I2 هو القرار (2026-12-01). الصورة بتروح App ← Backend والنتيجة بتتقرا من الـ Backend.
+**Legend**: سهم متصل = Confirmed. الحالات بين الأقواس هي حالات D8. اللون: أزرق = Flutter (الـ App)، أخضر = Backend (الـ Backend والـ Database والـ Object Store)، برتقالي = AI (الـ AI Service). الـ polling في I2 هو القرار (2026-12-01). الصورة بتروح App ← Backend والنتيجة بتتقرا من الـ Backend.
 
 PRD refs: فوق. Owner: Flutter + Backend + AI. عدد الـ lanes: 6 (الحد 7).
 

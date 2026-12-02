@@ -1,6 +1,6 @@
 # D2: Overview (Containers)
-Status: Draft    Owner: Backend lead + ممثل كل track    Version: 0.2
-PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01
+Status: Draft    Owner: Backend lead + ممثل كل track    Version: 0.3
+PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01، و2026-12-03 (الكاميرا والـ Local DB جوه صندوق الـ App)
 
 ## السؤال اللي الرسمة بتجاوب عليه
 
@@ -9,20 +9,26 @@ PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assump
 ```mermaid
 flowchart LR
   user(["Field User<br/>Owner / Manager / Agronomist / Worker"]):::other
-  app["App<br/>Flutter"]:::flutter
-  localdb[("Local DB<br/>SQLite")]:::flutter
+
+  subgraph APPBOX["App (Flutter)"]
+    direction TB
+    app["App<br/>Flutter"]:::flutter
+    localdb[("Local DB<br/>SQLite")]:::flutter
+    cam["Field Camera<br/>phone camera, primary"]:::flutter
+    cam -->|"I6"| app
+    app --> localdb
+  end
+
   backend["Backend<br/>FastAPI + background worker"]:::backend
   db[("Database<br/>PostgreSQL, ADR-001")]:::backend
   store[("Object Store<br/>images")]:::backend
   ai["AI Service<br/>image to class + bbox"]:::ai
   agent["AI Agent<br/>chat advisor"]:::ai
   esp["ESP32 Node"]:::embedded
-  cam["Field Camera<br/>phone camera, primary"]:::embedded
   drone["Drone image files"]:::other
   maps["Map Provider"]:::other
 
   user --> app
-  app --> localdb
   app -->|I1| backend
   backend -->|I2| app
   app -->|I9| backend
@@ -32,7 +38,6 @@ flowchart LR
   backend --> db
   backend --> store
   esp -->|I3| backend
-  cam -->|I6| backend
   drone -.->|I7| app
   app -->|I8| maps
 
@@ -43,9 +48,9 @@ flowchart LR
   classDef other fill:#EEEEEE,stroke:#777777,color:#222222
 ```
 
-**Legend**: خط متصل = Confirmed في الـ PRD أو Resolved بقرار 2026-12-01. خط متقطع = TBD (I7 بس). Flutter أزرق، Backend أخضر، AI برتقالي، Embedded بنفسجي، رمادي = أشخاص وأنظمة خارجية. الرقم على السهم هو الـ Integration ID، والتفاصيل في الجدول تحت (مش على السهم). الأسهم اللي بدون رقم جوه نفس الـ track.
+**Legend**: خط متصل = Confirmed في الـ PRD أو Resolved بقرار 2026-12-01. خط متقطع = TBD (I7 بس). Flutter أزرق (ومنه الكاميرا والـ Local DB، الاتنين جوه صندوق الـ App)، Backend أخضر، AI برتقالي، Embedded بنفسجي، رمادي = أشخاص وأنظمة خارجية. الرقم على السهم هو الـ Integration ID، والتفاصيل في الجدول تحت (مش على السهم). الأسهم اللي بدون رقم جوه نفس الـ track.
 
-PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lead. عدد العناصر: 12 صندوق.
+PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lead. عدد العناصر: 12 (منهم الكاميرا والـ Local DB جوه صندوق الـ App). الحد الأقصى لأي رسمة 12 عنصر — `06-cross-cutting/deployment.md`.
 
 ## الـ Containers
 
@@ -59,7 +64,7 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | AI Service | AI | image ← label + confidence + bbox | server-side بس (ADR-003). الموديل TBD |
 | AI Agent | AI | chat advisor مع disclaimer إجباري | الـ LLM / RAG في ADR-009 (Proposed، خيارات مجانية)، والقرار النهائي ملك AI track |
 | ESP32 Node | Embedded | بيقرا sensors وبيبعت readings | C++/Arduino (NFR-ARCH-03) |
-| Field Camera | Flutter + Backend | كاميرا الموبايل هي الأساسية (جزء من الـ App). الـ model source-agnostic | Resolved (OQ-1، ADR-008). مسار الدرون TBD |
+| Field Camera | Flutter + Backend | كاميرا الموبايل هي الأساسية (جزء من الـ App، ومرسومة جوه صندوق الـ App). الـ model source-agnostic | Resolved (OQ-1، ADR-008). مسار الدرون TBD |
 | Drone image files | خارجي | صور الدرون | TBD (OQ-2). محتاج مصدر GPS خاص بيه (EXIF أو telemetry log) |
 | Map Provider | خارجي | tiles | OpenStreetMap عن طريق `flutter_map` (OQ-7، ADR-007) |
 
@@ -77,6 +82,8 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | I8 | App | Map Provider | `flutter_map` + OSM tiles | map tiles | Flutter | Resolved (OQ-7) |
 | I9 | App | Backend | REST/HTTPS | auth, farms/fields, missions, history, analytics, chat | Backend | Confirmed |
 | I10 | Backend | App (Reports) | REST (ملف) | PDF | Backend | Confirmed |
+
+الـ I6 في الرسمة: الكاميرا جوه صندوق الـ App، والسهم بينها وبين الـ App، والـ App بيرفع بـ I1. يعني الـ I6 بيخلص عند الـ App والباقي I1 — نفس المسار اللي في `contracts/I6-field-camera.md` (App ← Backend ← App).
 
 الجدول الكامل (PRD refs، الـ ADR المرتبط، ملف الـ contract) في `01-integration/integration-table.md`.
 

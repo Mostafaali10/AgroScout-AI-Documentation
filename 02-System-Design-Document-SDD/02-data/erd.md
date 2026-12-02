@@ -1,6 +1,6 @@
 # D3: ERD
-Status: Draft    Owner: Backend + Flutter    Version: 0.4
-Updated: 2026-12-03 (حذف detection_reviews من v1، و`hardware_id` في sensor_nodes لربط الـ QR)
+Status: Draft    Owner: Backend + Flutter    Version: 0.5
+Updated: 2026-12-03 (حذف detection_reviews من v1، و`hardware_id` في sensor_nodes لربط الـ QR، وألوان الرسمة)
 PRD refs: FR-FRM-01..04, FR-CAM-02, FR-SYNC-03/04, FR-MSN-01..03, FR-MON-01/02, CAP-IOT-01/02, FR-AGT-04/05, NFR-REL-02, NFR-SAFE-01
 
 ## السؤال اللي الرسمة بتجاوب عليه
@@ -8,6 +8,7 @@ PRD refs: FR-FRM-01..04, FR-CAM-02, FR-SYNC-03/04, FR-MSN-01..03, FR-MON-01/02, 
 شكل الداتا المشترك وإزاي الجداول مربوطة. كل FR له جدول أو حقل أو endpoint بيغطيه، والمصفوفة الكاملة في `08-traceability/matrix.md` (الجدول تحت ملخص سريع).
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#DDF3E1','primaryBorderColor':'#2E8B3E','primaryTextColor':'#123D1A','lineColor':'#2E8B3E','tertiaryColor':'#F4FBF5'}}}%%
 erDiagram
   users ||--o{ farm_members : has
   farms ||--o{ farm_members : has
@@ -88,7 +89,7 @@ erDiagram
   }
 ```
 
-**Legend**: PK = primary key، FK = foreign key، UK = unique. الرسمة بتعرض الأعمدة المهمة بس والباقي في `data-dictionary.md`. الـ FKs الاختيارية اللي مش مرسومة كخط: `missions.field_id`, `missions.assigned_to`, `chat_messages.detection_id`, `users.active_farm_id`, `*.created_by/submitted_by/done_by` (كلهم بيشاوروا على `users` أو `farms` أو الجدول المذكور). عدد الجداول: 10 (الحد الأقصى 12).
+**Legend**: PK = primary key، FK = foreign key، UK = unique. اللون: أخضر = الداتا (نفس لون الـ Backend في باقي الرسمات). الرسمة بتعرض الأعمدة المهمة بس والباقي في `data-dictionary.md`. الـ FKs الاختيارية اللي مش مرسومة كخط: `missions.field_id`, `missions.assigned_to`, `chat_messages.detection_id`, `users.active_farm_id`, `*.created_by/submitted_by/done_by` (كلهم بيشاوروا على `users` أو `farms` أو الجدول المذكور). عدد الجداول: 10 (الحد الأقصى 12).
 
 PRD refs: فوق. Owner: Backend.
 

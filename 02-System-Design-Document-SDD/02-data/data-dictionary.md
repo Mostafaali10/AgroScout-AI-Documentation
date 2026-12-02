@@ -9,7 +9,7 @@ PRD refs: انظر عمود PRD لكل جدول
 
 ## قواعد عامة
 
-- الأسماء `snake_case` وجمع. نفس الأسماء في `openapi.yaml` وفي ملف StarUML.
+- الأسماء `snake_case` وجمع. نفس الأسماء في `openapi.yaml` وفي `02-data/erd.md`.
 - `created_at` بيتحط من الـ Backend.
 - الـ enums مخزّنة كـ text مع CHECK constraint (القيم في عمود الملاحظات).
 
