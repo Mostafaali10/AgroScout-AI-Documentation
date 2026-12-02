@@ -1,0 +1,2093 @@
+{
+ "_type": "Project",
+ "_id": "AAAAAAGC00000001=",
+ "name": "AgroScout SDD",
+ "ownedElements": [
+  {
+   "_type": "UMLModel",
+   "_id": "AAAAAAGC00000002=",
+   "_parent": {
+    "$ref": "AAAAAAGC00000001="
+   },
+   "name": "AgroScout SDD",
+   "ownedElements": [
+    {
+     "_type": "UMLPackage",
+     "_id": "AAAAAAGC00000003=",
+     "_parent": {
+      "$ref": "AAAAAAGC00000002="
+     },
+     "name": "D1 System Context",
+     "ownedElements": [
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000005=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Farm Owner",
+       "documentation": "Proposed role (PRD F19)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "actor"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000012=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Farm Manager",
+       "documentation": "Proposed role (PRD F19)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "actor"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000019=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Agronomist",
+       "documentation": "Proposed role (PRD F19)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "actor"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000026=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Worker",
+       "documentation": "Proposed role (PRD F19)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "actor"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000033=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "AgroScout AI",
+       "documentation": "App + Backend + AI Service + AI Agent",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "system"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000040=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "ESP32 Node",
+       "documentation": "I3. HTTP REST POST every 5-15 min (OQ-6)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000047=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Field Camera",
+       "documentation": "Phone camera is primary (OQ-1). I6",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000054=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Drone",
+       "documentation": "image files. I7 (TBD): own GPS source needed (EXIF or telemetry log)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000061=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "Map Provider",
+       "documentation": "OpenStreetMap via flutter_map (OQ-7). I8",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000068=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "uses",
+       "source": {
+        "$ref": "AAAAAAGC00000005="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000073=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "uses",
+       "source": {
+        "$ref": "AAAAAAGC00000012="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000078=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "uses",
+       "source": {
+        "$ref": "AAAAAAGC00000019="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000083=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "uses",
+       "source": {
+        "$ref": "AAAAAAGC00000026="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000088=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "I3",
+       "source": {
+        "$ref": "AAAAAAGC00000040="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000093=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "I6",
+       "source": {
+        "$ref": "AAAAAAGC00000047="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000098=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "I7 (TBD)",
+       "source": {
+        "$ref": "AAAAAAGC00000054="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000033="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000103=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000003="
+       },
+       "name": "I8",
+       "source": {
+        "$ref": "AAAAAAGC00000033="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000061="
+       }
+      }
+     ]
+    },
+    {
+     "_type": "UMLPackage",
+     "_id": "AAAAAAGC00000108=",
+     "_parent": {
+      "$ref": "AAAAAAGC00000002="
+     },
+     "name": "D2 Containers",
+     "ownedElements": [
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000110=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Field User",
+       "documentation": "Owner / Farm Manager / Agronomist / Worker",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "actor"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000117=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "App",
+       "documentation": "Flutter",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000124=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Local DB",
+       "documentation": "SQLite (drift or sqflite)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000131=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Backend",
+       "documentation": "FastAPI API + background worker",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000138=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Field Camera",
+       "documentation": "Phone camera is primary (OQ-1). I6",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000145=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "ESP32 Node",
+       "documentation": "I3. HTTP REST POST every 5-15 min (OQ-6)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000152=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "AI Service",
+       "documentation": "image to class + bbox",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000159=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "AI Agent",
+       "documentation": "chat advisor",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000166=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Database",
+       "documentation": "PostgreSQL (ADR-001)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000173=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Object Store",
+       "documentation": "images",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "container"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000180=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Drone image files",
+       "documentation": "I7 (TBD): own GPS source needed (EXIF or telemetry log)",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLComponent",
+       "_id": "AAAAAAGC00000187=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "Map Provider",
+       "documentation": "OpenStreetMap via flutter_map (OQ-7). I8",
+       "isIndirectlyInstantiated": true,
+       "stereotype": "external"
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000194=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "uses",
+       "source": {
+        "$ref": "AAAAAAGC00000110="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000117="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000199=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "reads/writes",
+       "source": {
+        "$ref": "AAAAAAGC00000117="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000124="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000204=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I1",
+       "source": {
+        "$ref": "AAAAAAGC00000117="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000131="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000209=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I2",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000117="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000214=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I9",
+       "source": {
+        "$ref": "AAAAAAGC00000117="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000131="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000219=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I10",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000117="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000224=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I4",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000152="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000229=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I5 (two-way)",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000159="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000234=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "reads/writes",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000166="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000239=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "stores images",
+       "source": {
+        "$ref": "AAAAAAGC00000131="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000173="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000244=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I3",
+       "source": {
+        "$ref": "AAAAAAGC00000145="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000131="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000249=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I6",
+       "source": {
+        "$ref": "AAAAAAGC00000138="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000131="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000254=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I7 (TBD)",
+       "source": {
+        "$ref": "AAAAAAGC00000180="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000117="
+       }
+      },
+      {
+       "_type": "UMLDependency",
+       "_id": "AAAAAAGC00000259=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000108="
+       },
+       "name": "I8",
+       "source": {
+        "$ref": "AAAAAAGC00000117="
+       },
+       "target": {
+        "$ref": "AAAAAAGC00000187="
+       }
+      }
+     ]
+    },
+    {
+     "_type": "UMLPackage",
+     "_id": "AAAAAAGC00000264=",
+     "_parent": {
+      "$ref": "AAAAAAGC00000002="
+     },
+     "name": "D3 ERD",
+     "ownedElements": [
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000266=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "users",
+       "documentation": "حساب المستخدم. لو Supabase اتاخد في ADR-001، الجدول ده بيتبدّل بـ auth.users.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000274=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000276=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "email",
+         "type": "text",
+         "documentation": "",
+         "isUnique": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000278=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "password_hash",
+         "type": "text",
+         "documentation": "hash بطيء وبـ salt. الخوارزمية يحددها الـ Backend owner"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000280=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "full_name",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000282=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "phone",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000284=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "preferred_language",
+         "type": "text",
+         "documentation": "ar أو en (NFR-USE-01) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000286=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "token_version",
+         "type": "int",
+         "documentation": "بيزيد عند logout عشان يبطّل الـ tokens القديمة (FR-SETT-04)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000288=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGD00000005=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "password_reset_token_hash",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGD00000006=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000266="
+         },
+         "name": "password_reset_expires_at",
+         "type": "timestamptz",
+         "documentation": "(nullable)"
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000293=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "farms",
+       "documentation": "مزرعة. الوحدة الأساسية لعزل البيانات (FR-FRM-03).",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000301=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000293="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000303=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000293="
+         },
+         "name": "name",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000305=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000293="
+         },
+         "name": "location_label",
+         "type": "text",
+         "documentation": "وصف نصي للمكان (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000307=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000293="
+         },
+         "name": "created_by",
+         "type": "uuid",
+         "documentation": "users.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000309=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000293="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000314=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "farm_members",
+       "documentation": "عضوية المستخدم في المزرعة ودوره فيها. المفتاح الأساسي مركّب (farm_id, user_id).",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000322=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000314="
+         },
+         "name": "farm_id",
+         "type": "uuid",
+         "documentation": "farms.id",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000324=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000314="
+         },
+         "name": "user_id",
+         "type": "uuid",
+         "documentation": "users.id",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000326=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000314="
+         },
+         "name": "role",
+         "type": "text",
+         "documentation": "owner | farm_manager | agronomist | worker"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000328=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000314="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000333=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "fields",
+       "documentation": "قطعة أرض (parcel) جوه مزرعة.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000341=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000343=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "farm_id",
+         "type": "uuid",
+         "documentation": "farms.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000345=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "name",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000347=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "crop",
+         "type": "text",
+         "documentation": "نص حر. الـ taxonomy لسه TBD (OQ-4) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000349=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "area_ha",
+         "type": "real",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000351=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "boundary",
+         "type": "jsonb",
+         "documentation": "GeoJSON Polygon لرسم الحدود (FR-MAP-01). من غير PostGIS في v1 (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000353=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000333="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000358=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "missions",
+       "documentation": "مهمة فحص. مفيش أي حقل بيتحكم في طيران درون (FR-MSN-04).",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000366=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000368=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "farm_id",
+         "type": "uuid",
+         "documentation": "farms.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000370=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "field_id",
+         "type": "uuid",
+         "documentation": "fields.id. null = المزرعة كلها أو إحداثيات (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000372=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "title",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000374=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "description",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000376=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "target_area",
+         "type": "jsonb",
+         "documentation": "GeoJSON Point أو Polygon لإحداثيات أو sub-area (FR-MSN-01) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000378=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "status",
+         "type": "text",
+         "documentation": "pending | in_progress | completed (FR-MSN-03)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000380=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "assigned_to",
+         "type": "uuid",
+         "documentation": "users.id (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000382=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "created_by",
+         "type": "uuid",
+         "documentation": "users.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000384=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "due_at",
+         "type": "timestamptz",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000386=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000388=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000358="
+         },
+         "name": "completed_at",
+         "type": "timestamptz",
+         "documentation": "(nullable)"
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000393=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "mission_tasks",
+       "documentation": "عناصر الـ checklist جوه الـ mission.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000401=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000403=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "mission_id",
+         "type": "uuid",
+         "documentation": "missions.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000405=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "title",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000407=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "position",
+         "type": "int",
+         "documentation": "ترتيب العرض"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000409=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "is_done",
+         "type": "bool",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000411=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "done_by",
+         "type": "uuid",
+         "documentation": "users.id (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000413=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000393="
+         },
+         "name": "done_at",
+         "type": "timestamptz",
+         "documentation": "(nullable)"
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000418=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "detections",
+       "documentation": "سجل فحص واحد = صورة واحدة + نتيجتها. الجدول المركزي في النظام.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000426=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000428=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "client_uuid",
+         "type": "uuid",
+         "documentation": "بيتولد في الـ App. unique index = idempotency (NFR-REL-02)",
+         "isUnique": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000430=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "field_id",
+         "type": "uuid",
+         "documentation": "fields.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000432=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "mission_id",
+         "type": "uuid",
+         "documentation": "missions.id (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000434=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "submitted_by",
+         "type": "uuid",
+         "documentation": "users.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000436=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "source",
+         "type": "text",
+         "documentation": "phone | drone_file. قيم الكاميرا تتضاف بعد OQ-1"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000438=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "image_key",
+         "type": "text",
+         "documentation": "مفتاح الصورة في Object Store، مشتق من client_uuid"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000440=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "captured_at",
+         "type": "timestamptz",
+         "documentation": "وقت الالتقاط (مش الرفع)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000442=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "lat",
+         "type": "double",
+         "documentation": "nullable (FR-CAM-02) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000444=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "lon",
+         "type": "double",
+         "documentation": "nullable (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000446=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "status",
+         "type": "text",
+         "documentation": "processing | completed | failed. الحالتين pending_upload و uploading في الـ App بس"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000448=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "disease_label",
+         "type": "text",
+         "documentation": "أعلى prediction. للفلترة والـ analytics (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000450=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "confidence",
+         "type": "real",
+         "documentation": "confidence لأعلى prediction (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000452=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "predictions",
+         "type": "jsonb",
+         "documentation": "[{label, confidence, bbox}]. الافتراضي []"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000454=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "model_version",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000456=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "failure_code",
+         "type": "text",
+         "documentation": "INFERENCE_FAILED أو غيره (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000458=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": "وقت وصول الطلب للـ Backend"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000460=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "completed_at",
+         "type": "timestamptz",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGD00000004=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000418="
+         },
+         "name": "disclaimer",
+         "type": "text",
+         "documentation": "(nullable) standard advisory text, set when status = completed"
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000465=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "detection_reviews",
+       "documentation": "تأكيد أو تصحيح التشخيص من Owner أو Agronomist. صف واحد لكل detection.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000473=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000475=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "detection_id",
+         "type": "uuid",
+         "documentation": "detections.id",
+         "isUnique": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000477=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "reviewer_id",
+         "type": "uuid",
+         "documentation": "users.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000479=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "verdict",
+         "type": "text",
+         "documentation": "confirmed | corrected"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000481=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "corrected_label",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000483=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "note",
+         "type": "text",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000485=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000465="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000490=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "sensor_nodes",
+       "documentation": "ESP32 Node مسجّل على field.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000498=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000500=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "field_id",
+         "type": "uuid",
+         "documentation": "fields.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000502=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "name",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000504=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "node_key_hash",
+         "type": "text",
+         "documentation": "hash لمفتاح الـ node (بيستخدمه في header الـ telemetry). المفتاح نفسه مش بيتخزّن"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000506=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "is_active",
+         "type": "bool",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000508=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "last_seen_at",
+         "type": "timestamptz",
+         "documentation": "آخر إرسال. منه بتتحسب حالة online/offline (العتبة TBD) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000510=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "last_battery_v",
+         "type": "real",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000512=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000490="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000517=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "sensor_readings",
+       "documentation": "قراءة واحدة من node. الـ core الثلاثة nullable لأن الـ sensor ممكن يفشل في قراءة واحدة. الـ unique مركّب على (node_id, recorded_at).",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000525=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "id",
+         "type": "bigint",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000527=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "node_id",
+         "type": "uuid",
+         "documentation": "sensor_nodes.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000529=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "recorded_at",
+         "type": "timestamptz",
+         "documentation": "الـ unique مركّب: UNIQUE (node_id, recorded_at)، مش على recorded_at لوحده. لو الـ node مبعتش وقت، الـ Backend بيستخدم received_at"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000531=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "received_at",
+         "type": "timestamptz",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000533=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "temperature_c",
+         "type": "real",
+         "documentation": "DHT22 (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000535=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "humidity_pct",
+         "type": "real",
+         "documentation": "DHT22 (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000537=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "soil_moisture_pct",
+         "type": "real",
+         "documentation": "capacitive probe. الـ calibration على الـ Embedded (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000539=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "battery_v",
+         "type": "real",
+         "documentation": "اختياري (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000541=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "leaf_wetness",
+         "type": "real",
+         "documentation": "اختياري (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000543=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000517="
+         },
+         "name": "soil_temp_c",
+         "type": "real",
+         "documentation": "DS18B20، اختياري (nullable)"
+        }
+       ]
+      },
+      {
+       "_type": "UMLClass",
+       "_id": "AAAAAAGC00000548=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "chat_messages",
+       "documentation": "رسائل الـ chat مع الـ AI Agent. الـ conversation_id بيجمّع الرسائل من غير جدول منفصل.",
+       "stereotype": "table",
+       "attributes": [
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000556=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "id",
+         "type": "uuid",
+         "documentation": "",
+         "isID": true
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000558=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "farm_id",
+         "type": "uuid",
+         "documentation": "farms.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000560=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "user_id",
+         "type": "uuid",
+         "documentation": "users.id"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000562=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "conversation_id",
+         "type": "uuid",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000564=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "role",
+         "type": "text",
+         "documentation": "user | assistant"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000566=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "content",
+         "type": "text",
+         "documentation": ""
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000568=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "disclaimer",
+         "type": "text",
+         "documentation": "إجباري لو role = assistant (FR-AGT-05) (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000570=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "confidence",
+         "type": "real",
+         "documentation": "(nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000572=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "sources",
+         "type": "jsonb",
+         "documentation": "[{title, reference}] (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000574=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "detection_id",
+         "type": "uuid",
+         "documentation": "detections.id (nullable)"
+        },
+        {
+         "_type": "UMLAttribute",
+         "_id": "AAAAAAGC00000576=",
+         "_parent": {
+          "$ref": "AAAAAAGC00000548="
+         },
+         "name": "created_at",
+         "type": "timestamptz",
+         "documentation": ""
+        }
+       ]
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000581=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "has",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000582=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000581="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000266="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000583=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000581="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000314="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000594=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "has",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000595=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000594="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000293="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000596=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000594="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000314="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000607=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "contains",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000608=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000607="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000293="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000609=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000607="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000333="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000620=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "plans",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000621=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000620="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000293="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000622=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000620="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000358="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000633=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "has",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000634=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000633="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000358="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000635=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000633="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000393="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000646=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "collects",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000647=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000646="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000358="
+        },
+        "multiplicity": "0..1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000648=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000646="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000418="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000659=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "has",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000660=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000659="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000333="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000661=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000659="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000418="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000672=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "has",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000673=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000672="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000333="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000674=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000672="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000490="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000685=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "sends",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000686=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000685="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000490="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000687=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000685="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000517="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000698=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "reviewed_by",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000699=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000698="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000418="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000700=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000698="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000465="
+        },
+        "multiplicity": "0..1"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000711=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "writes",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000712=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000711="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000266="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000713=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000711="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000548="
+        },
+        "multiplicity": "0..*"
+       }
+      },
+      {
+       "_type": "UMLAssociation",
+       "_id": "AAAAAAGC00000724=",
+       "_parent": {
+        "$ref": "AAAAAAGC00000264="
+       },
+       "name": "scopes",
+       "end1": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000725=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000724="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000293="
+        },
+        "multiplicity": "1"
+       },
+       "end2": {
+        "_type": "UMLAssociationEnd",
+        "_id": "AAAAAAGC00000726=",
+        "_parent": {
+         "$ref": "AAAAAAGC00000724="
+        },
+        "reference": {
+         "$ref": "AAAAAAGC00000548="
+        },
+        "multiplicity": "0..*"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

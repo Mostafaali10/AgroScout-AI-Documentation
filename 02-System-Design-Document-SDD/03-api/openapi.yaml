@@ -1,0 +1,2363 @@
+openapi: 3.0.3
+info:
+  title: AgroScout AI Backend API
+  version: 0.3.0
+  description: 'Draft. Source of truth: PRD. Status Draft, Owner Backend. TBDs from the PRD stay TBD: they are marked with `# TBD-...` comments and in the TBD section of each document, not with an x-status extension (no endpoint is TBD today).
+    Decision of 2026-12-01 (OQ-5): the Backend is FastAPI, and this file is the contract FastAPI is expected to implement.
+    Going forward FastAPI should generate this file from code. Any difference between the generated file and this one is
+    a contract change and goes through the consumers first. The detections upload (I1) follows ADR-001 (Proposed).
+    The telemetry endpoint (I3) follows ADR-006 (Proposed): periodic HTTP REST POST, no MQTT.
+    Decision of 2026-12-02 (PRD alignment round): POST /auth/email-verification/resend, GET /farms/active and PUT /farms/active
+    are added; POST /farms carries the check-before-resubmit rule; POST /farms/{farm_id}/members is a direct add with no
+    invitation and no acceptance step.'
+servers:
+- url: https://TBD.example.com/api/v1
+  description: Host TBD (deployment.md)
+security:
+- BearerAuth: []
+tags:
+- name: Auth
+- name: Farms
+- name: Fields
+- name: Missions
+- name: Detections
+- name: History
+- name: Sensors
+- name: Analytics
+- name: Chat
+- name: Reports
+- name: System
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Create an account
+      x-roles: public
+      x-prd: FR-SETT-01
+      x-integration: I9
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '409':
+          description: Email already registered (EMAIL_ALREADY_REGISTERED).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422': &id001
+          $ref: '#/components/responses/ValidationError'
+      security: []
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Log in
+      x-roles: public
+      x-prd: FR-SETT-01
+      x-integration: I9
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '401':
+          description: Wrong email or password (INVALID_CREDENTIALS). Not a token problem, so the App must not
+            attempt a refresh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422': *id001
+      security: []
+  /auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Get a new access token
+      x-roles: public
+      x-prd: FR-SETT-04
+      x-integration: I9
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - refresh_token
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '401': &id002
+          $ref: '#/components/responses/Unauthenticated'
+        '422': *id001
+      security: []
+  /auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Log out and invalidate tokens
+      x-roles: authenticated
+      x-prd: FR-SETT-04
+      x-integration: I9
+      operationId: logout
+      responses:
+        '204':
+          description: Logged out
+        '401': *id002
+  /auth/password-reset/request:
+    post:
+      tags:
+      - Auth
+      summary: Start a password reset (always 202)
+      x-roles: public
+      x-prd: '— (decision 2026-12-02: not in the PRD)'
+      x-integration: I9
+      description: Returns 202 whether or not the email exists, so it cannot be used to discover accounts. If the
+        account exists the Backend emails a single-use token and stores only its hash (users.password_reset_token_hash,
+        users.password_reset_expires_at). A new request overwrites any earlier token. No body in the response.
+      operationId: requestPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '202':
+          description: Accepted. Identical for an unknown email.
+        '422': *id001
+      security: []
+  /auth/password-reset/confirm:
+    post:
+      tags:
+      - Auth
+      summary: Set a new password with a reset token
+      x-roles: public
+      x-prd: '— (decision 2026-12-02: not in the PRD)'
+      x-integration: I9
+      description: On success the password changes, the reset fields are cleared and users.token_version is
+        incremented, so every refresh token issued before the reset stops working.
+      operationId: confirmPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+      responses:
+        '204':
+          description: Password changed.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422': *id001
+      security: []
+  /auth/email-verification/resend:
+    post:
+      tags:
+      - Auth
+      summary: Send the verification reminder again
+      x-roles: authenticated
+      x-prd: FR-AUTH-05
+      x-integration: I9
+      description: Sends a single-use verification link to the account email. Always 202, whether or not the address
+        is already verified, so it cannot be used to discover account state. Verification is never a gate - login
+        and every other operation work the same before and after it, and the App shows a non-blocking banner and
+        never blocks the session (FR-AUTH-05). The token is stored hashed with an expiry, like the reset token.
+        Rate limit TBD (suggested, same as the reset request).
+      operationId: resendEmailVerification
+      responses:
+        '202':
+          description: Accepted. Identical for an already verified address.
+        '401': *id002
+  /me:
+    get:
+      tags:
+      - Auth
+      summary: Current profile
+      x-roles: authenticated
+      x-prd: FR-SETT-01
+      x-integration: I9
+      operationId: getMe
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401': *id002
+    patch:
+      tags:
+      - Auth
+      summary: Update profile
+      x-roles: authenticated
+      x-prd: FR-SETT-01/02
+      x-integration: I9
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401': *id002
+        '422': *id001
+  /farms:
+    get:
+      tags:
+      - Farms
+      summary: List my farms
+      x-roles: authenticated
+      x-prd: FR-FRM-01, FR-FRM-04
+      x-integration: I9
+      description: Only the farms the user is a member of. An empty `items` list is the defined "no farm yet"
+        state - a new account starts there - and it is what the App keys the empty screen off (FR-FRM-05). The
+        active farm itself is GET /farms/active, not a flag on this list.
+      operationId: listFarms
+      responses:
+        '200':
+          description: Farms
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Farm'
+        '401': *id002
+    post:
+      tags:
+      - Farms
+      summary: Create a farm (creator becomes owner)
+      x-roles: authenticated
+      x-prd: FR-FRM-01
+      x-integration: I9
+      description: Identity only, no farm membership check (the farm does not exist yet). One transaction inserts
+        the farm with created_by = the token user and inserts farm_members(farm_id, user_id, role = 'owner'). The role
+        is set by the Backend and is not part of FarmCreate. There is no idempotency key, so a blind retry after a
+        timeout can create a second farm. The App therefore never retries this call on its own (FR-FRM-06). After an
+        ambiguous network failure it re-reads GET /farms and only resubmits when the farm is not in the list. The
+        check-before-resubmit steps are in 06-cross-cutting/errors.md and 06-cross-cutting/auth-and-roles.md.
+      operationId: createFarm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FarmCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Farm'
+        '401': *id002
+        '422': *id001
+  /farms/{farm_id}:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Farms
+      summary: Get a farm
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-FRM-01
+      x-integration: I9
+      operationId: getFarm
+      responses:
+        '200':
+          description: Farm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Farm'
+        '401': *id002
+        '403': &id003
+          $ref: '#/components/responses/Forbidden'
+        '404': &id004
+          $ref: '#/components/responses/NotFound'
+        '422': *id001
+    patch:
+      tags:
+      - Farms
+      summary: Update a farm
+      x-roles: owner, farm_manager
+      x-prd: FR-FRM-01
+      x-integration: I9
+      operationId: updateFarm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FarmCreate'
+      responses:
+        '200':
+          description: Farm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Farm'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+    delete:
+      tags:
+      - Farms
+      summary: Delete a farm
+      x-roles: owner, farm_manager
+      x-prd: FR-FRM-01
+      x-integration: I9
+      operationId: deleteFarm
+      responses:
+        '204':
+          description: Deleted
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/active:
+    get:
+      tags:
+      - Farms
+      summary: Get the active farm
+      x-roles: authenticated
+      x-prd: FR-FRM-04, FR-AUTH-08
+      x-integration: I9
+      description: The farm the user is currently working in. The Backend is the source of truth
+        (users.active_farm_id), so the selection is the same on every device and survives a reinstall or a token
+        refresh. 404 NO_ACTIVE_FARM is the "no farm yet" state - the user is a member of no farm - and it always
+        comes with GET /farms returning an empty items list. A user who is a member of exactly one farm gets it back
+        without ever calling PUT. This is also what the App reads at launch, before it has any local state
+        (FR-AUTH-08). The cached farm and fields are shown from Local DB first, then reconciled with this.
+      operationId: getActiveFarm
+      responses:
+        '200':
+          description: Active farm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Farm'
+        '401': *id002
+        '404':
+          description: NO_ACTIVE_FARM. The user is not a member of any farm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Farms
+      summary: Switch the active farm
+      x-roles: authenticated
+      x-prd: FR-FRM-04
+      x-integration: I9
+      description: Idempotent - sending the same farm_id twice leaves the same state. Sets users.active_farm_id
+        after checking membership in that farm. A farm the user is not a member of is 404 (not 403), like every
+        other farm-scoped operation, so the existence of someone else's farm does not leak. Switching never moves,
+        rewrites or deletes local data. The App keeps each farm's cached rows apart and the upload queue is scoped
+        to the user, not to the farm (FR-AUTH-08).
+      operationId: setActiveFarm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - farm_id
+              properties:
+                farm_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Active farm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Farm'
+        '401': *id002
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/members:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Farms
+      summary: List members
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: §4 F19
+      x-integration: I9
+      operationId: listMembers
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Member'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    post:
+      tags:
+      - Farms
+      summary: Add a member by email
+      x-roles: owner
+      x-prd: §4 F19, FR-FRM-05
+      x-integration: I9
+      description: Direct add by the Owner (FR-FRM-05). The Owner types the email, picks the farm role, and the
+        membership exists immediately - there is no invitation, no acceptance step, no join code and no pending
+        state anywhere in the system. If the email belongs to no account the response is 404 (the App offers the
+        register screen); an existing membership is 409 CONFLICT. The role is a farm role, not an account role.
+      operationId: addMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - role
+              properties:
+                email:
+                  type: string
+                  format: email
+                role:
+                  $ref: '#/components/schemas/Role'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/members/{user_id}:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    - $ref: '#/components/parameters/user_id'
+    patch:
+      tags:
+      - Farms
+      summary: Change a member role
+      x-roles: owner
+      x-prd: §4 F19
+      x-integration: I9
+      operationId: updateMemberRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - role
+              properties:
+                role:
+                  $ref: '#/components/schemas/Role'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+    delete:
+      tags:
+      - Farms
+      summary: Remove a member
+      x-roles: owner
+      x-prd: §4 F19
+      x-integration: I9
+      operationId: removeMember
+      responses:
+        '204':
+          description: Removed
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/{farm_id}/fields:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Fields
+      summary: List fields of a farm
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-FRM-02
+      x-integration: I9
+      operationId: listFields
+      responses:
+        '200':
+          description: Fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FieldObj'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    post:
+      tags:
+      - Fields
+      summary: Create a field
+      x-roles: owner, farm_manager
+      x-prd: FR-FRM-02
+      x-integration: I9
+      operationId: createField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldObj'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /fields/{field_id}:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    get:
+      tags:
+      - Fields
+      summary: Get a field
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-FRM-02
+      x-integration: I9
+      operationId: getField
+      responses:
+        '200':
+          description: Field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldObj'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    patch:
+      tags:
+      - Fields
+      summary: Update a field
+      x-roles: owner, farm_manager
+      x-prd: FR-FRM-02
+      x-integration: I9
+      operationId: updateField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldCreate'
+      responses:
+        '200':
+          description: Field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldObj'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+    delete:
+      tags:
+      - Fields
+      summary: Delete a field
+      x-roles: owner, farm_manager
+      x-prd: FR-FRM-02
+      x-integration: I9
+      operationId: deleteField
+      responses:
+        '204':
+          description: Deleted
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/{farm_id}/missions:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Missions
+      summary: List missions
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MSN-03
+      x-integration: I9
+      operationId: listMissions
+      parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/MissionStatus'
+      - name: field_id
+        in: query
+        schema: &id005
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Missions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Mission'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    post:
+      tags:
+      - Missions
+      summary: Create a mission with a checklist
+      x-roles: owner, farm_manager, agronomist
+      x-prd: FR-MSN-01/02
+      x-integration: I9
+      operationId: createMission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /missions/{mission_id}:
+    parameters:
+    - $ref: '#/components/parameters/mission_id'
+    get:
+      tags:
+      - Missions
+      summary: Get a mission with its tasks
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MSN-02/03
+      x-integration: I9
+      operationId: getMission
+      responses:
+        '200':
+          description: Mission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    patch:
+      tags:
+      - Missions
+      summary: Update a mission or move its status (pending, in_progress, completed)
+      x-roles: owner, farm_manager, agronomist, worker (status); owner, farm_manager, agronomist (other fields)
+      x-prd: FR-MSN-03
+      x-integration: I9
+      operationId: updateMission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionUpdate'
+      responses:
+        '200':
+          description: Mission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /missions/{mission_id}/tasks:
+    parameters:
+    - $ref: '#/components/parameters/mission_id'
+    post:
+      tags:
+      - Missions
+      summary: Add a checklist task
+      x-roles: owner, farm_manager, agronomist
+      x-prd: FR-MSN-02
+      x-integration: I9
+      operationId: addMissionTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              properties:
+                title:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionTask'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /missions/{mission_id}/tasks/{task_id}:
+    parameters:
+    - $ref: '#/components/parameters/mission_id'
+    - $ref: '#/components/parameters/task_id'
+    patch:
+      tags:
+      - Missions
+      summary: Check or uncheck a task
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MSN-02
+      x-integration: I9
+      operationId: updateMissionTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - is_done
+              properties:
+                is_done:
+                  type: boolean
+      responses:
+        '200':
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionTask'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /fields/{field_id}/detections:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    post:
+      tags:
+      - Detections
+      summary: Upload an image with GPS (idempotent by client_uuid)
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-CAM-01..03, FR-SYNC-03/04, NFR-REL-02
+      x-integration: I1
+      operationId: uploadDetection
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - image
+              - client_uuid
+              - captured_at
+              - source
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: 'JPEG. Max size and other formats: TBD.'
+                client_uuid:
+                  type: string
+                  format: uuid
+                  description: Generated by the App at capture time. Reused on every retry (NFR-REL-02).
+                captured_at:
+                  type: string
+                  format: date-time
+                  description: Capture time, not upload time.
+                lat:
+                  type: number
+                  format: double
+                  minimum: -90
+                  maximum: 90
+                  description: Optional (FR-CAM-02).
+                lon:
+                  type: number
+                  format: double
+                  minimum: -180
+                  maximum: 180
+                source:
+                  $ref: '#/components/schemas/DetectionSource'
+                mission_id: *id005
+      responses:
+        '202':
+          description: New record, or a failed record re-queued. status = processing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detection'
+        '200':
+          description: client_uuid already exists (processing or completed). Existing record returned, no duplicate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detection'
+        '409':
+          description: client_uuid already used for a different field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Image too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /detections/{detection_id}:
+    parameters:
+    - $ref: '#/components/parameters/detection_id'
+    get:
+      tags:
+      - Detections
+      summary: Get status and result of one detection
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MON-04, FR-SYNC-03, CAP-AI-04
+      x-integration: I2
+      operationId: getDetection
+      responses:
+        '200':
+          description: Detection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detection'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /detections/{detection_id}/image:
+    parameters:
+    - $ref: '#/components/parameters/detection_id'
+    get:
+      tags:
+      - Detections
+      summary: Download the stored image
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-HIST-01
+      x-integration: I2
+      operationId: getDetectionImage
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /detections/{detection_id}/review:
+    parameters:
+    - $ref: '#/components/parameters/detection_id'
+    put:
+      tags:
+      - Detections
+      summary: Confirm or correct the AI diagnosis
+      x-roles: owner, agronomist
+      x-prd: §4 F4 (Proposed)
+      x-integration: I9
+      operationId: reviewDetection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '200':
+          description: Review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/detections:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - History
+      summary: 'History: list detections with filters'
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-HIST-01..03
+      x-integration: I2
+      operationId: listDetections
+      parameters:
+      - name: field_id
+        in: query
+        schema: *id005
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/DetectionStatus'
+      - name: disease_label
+        in: query
+        schema:
+          type: string
+      - name: from
+        in: query
+        schema: &id006
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema: *id006
+      - name: min_confidence
+        in: query
+        schema:
+          type: number
+          minimum: 0
+          maximum: 1
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Detection'
+                  next_cursor:
+                    type: string
+                    nullable: true
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/map-markers:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Detections
+      summary: Geotagged detections for the Farm Map
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MAP-02/03
+      x-integration: I2
+      operationId: getMapMarkers
+      parameters:
+      - name: field_id
+        in: query
+        schema: *id005
+      responses:
+        '200':
+          description: Markers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MapMarker'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/{farm_id}/dashboard:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Detections
+      summary: Dashboard summary
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-DASH-01..03
+      x-integration: I2
+      operationId: getDashboard
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /fields/{field_id}/sensor-nodes:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    get:
+      tags:
+      - Sensors
+      summary: List ESP32 Nodes of a field with status
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MON-02
+      x-integration: I9
+      operationId: listSensorNodes
+      responses:
+        '200':
+          description: Nodes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SensorNode'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+    post:
+      tags:
+      - Sensors
+      summary: Register an ESP32 Node (returns its key once)
+      x-roles: owner, farm_manager
+      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-integration: I9
+      operationId: createSensorNode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorNodeCreated'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /fields/{field_id}/sensor-nodes/{node_id}:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    - $ref: '#/components/parameters/node_id'
+    patch:
+      tags:
+      - Sensors
+      summary: Rename a node or deactivate it
+      x-roles: owner, farm_manager
+      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-integration: I9
+      description: is_active = false stops the node key from being accepted on POST /telemetry without touching the
+        readings already stored.
+      operationId: updateSensorNode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorNodeUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorNode'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+    delete:
+      tags:
+      - Sensors
+      summary: Revoke a node (soft delete)
+      x-roles: owner, farm_manager
+      x-prd: §4 F17 (Proposed), CAP-IOT-01
+      x-integration: I9
+      description: Sets is_active = false and keeps every reading. The row is not deleted because sensor_readings
+        references it and FR-HIST/FR-REP still need the history. Re-pairing the same physical node creates a new node
+        row with a new key.
+      operationId: deleteSensorNode
+      responses:
+        '204':
+          description: Revoked
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /fields/{field_id}/sensor-readings:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    get:
+      tags:
+      - Sensors
+      summary: Sensor readings history
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MON-01, FR-HIST-01
+      x-integration: I2
+      operationId: listSensorReadings
+      parameters:
+      - name: node_id
+        in: query
+        schema: *id005
+      - name: from
+        in: query
+        schema: *id006
+      - name: to
+        in: query
+        schema: *id006
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: Readings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SensorReading'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /fields/{field_id}/sensor-readings/latest:
+    parameters:
+    - $ref: '#/components/parameters/field_id'
+    get:
+      tags:
+      - Sensors
+      summary: Latest reading per node
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-MON-01, FR-DASH-03
+      x-integration: I2
+      description: The App reads sensor data from the Backend by polling. The live monitoring screen calls this every
+        10 to 15 seconds (ADR-006). No websockets.
+      operationId: latestSensorReadings
+      responses:
+        '200':
+          description: Latest
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SensorReading'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  # TBD-RISK-01 (sensor-derived risk ratio, PRD OQ-03): the Backend will derive a risk ratio from the periodic
+  # readings alone (for example high humidity indicating fungal risk). The formula, the thresholds, the calibration
+  # per soil type and whether it is per-crop are NOT designed yet (owner: Mostafa, researching the agronomic basis).
+  # No path, schema or field is committed here; this comment only marks where it will land.
+  /telemetry:
+    post:
+      tags:
+      - Sensors
+      summary: ESP32 Node posts readings (periodic HTTP REST POST)
+      operationId: postTelemetry
+      x-integration: I3
+      x-roles: node
+      x-prd: CAP-IOT-01/02/05
+      description: 'Decision of 2026-12-01 (OQ-3, OQ-6, ADR-006). The ESP32 Node reports periodically, roughly every 5
+        to 15 minutes, over plain HTTP REST POST, and deep-sleeps between reports. No MQTT, no broker, no persistent
+        connection. The Backend stores each reading as its own record in sensor_readings. Sensors are independent of
+        image analysis: a reading is never bound to a detection or to an AI result, and the two streams are never
+        live-synchronised. If a node has no clock, recorded_at is omitted and the receive time is used.'
+      security:
+      - NodeKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryBatch'
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stored:
+                    type: integer
+                  duplicates:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /farms/{farm_id}/analytics/trends:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Analytics
+      summary: Detections per day or week
+      x-roles: owner, farm_manager, agronomist, worker (read only)
+      x-prd: FR-ANL-01, FR-ANL-04
+      x-integration: I9
+      operationId: analyticsTrends
+      parameters:
+      - name: granularity
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+      - name: field_id
+        in: query
+        schema: *id005
+      - name: from
+        in: query
+        schema: *id006
+      - name: to
+        in: query
+        schema: *id006
+      responses:
+        '200':
+          description: Trends
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trends'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/analytics/pathogens:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Analytics
+      summary: Most frequent diseases
+      x-roles: owner, farm_manager, agronomist, worker (read only)
+      x-prd: FR-ANL-02, FR-ANL-04
+      x-integration: I9
+      operationId: analyticsPathogens
+      parameters:
+      - name: field_id
+        in: query
+        schema: *id005
+      - name: from
+        in: query
+        schema: *id006
+      - name: to
+        in: query
+        schema: *id006
+      responses:
+        '200':
+          description: Pathogens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pathogens'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/analytics/hotspots:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Analytics
+      summary: Recurring problem areas (grouped per field in v1)
+      x-roles: owner, farm_manager, agronomist, worker (read only)
+      x-prd: FR-ANL-03, FR-ANL-04
+      x-integration: I9
+      operationId: analyticsHotspots
+      parameters:
+      - name: field_id
+        in: query
+        schema: *id005
+      - name: from
+        in: query
+        schema: *id006
+      - name: to
+        in: query
+        schema: *id006
+      responses:
+        '200':
+          description: Hotspots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotspots'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/chat/conversations:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    get:
+      tags:
+      - Chat
+      summary: List my conversations with the AI Agent in this farm
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-AGT-04
+      x-integration: I9
+      description: Returns the current user's own conversations only (chat_messages.user_id = the token user). A
+        colleague's chat with the Agent is not listed. Most recent first.
+      operationId: listChatConversations
+      responses:
+        '200':
+          description: Conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatConversation'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/{farm_id}/chat/messages:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    post:
+      tags:
+      - Chat
+      summary: Ask the AI Agent. The reply always carries a disclaimer.
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-AGT-01..05, NFR-SAFE-01/02
+      x-integration: I9 (calls I5 internally)
+      operationId: sendChatMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Reply
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatReply'
+        '503':
+          description: AI Agent unavailable (AGENT_UNAVAILABLE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /farms/{farm_id}/chat/conversations/{conversation_id}/messages:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    - $ref: '#/components/parameters/conversation_id'
+    get:
+      tags:
+      - Chat
+      summary: Conversation history
+      x-roles: owner, farm_manager, agronomist, worker
+      x-prd: FR-AGT-04
+      x-integration: I9
+      operationId: listChatMessages
+      responses:
+        '200':
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatMessage'
+        '401': *id002
+        '403': *id003
+        '404': *id004
+  /farms/{farm_id}/reports:
+    parameters:
+    - $ref: '#/components/parameters/farm_id'
+    post:
+      tags:
+      - Reports
+      summary: Generate a PDF inspection report
+      x-roles: owner, farm_manager, agronomist
+      x-prd: FR-REP-01..05
+      x-integration: I10
+      operationId: createReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '200':
+          description: PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '422': *id001
+  /health:
+    get:
+      tags:
+      - System
+      summary: Liveness check
+      x-roles: public
+      operationId: health
+      security: []
+      x-integration: deployment
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    NodeKey:
+      type: apiKey
+      in: header
+      name: X-Node-Key
+  parameters:
+    farm_id:
+      name: farm_id
+      in: path
+      required: true
+      schema: *id005
+      description: farm id
+    field_id:
+      name: field_id
+      in: path
+      required: true
+      schema: *id005
+      description: field id
+    mission_id:
+      name: mission_id
+      in: path
+      required: true
+      schema: *id005
+      description: mission id
+    task_id:
+      name: task_id
+      in: path
+      required: true
+      schema: *id005
+      description: task id
+    detection_id:
+      name: detection_id
+      in: path
+      required: true
+      schema: *id005
+      description: detection id
+    user_id:
+      name: user_id
+      in: path
+      required: true
+      schema: *id005
+      description: user id
+    conversation_id:
+      name: conversation_id
+      in: path
+      required: true
+      schema: *id005
+      description: conversation id
+    node_id:
+      name: node_id
+      in: path
+      required: true
+      schema: *id005
+      description: sensor node id
+  responses:
+    Unauthenticated:
+      description: Missing or invalid token (UNAUTHENTICATED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Role not allowed (FORBIDDEN).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found, or not a member of that farm (NOT_FOUND).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Validation error (VALIDATION_ERROR).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Malformed body, or an expired/used reset token (BAD_REQUEST / RESET_TOKEN_INVALID).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - request_id
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  issue:
+                    type: string
+            request_id:
+              type: string
+    Role:
+      type: string
+      enum:
+      - owner
+      - farm_manager
+      - agronomist
+      - worker
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      - full_name
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        full_name:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    AuthTokens:
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      - token_type
+      - expires_in
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          description: Seconds. Value TBD (Backend owner).
+    UserProfile:
+      type: object
+      properties:
+        id: *id005
+        email:
+          type: string
+          format: email
+        email_verified:
+          type: boolean
+          description: True once the address is verified. Drives the non-blocking banner only; no operation is
+            gated on it (FR-AUTH-05).
+        full_name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        preferred_language:
+          type: string
+          enum:
+          - ar
+          - en
+          nullable: true
+    UserProfileUpdate:
+      type: object
+      properties:
+        full_name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        preferred_language:
+          type: string
+          enum:
+          - ar
+          - en
+    FarmCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+        location_label:
+          type: string
+          nullable: true
+    Farm:
+      type: object
+      properties:
+        id: *id005
+        name:
+          type: string
+        location_label:
+          type: string
+          nullable: true
+        my_role:
+          $ref: '#/components/schemas/Role'
+        created_at: *id006
+    Member:
+      type: object
+      properties:
+        user_id: *id005
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+    FieldCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+        crop:
+          type: string
+          nullable: true
+          description: Free text. Taxonomy TBD (OQ-4).
+        area_ha:
+          type: number
+          nullable: true
+        boundary:
+          type: object
+          nullable: true
+          description: GeoJSON Polygon.
+    FieldObj:
+      type: object
+      properties:
+        id: *id005
+        farm_id: *id005
+        name:
+          type: string
+        crop:
+          type: string
+          nullable: true
+        area_ha:
+          type: number
+          nullable: true
+        boundary:
+          type: object
+          nullable: true
+        created_at: *id006
+    MissionStatus:
+      type: string
+      enum:
+      - pending
+      - in_progress
+      - completed
+    MissionTask:
+      type: object
+      properties:
+        id: *id005
+        title:
+          type: string
+        position:
+          type: integer
+        is_done:
+          type: boolean
+        done_by:
+          type: string
+          format: uuid
+          nullable: true
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+    MissionCreate:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        field_id:
+          type: string
+          format: uuid
+          nullable: true
+        target_area:
+          type: object
+          nullable: true
+          description: GeoJSON Point or Polygon.
+        assigned_to:
+          type: string
+          format: uuid
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        tasks:
+          type: array
+          items:
+            type: object
+            required:
+            - title
+            properties:
+              title:
+                type: string
+    MissionUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/MissionStatus'
+        assigned_to:
+          type: string
+          format: uuid
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+    Mission:
+      type: object
+      properties:
+        id: *id005
+        farm_id: *id005
+        field_id:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        target_area:
+          type: object
+          nullable: true
+        status:
+          $ref: '#/components/schemas/MissionStatus'
+        assigned_to:
+          type: string
+          format: uuid
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissionTask'
+        created_at: *id006
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+    DetectionStatus:
+      type: string
+      enum:
+      - processing
+      - completed
+      - failed
+      description: Server-side states. pending_upload and uploading exist only in the App (D8).
+    DetectionSource:
+      type: string
+      enum:
+      - phone
+      - drone_file
+      description: phone is the primary source (OQ-1, resolved 2026-12-01, ADR-008). drone_file is reserved (the drone path and its GPS source are still TBD, OQ-2, I7). ESP32-CAM and Raspberry Pi are out of v1 and would need a new enum value.
+    Prediction:
+      type: object
+      required:
+      - label
+      - confidence
+      properties:
+        label:
+          type: string
+          description: Open string. Taxonomy TBD (OQ-4).
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        bbox:
+          type: array
+          nullable: true
+          minItems: 4
+          maxItems: 4
+          items:
+            type: number
+            minimum: 0
+            maximum: 1
+          description: '[x_min, y_min, x_max, y_max], normalized. Null if the model has no localization (CAP-AI-03).'
+    Review:
+      type: object
+      properties:
+        verdict:
+          type: string
+          enum:
+          - confirmed
+          - corrected
+        corrected_label:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        reviewer_id: *id005
+        created_at: *id006
+    ReviewRequest:
+      type: object
+      required:
+      - verdict
+      properties:
+        verdict:
+          type: string
+          enum:
+          - confirmed
+          - corrected
+        corrected_label:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+    Detection:
+      type: object
+      required:
+      - id
+      - client_uuid
+      - field_id
+      - status
+      - captured_at
+      - source
+      properties:
+        id: *id005
+        client_uuid: *id005
+        field_id: *id005
+        mission_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/DetectionStatus'
+        source:
+          $ref: '#/components/schemas/DetectionSource'
+        image_url:
+          type: string
+        captured_at: *id006
+        lat:
+          type: number
+          nullable: true
+        lon:
+          type: number
+          nullable: true
+        disease_label:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+          nullable: true
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prediction'
+        model_version:
+          type: string
+          nullable: true
+        failure_code:
+          type: string
+          nullable: true
+        disclaimer:
+          type: string
+          nullable: true
+          description: 'Standard advisory text (NFR-SAFE-01, FR-AGT-05). Non-empty once status = completed; null
+            while processing or failed. The diagnosis detail screen shows this value; the App does not keep its own
+            copy of the text.'
+        review:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Review'
+        created_at: *id006
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+    MapMarker:
+      type: object
+      properties:
+        detection_id: *id005
+        field_id: *id005
+        lat:
+          type: number
+        lon:
+          type: number
+        disease_label:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+          nullable: true
+        captured_at: *id006
+    SensorNode:
+      type: object
+      properties:
+        id: *id005
+        field_id: *id005
+        name:
+          type: string
+        is_active:
+          type: boolean
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_battery_v:
+          type: number
+          nullable: true
+        online:
+          type: boolean
+          description: Derived from last_seen_at. Nodes report every 5 to 15 minutes (OQ-6), so the threshold must be longer than 15 minutes. The value is TBD.
+    SensorNodeCreated:
+      allOf:
+      - $ref: '#/components/schemas/SensorNode'
+      - type: object
+        properties:
+          node_key:
+            type: string
+            description: Shown once. Only its hash is stored.
+    SensorReading:
+      type: object
+      properties:
+        node_id: *id005
+        recorded_at: *id006
+        temperature_c:
+          type: number
+          nullable: true
+        humidity_pct:
+          type: number
+          nullable: true
+        soil_moisture_pct:
+          type: number
+          nullable: true
+        battery_v:
+          type: number
+          nullable: true
+        leaf_wetness:
+          type: number
+          nullable: true
+        soil_temp_c:
+          type: number
+          nullable: true
+    TelemetryBatch:
+      type: object
+      required:
+      - schema_version
+      - readings
+      properties:
+        schema_version:
+          type: string
+          example: '1.0'
+        readings:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              recorded_at:
+                type: string
+                format: date-time
+                description: Optional. If the node has no clock, the Backend uses its receive time.
+              temperature_c:
+                type: number
+                nullable: true
+              humidity_pct:
+                type: number
+                nullable: true
+              soil_moisture_pct:
+                type: number
+                nullable: true
+              battery_v:
+                type: number
+                nullable: true
+              leaf_wetness:
+                type: number
+                nullable: true
+              soil_temp_c:
+                type: number
+                nullable: true
+    Dashboard:
+      type: object
+      # TBD-RISK-01: the sensor-derived risk ratio will show here next to latest_readings. No field is committed:
+      # the shape and the scale are still open (see 00-overview/scope-and-drivers.md, TBD-RISK-01).
+      # No farm health percentage and no field health score anywhere in v1 (decision 2026-12-02, PRD F21 not
+      # adopted). The dashboard carries counts and lists, never an aggregate score.
+      properties:
+        farm:
+          $ref: '#/components/schemas/Farm'
+        recent_detections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Detection'
+        latest_readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/SensorReading'
+        open_missions:
+          type: integer
+    Trends:
+      type: object
+      properties:
+        granularity:
+          type: string
+        points:
+          type: array
+          items:
+            type: object
+            properties:
+              period_start: *id006
+              count:
+                type: integer
+    Pathogens:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              disease_label:
+                type: string
+              count:
+                type: integer
+    Hotspots:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              field_id: *id005
+              field_name:
+                type: string
+              count:
+                type: integer
+              last_detected_at: *id006
+              center:
+                type: object
+                properties:
+                  lat:
+                    type: number
+                  lon:
+                    type: number
+    ChatRequest:
+      type: object
+      required:
+      - message
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Omit to start a new conversation.
+        message:
+          type: string
+        detection_id:
+          type: string
+          format: uuid
+          nullable: true
+        language:
+          type: string
+          enum:
+          - ar
+          - en
+    ChatReply:
+      type: object
+      required:
+      - conversation_id
+      - reply
+      - disclaimer
+      properties:
+        conversation_id: *id005
+        reply:
+          type: string
+        disclaimer:
+          type: string
+          minLength: 1
+          description: Mandatory (FR-AGT-05). The Backend adds the standard text if the AI Agent omitted it.
+        confidence:
+          type: number
+          nullable: true
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              reference:
+                type: string
+    ChatMessage:
+      type: object
+      properties:
+        id: *id005
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+        content:
+          type: string
+        disclaimer:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+          nullable: true
+        sources:
+          type: array
+          items:
+            type: object
+        created_at: *id006
+    ReportRequest:
+      type: object
+      required:
+      - include_sensor_data
+      properties:
+        field_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: null = whole farm (FR-REP-04).
+        from: *id006
+        to: *id006
+        include_sensor_data:
+          type: boolean
+
+    PasswordResetRequest:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          format: email
+    PasswordResetConfirm:
+      type: object
+      required:
+      - token
+      - new_password
+      properties:
+        token:
+          type: string
+          description: Single-use token from the email. Stored server-side as a hash only.
+        new_password:
+          type: string
+          format: password
+    ChatConversation:
+      type: object
+      properties:
+        id: *id005
+        title:
+          type: string
+          nullable: true
+          description: Taken from the first user message. Null while the conversation has no user message.
+        last_message_at: *id006
+        message_count:
+          type: integer
+        detection_id:
+          type: string
+          format: uuid
+          nullable: true
+    SensorNodeUpdate:
+      type: object
+      description: Send at least one field. An empty body is a 422.
+      properties:
+        name:
+          type: string
+        is_active:
+          type: boolean
