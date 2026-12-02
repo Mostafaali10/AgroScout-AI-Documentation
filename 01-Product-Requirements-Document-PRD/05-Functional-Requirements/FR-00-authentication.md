@@ -53,12 +53,12 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **API**: `POST /auth/logout`.
 - **Verification**: Log out and assert the refresh token is rejected on the next refresh attempt, the local tokens are gone, and the app shows the authentication entry screen (`AC-05.3`).
 
-### FR-AUTH-05: Non-Blocking Email Verification Notification `[Confirmed]` (Decision: 2026-12-02)
-- **Requirement Statement**: After registration the application shall show a persistent, dismissible notification stating that the email address has not been verified. The notification shall not block navigation, capture, sync, or any other capability, and no requirement in this PRD shall be conditional on verification.
-- **Rationale**: Verification is a courtesy prompt in v1, not a gate; a blocking gate would contradict `FR-AUTH-02`.
+### FR-AUTH-05: Non-Blocking Email Verification `[Confirmed]` (Decision: 2026-12-02)
+- **Requirement Statement**: After registration the application shall show a persistent, dismissible notification stating that the email address has not been verified. The notification shall not block navigation, capture, sync, or any other capability, and no requirement in this PRD shall be conditional on verification. The system shall complete the verification when the user opens the link sent to that address, consuming a single-use token and marking the address verified.
+- **Rationale**: Verification is a courtesy prompt in v1, not a gate; a blocking gate would contradict `FR-AUTH-02`. A link that nothing consumes would leave every address permanently unverified, so the cycle needs the confirming operation as well as the reminder.
 - **Screen**: Application shell notification banner, visible across the authenticated screens until dismissed.
-- **API**: `POST /auth/email-verification/resend` (returns `202` whether or not the address is already verified), and `UserProfile.email_verified`, which the SDD reads from `users.email_verified_at`. The banner is driven by that field alone.
-- **Verification**: Register and assert the banner appears and every module is reachable while it is visible. Verify the address and assert the banner is gone on the next load; resend from the banner and assert `202` and that no capability changes.
+- **API**: `POST /auth/email-verification/resend` (returns `202` whether or not the address is already verified), `POST /auth/email-verification/confirm` (`{token}` -> `UserProfile`; an invalid, expired, or already used token returns `400 VERIFICATION_TOKEN_INVALID`), and `UserProfile.email_verified`, which the SDD reads from `users.email_verified_at`. The banner is driven by that field alone.
+- **Verification**: Register and assert the banner appears and every module is reachable while it is visible. Resend from the banner and assert `202` and that no capability changes. Open the verification link and assert `200` with `email_verified: true` and the banner gone on the next load; reuse the same token and assert `400 VERIFICATION_TOKEN_INVALID` and that the address stays unverified.
 
 ### FR-AUTH-06: Password Reset Request `[Confirmed]` (Decision: 2026-12-02)
 - **Requirement Statement**: The system shall let a user request a password reset link by email, and shall acknowledge the request without revealing whether the address belongs to a registered account.

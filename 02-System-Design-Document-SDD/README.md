@@ -1,5 +1,5 @@
 # AgroScout AI / Growly AI: System Design Document (SDD)
-Status: Draft    Owner: Backend lead (الكل بيراجع)    Version: 0.4    Date: 2026-12-02 (مراجعة الـ SDD: 5 مشاكل + حاجات صغيرة، ثم مطابقة الـ PRD الجديد)
+Status: Draft    Owner: Backend lead (الكل بيراجع)    Version: 0.5    Date: 2026-12-03 (مراجعة الـ SDD: 5 مشاكل + حاجات صغيرة، ثم مطابقة الـ PRD الجديد)
 PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 
 ## إيه ده
@@ -22,7 +22,7 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 
 | كان في الفولدر القديم | بقى هنا |
 | :-- | :-- |
-| `06-API-Architecture/openapi.yaml` (3 عمليات) | `03-api/openapi.yaml` (38 path، 52 operation) |
+| `06-API-Architecture/openapi.yaml` (3 عمليات) | `03-api/openapi.yaml` (39 path، 53 operation) |
 | `06-API-Architecture/api-*.md` | `03-api/conventions.md` + `01-integration/contracts/I9-core-api.md` |
 | `07-Security-Architecture/authentication-authorization.md` (mTLS rover) | `06-cross-cutting/auth-and-roles.md` |
 | `05-Data-Architecture/*` | `02-data/erd.md` + `02-data/data-dictionary.md` |
@@ -79,6 +79,7 @@ PRD refs: كل الـ PRD (`01-Product-Requirements-Document-PRD`)
 | 0.3 | 2026-12-02 | مراجعة كاملة: (1) `POST /farms` بقى transaction بيفحص الهوية بس فمفيش 403 لأول مستخدم، و`x-roles` بقى ليها قاموس؛ (2) اتشال اختصار `Uploading → Completed` من D8؛ (3) اتكتبت مصفوفة التتبع كاملة في `08-traceability/matrix.md`، وعلامات الصح في الـ README بقت مطابقة للواقع؛ (4) اتضافوا password reset، قايمة conversations للشات، `PATCH`/`DELETE` للـ sensor nodes، و`409`/`401` للـ register والـ login؛ (5) الـ disclaimer بقى حقل في `detections`؛ وحاجات صغيرة: `x-status` اتشال، `DetectionSource` اتصلحت، بانرات Superseded على ADR-002/004، ADR-009 للـ AI Agent. |
 
 | 0.4 | 2026-12-02 | مطابقة الـ PRD الجديد: (1) `POST /auth/email-verification/resend` + `users.email_verified_at` (FR-AUTH-05)؛ (2) `GET/PUT /farms/active` + `users.active_farm_id` وحالة `404 NO_ACTIVE_FARM` (FR-FRM-04، FR-FRM-05)؛ (3) قاعدة مفيش retry تلقائي على `POST /farms` والأول قراءة `GET /farms` (FR-FRM-06)؛ (4) قسم دورة حياة الـ session والأربع نقط بتاعة FR-AUTH-08 في `auth-and-roles.md`؛ (5) المصفوفة بقت فيها FR-AUTH-01..08 وFR-FRM-05/06 واتشال FR-SETT-02؛ (6) الفولدر ده بقى هو الـ SDD في الـ repo بدل الـ placeholder. |
+| 0.5 | 2026-12-03 | (1) جولة إزالة المعطّلات: `PUT /detections/{id}/review` و`detection_reviews` اتشالوا (D-13)، تفاصيل التشخيص بترجع `nearby_readings` (D-12)، الـ QR بقى عملية الربط بـ `hardware_id` + `409 NODE_ALREADY_PAIRED` (D-14)، `AssignmentRole` من غير owner (D-15)، والداشبورد بلا priority/severity (D-11). (2) جولة تأكيد الإيميل: `POST /auth/email-verification/confirm` + `400 VERIFICATION_TOKEN_INVALID`، فدورة FR-AUTH-05 اتقفلت (D-16). |
 
 **قاعدة الإصدارات:** رقم `Version` في أول كل ملف = إصدار **الملف نفسه** (بيزيد لما الملف يتغير). رقم الإصدار في الـ README = إصدار **المجموعة**. اللي مش اتغير في 0.3 لسه على 0.1، وده مقصود مش سهو.
 

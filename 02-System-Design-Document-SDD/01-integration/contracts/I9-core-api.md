@@ -1,6 +1,6 @@
 # I9: App → Backend (Core API)
-Status: Draft    Owner: Backend    Version: 0.4.0 (contract)
-Updated: 2026-12-03 (ربط العُقد بالـ QR بـ `hardware_id`، والقراءات القريبة في تفاصيل التشخيص، ومراجعة التشخيص خرجت من الـ contract)
+Status: Draft    Owner: Backend    Version: 0.4.1 (contract)
+Updated: 2026-12-03 (ربط العُقد بالـ QR بـ `hardware_id`، والقراءات القريبة في تفاصيل التشخيص، ومراجعة التشخيص خرجت من الـ contract، و`POST /auth/email-verification/confirm` قفل دورة تأكيد الإيميل)
 PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-01..04, FR-SETT-01/04, FR-AGT-01..05, FR-DASH-01..05, FR-MON-01..06
 
 ## الغرض
@@ -11,7 +11,7 @@ PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-0
 
 | المجموعة | أمثلة | Roles |
 | :-- | :-- | :-- |
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password-reset/request`, `/auth/password-reset/confirm`, `/auth/email-verification/resend`, `GET/PATCH /me` | `public` أو `authenticated` (مفيش شرط عضوية). التأكيد مش بوابة على أي عملية |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password-reset/request`, `/auth/password-reset/confirm`, `/auth/email-verification/resend`, `/auth/email-verification/confirm` (`{token}` ← `UserProfile`، `400 VERIFICATION_TOKEN_INVALID`)، `GET/PATCH /me` | `public` أو `authenticated` (مفيش شرط عضوية). التأكيد مش بوابة على أي عملية |
 | Farms + Members | `/farms`, `/farms/active`, `/farms/{farm_id}/members` | حسب `auth-and-roles.md`. `GET/PUT /farms/active` بيقف عند الهوية + عضوية المزرعة المطلوبة |
 | Fields | `/farms/{farm_id}/fields`, `/fields/{field_id}` | Owner, Farm Manager |
 | Missions | `/farms/{farm_id}/missions`, `/missions/{mission_id}` | Owner, Farm Manager, Agronomist (إنشاء) |

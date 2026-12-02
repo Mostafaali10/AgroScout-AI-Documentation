@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Status: Draft    Owner: الكل (كل track بيغطي صفوفه)    Version: 0.3
+Status: Draft    Owner: الكل (كل track بيغطي صفوفه)    Version: 0.4
 Date: 2026-12-03
 PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-traceability-matrix.md`, `09-Acceptance-Criteria/acceptance-criteria.md`, `05-Functional-Requirements/FR-00-authentication.md` (FR-AUTH-01..08), FR-01..FR-12, CAP-AI-01..05, CAP-IOT-01..05, NFR-*
 
@@ -41,7 +41,7 @@ PRD refs: `01-Product-Requirements-Document-PRD/10-Traceability/requirements-tra
 | FR-AUTH-02 | تسجيل حساب بيدخل على طول | `POST /auth/register` ← `201` + tokens؛ `409 EMAIL_ALREADY_REGISTERED` | AC-AUTH-02 | ✅ مغطى |
 | FR-AUTH-03 | استرجاع الـ session وتجديد الـ token | `POST /auth/refresh`؛ refresh مرة واحدة على `401 UNAUTHENTICATED` | AC-AUTH-03 | ✅ مغطى |
 | FR-AUTH-04 | logout بيبطّل التوكنز | `POST /auth/logout` + `users.token_version` | AC-AUTH-04 | ✅ مغطى |
-| FR-AUTH-05 | تنبيه تأكيد الإيميل غير المعطّل | `POST /auth/email-verification/resend` (اتضاف 2026-12-02) + `UserProfile.email_verified` + `users.email_verified_at` | AC-AUTH-05 | ✅ مغطى (كان Blocked قبل الإضافة) |
+| FR-AUTH-05 | دورة تأكيد الإيميل غير المعطّلة | `POST /auth/email-verification/resend` (اتضاف 2026-12-02) + `POST /auth/email-verification/confirm` (اتضاف 2026-12-03، `{token}` ← `UserProfile`، `400 VERIFICATION_TOKEN_INVALID`) + `UserProfile.email_verified` + `users.email_verified_at` | AC-AUTH-05 | ✅ مغطى (كان Blocked قبل الإضافة) |
 | FR-AUTH-06 | طلب استعادة الباسورد | `POST /auth/password-reset/request` ← `202` دايماً | AC-AUTH-06 | ✅ مغطى |
 | FR-AUTH-07 | إتمام الاستعادة | `POST /auth/password-reset/confirm` ← `204` / `400 RESET_TOKEN_INVALID` | AC-AUTH-07 | ✅ مغطى |
 | FR-AUTH-08 | سلوك الـ session أوفلاين | `04-flows/D5-offline-sync.md` + قسم «الـ offline والـ tokens» في `auth-and-roles.md` + `GET /farms/active` | AC-AUTH-08 | ✅ مغطى |

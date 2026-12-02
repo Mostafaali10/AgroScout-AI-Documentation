@@ -23,10 +23,12 @@ The project source explicitly defines four operational user roles under Feature 
 |   +---+---------------------------------+                                       |
 |   |                                     |                                       |
 | [ Agronomist ]                    [ Worker ]                                    |
-| Diagnosis review, validation &    Field scouting, photo capture & checklist     |
-| expert agronomic adjustments      completion                                    |
+| Mission planning & agronomic      Field scouting, photo capture & checklist     |
+| guidance via the AI Agent         completion                                    |
 +---------------------------------------------------------------------------------+
 ```
+
+`Confirm / Correct AI Diagnosis` is deferred out of v1 `(Decision: 2026-12-03)`. In v1 the Agronomist plans missions, consults the AI agent, and reads detections and analytics; no role reviews, confirms, or corrects a diagnosis. See the matrix row below.
 
 ---
 

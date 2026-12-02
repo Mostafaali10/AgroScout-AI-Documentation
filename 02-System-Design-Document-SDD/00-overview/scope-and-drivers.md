@@ -1,6 +1,6 @@
 # Scope and Drivers
 Status: Draft    Owner: Backend lead (مع ممثل من كل track)    Version: 0.2
-Updated: 2026-12-01 (قرارات OQ-1/2/3/5/6/7) و2026-12-02 (قرارات مراجعة الـ SDD، ثم قرارات مطابقة الـ PRD الجديد) — تصحيح 2026-12-01: الـ sensors مستقلة عن تحليل الصور، واتشال أي ربط بين قراءة sensor وأي detection
+Updated: 2026-12-01 (قرارات OQ-1/2/3/5/6/7) و2026-12-02 (قرارات مراجعة الـ SDD، ثم قرارات مطابقة الـ PRD الجديد) و2026-12-03 (جولة إزالة المعطّلات، ثم جولة تأكيد الإيميل D-16) — تصحيح 2026-12-01: الـ sensors مستقلة عن تحليل الصور، واتشال أي ربط بين قراءة sensor وأي detection
 PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR-REL-01..03, NFR-SAFE-01/02, NFR-ARCH-01..03, NFR-PERF-01/02, NFR-USE-01, OQ-1..OQ-8
 
 ## الغرض
@@ -85,6 +85,12 @@ PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR
 | D-13 | **مراجعة التشخيص خرجت من v1**: `PUT /detections/{id}/review` و`detection_reviews` و`Review`/`ReviewRequest` اتشالوا من الـ contract، والتأجيل متسجل تحت | كانت ميزة مقترحة (F-04) بلا أي متطلب في الـ PRD، ومحتاجة شاشة مراجع وقاعدة دور للمراجع. شيلها بيشيل شغل مش بيضيفه | openapi, `data-dictionary.md`, `erd.md`, `auth-and-roles.md`, `matrix.md` |
 | D-14 | **ربط العُقد بالـ QR دخل v1**: `FR-MON-06` + `AC-03.5`. الـ `POST /fields/{id}/sensor-nodes` بقى بياخد `hardware_id` المقروء من الـ QR (unique)، والتكرار `409 NODE_ALREADY_PAIRED` | كانت F17 مقترحة وبلا متطلب، بس من غيرها مفيش طريقة تربط عقدة بحقل، يعني التيليمتري كله مش بيوصل | openapi, `data-dictionary.md`, `erd.md`, `errors.md`, `matrix.md`, I9, PRD `FR-03` وRTM |
 | D-15 | **دور التعيين منفصل عن دور الحساب**: `AssignmentRole` بتلات قيم (`farm_manager`, `agronomist`, `worker`)؛ الـ `owner` ملك للمزرعة ومش بيتعين | الـ `Role` كان فيه `owner` والـ `POST /members` كان بيقبله، فالـ PRD (اللي بيسمح بتلات أدوار) والـ API كانوا متضادين | openapi, `auth-and-roles.md`, PRD `FR-FRM-05` |
+
+## قرارات 2026-12-03 (جولة إغلاق دورة تأكيد الإيميل)
+
+| # | القرار | ليه اتخد | فين اتطبق |
+| :-- | :-- | :-- | :-- |
+| D-16 | **دورة تأكيد الإيميل بقت مكتملة**: `POST /auth/email-verification/confirm` بياخد `{token}` من اللينك اللي في الإيميل ويرجّع `UserProfile`. التوكن بيتحقق منه كـ hash، وبيتمسح هو وصلاحيته أول ما التأكيد ينجح، والغلط/المنتهي/المستخدم بيرجع `400 VERIFICATION_TOKEN_INVALID` | D-07 ضاف الإرسال بس: مفيش operation بيستهلك التوكن اللي في الإيميل، يعني `email_verified_at` كان مستحيل يتكتب والبانر مستحيل يختفي. دورة ناقصة مش ميزة ناقصة | openapi, `auth-and-roles.md`, `errors.md`, `matrix.md`, I9 |
 
 ## المؤجل (مش في v1)
 

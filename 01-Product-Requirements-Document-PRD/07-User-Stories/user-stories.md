@@ -20,7 +20,7 @@ All user stories are derived directly from the twelve core features and explicit
 - **US-AUTH-02 (Registration Without a Gate)**: As a new user, I want my account to be usable the moment I register, so that a verification email never blocks field work.
 - **US-AUTH-03 (Staying Signed In)**: As a returning user, I want the app to restore my session without asking for my password again, so that opening the app is a single tap.
 - **US-AUTH-04 (Secure Logout)**: As a user on a shared device, I want logout to end my session on the server and clear my credentials from the phone, so that the next person cannot act as me.
-- **US-AUTH-05 (Verification Reminder)**: As a user who has not verified my email, I want a reminder I can dismiss, so that I can verify later without losing access now.
+- **US-AUTH-05 (Verification Reminder & Confirmation)**: As a user who has not verified my email, I want a reminder I can dismiss and a link that actually marks my address verified, so that I can confirm it later without losing access now.
 - **US-AUTH-06 (Forgot Password)**: As a user who cannot remember my password, I want to request a reset link without revealing whether my address is registered, so that my account is not discoverable by others.
 - **US-AUTH-07 (Reset Password)**: As a user with a reset link, I want to set a new password and be told clearly when the link is no longer valid, so that I am not left guessing.
 - **US-AUTH-08 (Offline Access)**: As a field scout with an expired token and no signal, I want to open the app on my cached data, see that I am offline, and keep my queued records private to my account, so that a day in the field is never lost.

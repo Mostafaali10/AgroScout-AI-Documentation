@@ -26,6 +26,8 @@ This catalog details the 24 proposed enhancements evaluated by the project team 
 
 > **Promoted into v1 (2026-12-03):** QR Code Ground-Node Pairing (F17) is now a v1 requirement, `FR-MON-06`. It moved out of the Optional column above and is tracked in the baseline. Everything else in this catalog keeps the priority shown.
 
+> **Deferred out of v1 (2026-12-03):** Expert Agronomist Review (F-04) stays in the Medium column as a catalogued proposal only. No role reviews, confirms, or corrects a diagnosis in v1; see item 4 below and the deferred list in the SDD (`00-overview/scope-and-drivers.md`).
+
 ---
 
 ## 2. AI & Computer Vision Enhancements `[Proposed]` (Source: §4)

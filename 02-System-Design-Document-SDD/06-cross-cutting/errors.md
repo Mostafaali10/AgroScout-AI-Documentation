@@ -1,6 +1,6 @@
 # Error Handling
-Status: Draft    Owner: Backend    Version: 0.3
-Updated: 2026-12-03 (NODE_ALREADY_PAIRED لربط العُقد بالـ QR، FR-MON-06)
+Status: Draft    Owner: Backend    Version: 0.4
+Updated: 2026-12-03 (NODE_ALREADY_PAIRED لربط العُقد بالـ QR، FR-MON-06؛ VERIFICATION_TOKEN_INVALID لدورة تأكيد الإيميل، FR-AUTH-05)
 PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-06, FR-MON-06
 
 ## الغرض
@@ -33,6 +33,7 @@ PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH
 | :-- | :-- | :-- | :-- |
 | 400 | BAD_REQUEST | طلب مش مفهوم (JSON باظ) | لا |
 | 400 | RESET_TOKEN_INVALID | token الـ reset غلط أو منتهي أو مستخدم قبل كده | لا. يطلب reset جديد |
+| 400 | VERIFICATION_TOKEN_INVALID | token تأكيد الإيميل غلط أو منتهي أو مستخدم قبل كده (FR-AUTH-05) | لا. يطلب تنبيه جديد من البانر |
 | 401 | UNAUTHENTICATED | token مفقود أو منتهي أو مبطّل | refresh مرة، ثم login |
 | 401 | INVALID_CREDENTIALS | إيميل أو باسورد غلط في `POST /auth/login` | **لا refresh**. يعرض رسالة ويخلي المستخدم يعيد الكتابة |
 | 403 | FORBIDDEN | الدور مش مسموح | لا |

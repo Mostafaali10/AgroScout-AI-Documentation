@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AgroScout AI Backend API
-  version: 0.3.1
+  version: 0.3.2
   description: 'Draft. Source of truth: PRD. Status Draft, Owner Backend. TBDs from the PRD stay TBD: they are marked with `# TBD-...` comments and in the TBD section of each document, not with an x-status extension (no endpoint is TBD today).
     Decision of 2026-12-01 (OQ-5): the Backend is FastAPI, and this file is the contract FastAPI is expected to implement.
     Going forward FastAPI should generate this file from code. Any difference between the generated file and this one is
@@ -13,7 +13,9 @@ info:
     Decision of 2026-12-03 (blocker round): PUT /detections/{detection_id}/review is removed from v1 and deferred; GET
     /detections/{detection_id} returns nearby_readings; POST /fields/{field_id}/sensor-nodes takes the scanned hardware_id
     and is the FR-MON-06 pairing operation; member assignment uses AssignmentRole, which has no owner; the dashboard carries
-    no priority, severity or alert field.'
+    no priority, severity or alert field.
+    Decision of 2026-12-03 (verification round): POST /auth/email-verification/confirm is added. It consumes the token from
+    the emailed link and returns UserProfile, so FR-AUTH-05 closes end to end and the address can actually become verified.'
 servers:
 - url: https://TBD.example.com/api/v1
   description: Host TBD (deployment.md)
@@ -203,6 +205,38 @@ paths:
         '202':
           description: Accepted. Identical for an already verified address.
         '401': *id002
+  /auth/email-verification/confirm:
+    post:
+      tags:
+      - Auth
+      summary: Verify the email address with the token from the emailed link
+      x-roles: public
+      x-prd: FR-AUTH-05
+      x-integration: I9
+      description: Consumes the single-use token from the verification email, sets users.email_verified_at and clears
+        the stored token hash and its expiry. Returns the same UserProfile shape as GET /me, so the App drops the
+        unverified-email banner without a second request. No Bearer token is required - the link is often opened on a
+        device that holds no session, and the single-use token is the proof. A token that is unknown, expired or
+        already used returns 400 VERIFICATION_TOKEN_INVALID and changes nothing. Verification stays a notification and
+        never a gate - no operation is conditional on it (FR-AUTH-05).
+      operationId: confirmEmailVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirm'
+      responses:
+        '200':
+          description: Address verified. Same shape as GET /me.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422': *id001
+      security: []
   /me:
     get:
       tags:
@@ -1648,7 +1682,8 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     BadRequest:
-      description: Malformed body, or an expired/used reset token (BAD_REQUEST / RESET_TOKEN_INVALID).
+      description: Malformed body, or an expired/used reset or verification token (BAD_REQUEST / RESET_TOKEN_INVALID /
+        VERIFICATION_TOKEN_INVALID).
       content:
         application/json:
           schema:
@@ -2342,6 +2377,14 @@ components:
         new_password:
           type: string
           format: password
+    EmailVerificationConfirm:
+      type: object
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          description: Single-use token from the verification email. Stored server-side as a hash only.
     ChatConversation:
       type: object
       properties:

@@ -18,7 +18,7 @@ The AgroScout AI platform serves distinct agricultural personas and internal dev
 | * Smallholder & Commercial Farmers | * AI Engineers (2 Members)                   |
 | * Farm Managers & Supervisors      | * Flutter Mobile Developers (2 Members)      |
 | * Field Workers / Mobile Scouts    | * Backend Engineer (1 Member)                |
-| * Agronomists & Pathology Reviewers| * Embedded Systems Engineer (1 Member)       |
+| * Agronomists & Crop Advisors      | * Embedded Systems Engineer (1 Member)       |
 +------------------------------------+----------------------------------------------+
 ```
 
@@ -49,11 +49,12 @@ The AgroScout AI platform serves distinct agricultural personas and internal dev
   - Rely on resilient offline caching to store captured photos and telemetry safely until network restoration `(Source: §3 F6)`.
 
 ### D. Agronomist / Plant Pathology Expert `[Proposed]` (Source: §4 F4, §4 F19)
-- **Context**: Certified agricultural specialist or external consultant responsible for crop pathology validation.
+- **Context**: Certified agricultural specialist or external consultant responsible for crop health planning and agronomic guidance across the farm.
 - **Key Responsibilities & Needs**:
-  - Review AI-generated disease diagnoses, examining captured photos, bounding boxes, and confidence levels `(Source: §4 F4)`.
-  - Confirm or correct AI diagnoses while preserving the original model prediction audit trail `(Source: §4 F4)`.
-  - Review microclimate sensor telemetry (temperature, humidity, soil moisture) and the sensor-derived risk ratio, which are independent of image analysis `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
+  - Plan scouting missions and task checklists, and read the detections and sensor readings they surface `(Source: §3 F8, §4 F19)`.
+  - Consult the AI Agricultural Agent on treatment and follow-up, using past detections as context `(Source: §3 F12)`.
+  - Read microclimate sensor telemetry (temperature, humidity, soil moisture) and the sensor-derived risk ratio, which are independent of image analysis `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
+- **Not in v1**: reviewing, confirming, or correcting an AI diagnosis (the Expert Review Workflow, `§4 F4`) is deferred out of v1 `(Decision: 2026-12-03)`; no role reviews a diagnosis in v1. See `04-Features/recommended-features.md` item 4.
 
 ---
 

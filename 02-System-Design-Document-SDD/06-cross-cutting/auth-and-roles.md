@@ -1,6 +1,6 @@
 # Auth and Roles
-Status: Draft    Owner: Backend    Version: 0.4
-Updated: 2026-12-03 (دور التعيين بقى `AssignmentRole` بتلات قيم والـ owner مش بيتعين، ومراجعة التشخيص خرجت من v1)
+Status: Draft    Owner: Backend    Version: 0.5
+Updated: 2026-12-03 (دور التعيين بقى `AssignmentRole` بتلات قيم والـ owner مش بيتعين، ومراجعة التشخيص خرجت من v1، ودورة تأكيد الإيميل اتقفلت بـ `POST /auth/email-verification/confirm`)
 PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-05, FR-FRM-06, FR-MON-06, §4 F19 (Proposed), `03-Users-and-Roles/user-roles.md`, NFR-REL-01
 
 ## الغرض
@@ -42,21 +42,23 @@ PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-0
 | FR-AUTH-02 | `POST /auth/register` | `201` + tokens: المستخدم داخل على طول، مفيش خطوة تأكيد قبل الدخول. إيميل مستخدم ← `409 EMAIL_ALREADY_REGISTERED` |
 | FR-AUTH-03 | `POST /auth/refresh` | توكنز جديدة. الـ App بيحاول refresh **مرة واحدة** على `401 UNAUTHENTICATED`. لو الـ refresh نفسه اترفض ← يمسح التوكنز ويرجّع لشاشة الدخول، ومفيش prompt للباسورد |
 | FR-AUTH-04 | `POST /auth/logout` | `204` + `users.token_version++` فكل refresh token قديم بيبقى مرفوض. الـ App بيمسح التوكنز من الجهاز |
-| FR-AUTH-05 | `POST /auth/email-verification/resend` | تحت، في قسم لوحده |
+| FR-AUTH-05 | `POST /auth/email-verification/resend` + `POST /auth/email-verification/confirm` | تحت، في قسم لوحده |
 | FR-AUTH-06 | `POST /auth/password-reset/request` | `202` دايماً، موجود ولا لأ الإيميل |
 | FR-AUTH-07 | `POST /auth/password-reset/confirm` | `204`، أو `400 RESET_TOKEN_INVALID` |
 | FR-AUTH-08 | مفيش operation جديد | سلوك الـ App مع الـ session الأوفلاين، في قسم "الـ offline والـ tokens" تحت |
 
 **ترتيب الـ App عند الفتح (FR-AUTH-03/08):** يقرا التوكنز من التخزين الآمن ← لو مفيش، شاشة الدخول ← لو الـ access token منتهي، refresh مرة ← يقرا `GET /farms/active` ← `404 NO_ACTIVE_FARM` معناها شاشة «معنديش مزرعة» ← لو مفيش شبكة، يعرض الـ Local DB بمؤشر offline ومايستناش.
 
-## تأكيد الإيميل (FR-AUTH-05، اتضاف 2026-12-02)
+## تأكيد الإيميل (FR-AUTH-05، اتضاف 2026-12-02، ودورته اتقفلت 2026-12-03)
 
 التأكيد **مش بوابة** على أي حاجة. المستخدم بيسجّل، بياخد session كاملة، وكل الوحدات مفتوحة. اللي بيحصل إن الـ App بيوري بانر غير معطّل ("أكد إيميلك") فيه زرار يبعت التنبيه تاني. لو الإيميل مجاش أو النت قطع، مفيش حاجة بتتعطل.
 
 | البند | السلوك |
 | :-- | :-- |
-| الـ operation | `POST /auth/email-verification/resend`، `x-roles: authenticated` |
+| التنبيه | `POST /auth/email-verification/resend`، `x-roles: authenticated` |
 | الرد | `202` دايماً، سواء الإيميل متأكد أو لأ. الرد الموحّد بيمنع استخدام الـ endpoint لمعرفة حالة حساب |
+| التأكيد | `POST /auth/email-verification/confirm` بياخد `{token}` من اللينك اللي في الإيميل ويرجّع `UserProfile` (نفس شكل `GET /me`). `x-roles: public`: اللينك بيتفتح على جهاز ممكن يكون فيه session وممكن لأ، والتوكن نفسه هو الإثبات |
+| التوكن | بيتحقق من الـ hash والصلاحية. صح ← `200`: `email_verified_at` بيتكتب، والتوكن وصلاحيته بيتمسحوا، والبانر بيختفي من غير طلب تاني. غلط أو منتهي أو مستخدم قبل كده ← `400 VERIFICATION_TOKEN_INVALID` ومفيش أي تغيير |
 | التخزين | `users.email_verified_at` (`null` = لسه). توكن التأكيد بيتخزن **hash** مع صلاحية، زي توكن الـ reset بالظبط |
 | في الـ App | `UserProfile.email_verified` بيشغّل البانر. مفيش شاشة blocking ومفيش إعادة توجيه |
 | Rate limit | TBD. المقترح: نفس حد طلب الـ reset (طلب كل دقيقة لكل إيميل) |
@@ -102,7 +104,7 @@ PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-0
 
 | القيمة | معناها | أمثلة | الفحص المطلوب |
 | :-- | :-- | :-- | :-- |
-| `public` | مفيش token خالص | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/password-reset/*`, `/health` | لا شيء |
+| `public` | مفيش token خالص (الـ confirm بياخد توكن في الـ body مش Bearer) | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/password-reset/*`, `/auth/email-verification/confirm`, `/health` | لا شيء |
 | `authenticated` | أي مستخدم داخل، **مفيش شرط عضوية في مزرعة** | `POST /auth/logout`, `POST /auth/email-verification/resend`, `GET/PATCH /me`, `GET /farms`, `GET/PUT /farms/active`, `POST /farms` | الهوية من الـ token بس |
 | `node` | ESP32 Node بـ `X-Node-Key`، مش مستخدم | `POST /telemetry` | مفتاح الـ node (hash) + `is_active` |
 | أسماء الأدوار (`owner, farm_manager, agronomist, worker`) | عضوية في المزرعة + دور منها | باقي الـ endpoints | هوية + عضوية + دور |
