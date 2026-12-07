@@ -8,7 +8,7 @@
 
 ## 1. Quality Acceptance Framework
 
-Every acceptance criterion corresponds directly to the functional bullets established in Section 3 of `Source File.docx`. Features must achieve verified **Pass** status across all criteria prior to release baseline approval.
+Criteria in the acceptance verification matrix correspond either to functional bullets in Section 3 of `Source File.docx` or, for cross-cutting criteria, to CAP-* and NFR-* requirements in the PRD. Features must achieve verified **Pass** status across all criteria prior to release baseline approval.
 
 ---
 
@@ -115,12 +115,12 @@ These criteria cover `FR-00-authentication.md`. They are separated from the feat
 - **Pass condition**: The build record identifies every physical ground node in the v1 build and shows a successful ESP32 Arduino-target build from C++ sources for each node.
 - **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:30`.
 
-### AC-XC-05 — CAP-IOT-05
+### AC-XC-05 — CAP-IOT-05, NFR-PERF-02
 
 - **Criterion**: At the PRD's 5- and 15-minute cycles, the node sends plain HTTP REST POST reports, uses no MQTT or websocket, and enters deep sleep between reports.
 - **Test type**: Physical-node protocol and sleep test.
 - **Pass condition**: At both cycles, the evidence confirms HTTP REST POST reporting, no MQTT or websocket use, and deep sleep between reports. State whether sleep was verified by current-draw measurement or firmware inspection; do not apply a battery threshold.
-- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:76`.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:76`; `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:95`.
 
 ### AC-XC-06 — NFR-PERF-02
 

@@ -27,7 +27,6 @@ Stage 8 in the playbook, and the last item in the completion checklist. Before t
 | ⏳ TBD | The requirement or design decision is undecided, is recorded as TBD in the PRD or SDD, and has no implementation before the decision is taken |
 | ⛔ Out of scope | The PRD itself says it is proposed or conditional, and it is not in v1 |
 | Measurement pending — no approved threshold | No actual measurement evidence exists in the repository, and no threshold is approved |
-| Measured — no threshold | Actual measurement evidence exists in the repository and no approved threshold exists; this does not mean the requirement is met |
 
 ---
 
@@ -186,7 +185,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | :-- | :-- | :-- | :-- | :-- |
 | CAP-IOT-01 | Receive temperature, humidity and soil moisture | `POST /telemetry` (`X-Node-Key`), `sensor_readings`, `I3` | AC-03.1, AC-03.4 | ✅ Covered |
 | CAP-IOT-02 | Support optional sensors | nullable columns in `sensor_readings` (`battery_v`, `leaf_wetness`, `soil_temp_c`; columns exist but are not required in v1) | — | ⛔ Out of scope |
-| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | AC-XC-03 | ✅ Covered |
+| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | AC-XC-03, AC-XC-04 | ✅ Covered |
 | CAP-IOT-04 | Readings appear on every screen | `latestSensorReadings`, `sensor-readings`, `Dashboard.latest_readings`, `ReportRequest.include_sensor_data` | AC-03.1, AC-09.2, AC-01.1, AC-04.1 | ✅ Covered |
 | CAP-IOT-05 | The protocol and the cadence | `ADR-006`: HTTP REST POST every 5 to 15 minutes + deep sleep, `I3` | AC-03.4, AC-XC-05 | ✅ Covered |
 
@@ -198,7 +197,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | :-- | :-- | :-- | :-- | :-- |
 | NFR-ARCH-01 | Clean Architecture in the App | App only (D9). The SDD defines the contracts only | Architecture review | 📱 App only |
 | NFR-ARCH-02 | BLoC / Cubit | App only (D9) | Code review | 📱 App only |
-| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | AC-XC-04 | ✅ Covered |
+| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | AC-XC-03, AC-XC-04 | ✅ Covered |
 | NFR-REL-01 | Zero data loss offline | `D5`, Local DB (ADR-004), the "no image is deleted because of a token" rule in `auth-and-roles.md` | AC-06.1 | ✅ Covered |
 | NFR-REL-02 | Idempotent upload | `detections.client_uuid` UK + `I1` + `D5` rule 3 | AC-06.4 | ✅ Covered |
 | NFR-REL-03 | The five states are visible to the user | `D8` + `detections.status` + `conventions.md` (the status values table) | AC-06.3 | ✅ Covered |
@@ -219,6 +218,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-DASH-06 (weather) | Proposed and conditional in the PRD, and outside the v1 baseline |
 | ~~FR-SETT-02~~ (notification settings) | Removed from the PRD itself on 2026-12-02, not from the SDD. It no longer needs a decision |
 | CAP-AI-05, OQ-4 (the model and the taxonomy) | TBD in the PRD itself. The contract is fixed (`label` as free text + `model_version`) |
+| CAP-IOT-02 | CAP-IOT-02 is [Proposed] in the PRD |
 | I7 (the drone image path) | TBD (OQ-2). There is no contract, and no GPS field for the drone |
 | TBD-RISK-01 (a risk ratio from the sensors) | Not designed. There is no endpoint and no column (recorded in `scope-and-drivers.md`) |
 | The 24 proposed features (FEAT-REC) | Outside the core scope (12 features), except F17 (QR pairing), which entered v1 as FR-MON-06 on 2026-12-03 |
@@ -239,7 +239,7 @@ These are the tests that repeat across more than one row above, and are run once
 | First farm: a new account creates a farm (2026-12-02) | FR-FRM-01, D-01 |
 | No farm yet: a new account opens the App | FR-FRM-05, FR-AUTH-08, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
 | Resending farm creation: cut the connection after the Backend created the farm | FR-FRM-06, AC-10.5, D-10 |
-| Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5 |
+| Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5, AC-XC-07 |
 | Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1 |
 
 ---
@@ -263,7 +263,7 @@ These are the tests that repeat across more than one row above, and are run once
 
 ## Open TBDs
 
-The rows whose status is `⏳ TBD` (CAP-AI-05), plus I7 and TBD-RISK-01. Any `📱 App only` row closes when D9 is written.
+The rows whose status is `⏳ TBD` (CAP-AI-05), plus I7 and TBD-RISK-01. NFR-PERF-01 remains open under Measurement pending — no approved threshold (AC-XC-11). Any `📱 App only` row closes when D9 is written.
 
 ## Related ADRs
 
