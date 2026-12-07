@@ -50,6 +50,9 @@ This document catalogs all architectural, hardware, and integration decisions ex
 |       |                             | and whether categories are user-     |                              |
 |       |                             | switchable.                          |                              |
 +-------+-----------------------------+--------------------------------------+------------------------------+
+| OQ-10 | Retained Node Reactivation  | Reactivation route for an inactive   | Backend, Embedded            |
+|       |                             | retained node: TBD.                  |                              |
++-------+-----------------------------+--------------------------------------+------------------------------+
 ```
 
 ### Detailed Breakdown:
@@ -78,6 +81,9 @@ This document catalogs all architectural, hardware, and integration decisions ex
 
 8. **OQ-08: Autonomous Drone Navigation Boundaries `(Source: §3 F8, §7)`**
    - *Description*: Confirming that automated mission waypoint dispatch and autonomous flight-path execution remain excluded from initial development, establishing when or if flight control enters the product roadmap.
+
+9. **OQ-10: Reactivation of an Inactive Retained Node**
+   - *Description*: Which route is correct for reactivating an inactive retained node: `PATCH` with `is_active: true`, pairing it again, or issuing a new API key? `PATCH` cannot set `field_id` or mint an API key. The correct route remains open.
 
 ---
 

@@ -204,7 +204,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03) on every detection read and every Agent reply; not stored. `D7`, `I2`, `D4` | AC-12.5, AC-XC-07 | ✅ Covered |
 | NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3, AC-XC-08 | ✅ Covered |
 | NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | AC-XC-09 | ✅ Covered |
-| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 31 screen decisions) and the string catalog | AC-XC-10 | ✅ Covered |
+| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 35 screen decisions) and the string catalog | AC-XC-10 | ✅ Covered |
 | NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | AC-XC-11 | Measurement pending — no approved threshold |
 | NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4, AC-XC-05, AC-XC-06 + battery measurement | ✅ Covered |
 
@@ -237,7 +237,7 @@ These are the tests that repeat across more than one row above, and are run once
 | Offline: take a photo with the network off, close the App, reopen it, bring the network back | NFR-REL-01, FR-SYNC-01/02, AC-06.1/06.2 |
 | Farm isolation: a user from another farm on the same IDs gets 404, not 403 | FR-FRM-03, AC-10.2 |
 | First farm: a new account creates a farm (2026-12-02) | FR-FRM-01, D-01 |
-| No farm yet: a new account opens the App | FR-FRM-05, FR-AUTH-08, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
+| No farm yet: a new account opens the App | D-09, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
 | Resending farm creation: cut the connection after the Backend created the farm | FR-FRM-06, AC-10.5, D-10 |
 | Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5, AC-XC-07 |
 | Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1, AC-01.1, AC-02.2 |

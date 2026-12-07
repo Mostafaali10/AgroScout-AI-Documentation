@@ -40,7 +40,7 @@ paths:
       - Auth
       summary: Create an account
       x-roles: public
-      x-prd: FR-SETT-01
+      x-prd: FR-AUTH-02
       x-integration: I9
       operationId: register
       requestBody:
@@ -71,7 +71,7 @@ paths:
       - Auth
       summary: Log in
       x-roles: public
-      x-prd: FR-SETT-01
+      x-prd: FR-AUTH-01
       x-integration: I9
       operationId: login
       requestBody:
@@ -102,7 +102,7 @@ paths:
       - Auth
       summary: Get a new access token
       x-roles: public
-      x-prd: FR-SETT-04
+      x-prd: FR-AUTH-03
       x-integration: I9
       operationId: refresh
       requestBody:
@@ -259,7 +259,7 @@ paths:
       - Auth
       summary: Update profile
       x-roles: authenticated
-      x-prd: FR-SETT-01/02
+      x-prd: FR-SETT-01
       x-integration: I9
       operationId: updateMe
       requestBody:
@@ -286,7 +286,7 @@ paths:
       x-prd: FR-FRM-01, FR-FRM-04
       x-integration: I9
       description: Only the farms the user is a member of. An empty `items` list is the defined "no farm yet"
-        state - a new account starts there - and it is what the App keys the empty screen off (FR-FRM-05). The
+        state - a new account starts there - and it is what the App keys the empty screen off (D-09). The
         active farm itself is GET /farms/active, not a flag on this list.
       operationId: listFarms
       responses:
@@ -533,7 +533,7 @@ paths:
       summary: Change a member role
       description: 'Change a member''s farm role (FR-FRM-07). Owner only. `owner` is never assignable (FR-FRM-05); a change that would leave the farm with no Owner returns `409 LAST_OWNER`.'
       x-roles: owner
-      x-prd: §4 F19
+      x-prd: FR-FRM-07
       x-integration: I9
       operationId: updateMemberRole
       requestBody:

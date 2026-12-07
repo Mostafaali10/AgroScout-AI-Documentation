@@ -1,5 +1,5 @@
 # Auth and Roles
-Status: Draft    Owner: Backend    Version: 0.5
+Status: Draft    Owner: Backend    Version: 0.6
 Updated: 2026-12-03 (the assignment role became `AssignmentRole` with three values and `owner` cannot be assigned, detection review left v1, and the email-verification loop was closed by `POST /auth/email-verification/confirm`)
 PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-05, FR-FRM-06, FR-MON-06, §4 F19 (Proposed), `03-Users-and-Roles/user-roles.md`, NFR-REL-01
 
@@ -187,7 +187,7 @@ Not in the PRD, but without it an account is locked forever when the password is
 
 ## Open TBDs
 
-Token lifetimes, points 2, 3 and 4 above, the reset token lifetime, rate limiting on the reset and on the email-verification notice, social login (not in the PRD), and whether the team needs the Firebase fallback at all.
+Token lifetimes, point 3 above, the reset token lifetime, rate limiting on the reset and on the email-verification notice, social login (not in the PRD), and whether the team needs the Firebase fallback at all.
 
 ## Related ADRs
 

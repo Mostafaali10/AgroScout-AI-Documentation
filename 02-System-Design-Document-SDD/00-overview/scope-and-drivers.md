@@ -1,7 +1,7 @@
 # Scope and Drivers
-Status: Draft    Owner: Backend lead (with one representative per track)    Version: 0.2
-Updated: 2026-12-01 (decisions OQ-1/2/3/5/6/7), 2026-12-02 (SDD review decisions, then the decisions from matching the new PRD), and 2026-12-03 (the blocker-removal round, then the email-verification round D-16). Correction of 2026-12-01: sensors are independent of image analysis, and every link between a sensor reading and a detection was removed.
-PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR-REL-01..03, NFR-SAFE-01/02, NFR-ARCH-01..03, NFR-PERF-01/02, NFR-USE-01, OQ-1..OQ-8
+Status: Draft    Owner: Backend lead (with one representative per track)    Version: 0.3
+Updated: 2026-12-01 (decisions OQ-1/2/3/5/6/7), 2026-12-02 (SDD review decisions, then the decisions from matching the new PRD), 2026-12-03 (the blocker-removal round, then the email-verification round D-16), and 2026-12-07 (reference and open-question corrections). Correction of 2026-12-01: sensors are independent of image analysis, and every link between a sensor reading and a detection was removed.
+PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR-REL-01..03, NFR-SAFE-01/02, NFR-ARCH-01..03, NFR-PERF-01/02, NFR-USE-01, OQ-01..OQ-10
 
 ## Purpose
 
@@ -44,7 +44,7 @@ The PRD is the single source of truth (`01-Product-Requirements-Document-PRD`). 
 
 ## The PRD open questions and where the SDD stands on each
 
-The eight open decisions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-1, OQ-2 partly, OQ-3, OQ-5, OQ-6, OQ-7). **OQ-4 and OQ-8 are still open.** The ADRs are still Status: Proposed and the team is what approves them.
+The ten open questions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). **OQ-04, OQ-08, OQ-09 and OQ-10 are still open.** The ADRs are still Status: Proposed and the team is what approves them.
 
 | OQ | Topic | Status in the SDD | ADR |
 | :-- | :-- | :-- | :-- |
@@ -56,6 +56,8 @@ The eight open decisions are in `02-Scope/open-questions.md`. On **2026-12-01** 
 | OQ-6 | Telemetry protocol and cadence | **Resolved (2026-12-01).** HTTP REST POST every 5 to 15 minutes, the ESP32 deep-sleeps between reports. No MQTT, no broker, no permanent connection | ADR-006 |
 | OQ-7 | Map / Local DB / Firebase | **Resolved (2026-12-01).** `flutter_map` with OpenStreetMap. SQLite (drift or sqflite), not Hive. Firebase is an optional fallback for auth and push only, and Storage is not used | ADR-007 |
 | OQ-8 | Drone autonomous navigation | **Out of scope (the PRD confirms it). Still open** under a temporary assumption: no flight control in the first release | None |
+| OQ-09 | Notification events | **The capability is in v1 (FR-SETT-05); the event list, provider and category controls remain TBD** | I11 |
+| OQ-10 | Retained node reactivation | **The route is TBD:** `PATCH is_active=true`, pairing again, or issuing a new API key; `PATCH` cannot set `field_id` or mint an API key | None |
 
 ## Decisions of 2026-12-02 (the SDD review)
 
@@ -109,7 +111,7 @@ Two rules that have not changed: the PRD is still the source of truth, and anyth
 - **Where the AI Service is hosted and whether there is a GPU**: CAP-AI-05 says GPU hosting is TBD. The proposed deployment assumes CPU in the same container.
 - **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Proposed, 2026-12-02)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
 - **Taxonomy names** (crops and pathogens): OQ-4.
-- **Notification preferences**: FR-SETT-02 was retired on 2026-12-02 and is not revived; no preferences screen is specified. Notifications are a decided capability under FR-SETT-05. The event list, delivery transport, and category controls remain TBD under OQ-09. I11 defines the notification payload and adds no device-registration endpoint until the transport is chosen. The API carries preferred_language for the interface language.
+- **Notifications**: the capability is in v1 under FR-SETT-05; the event list, delivery transport, and category controls remain TBD under OQ-09. FR-SETT-02 (notification preferences) was retired on 2026-12-02 and is not revived, and no preferences screen is specified. I11 defines the notification payload and adds no device-registration endpoint until the transport is chosen. The API carries preferred_language for the interface language.
 - **The sensor-derived risk ratio**: not calculated in v1; recorded below as TBD-RISK-01.
 
 ## TBD-RISK-01: the sensor-derived risk ratio (recorded 2026-12-01)

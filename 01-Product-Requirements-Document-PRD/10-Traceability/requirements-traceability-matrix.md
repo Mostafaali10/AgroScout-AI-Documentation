@@ -107,6 +107,6 @@ Authentication is not a `§3` baseline feature, so these rows cite the recorded 
 | **Decision 2026-12-03** | Screen States and Interface Copy | `NFR-USE-02` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§4 F24** | Bilingual Localization (Arabic & English) | `NFR-USE-01` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§5 Components**| Hardware Performance & Optical Trade-Offs | `NFR-PERF-01`, `NFR-PERF-02` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
-| **§7 Items** | Architectural Open Questions Register | `OQ-01` to `OQ-08` | `02-Scope/open-questions.md` |
+| **§7 Items** | Architectural Open Questions Register | `OQ-01` to `OQ-10` | `02-Scope/open-questions.md` |
 | **Decision 2026-12-02** | Authentication & Session Model | `FR-AUTH-01` to `FR-AUTH-08` | `05-Functional-Requirements/FR-00-authentication.md` |
-| **§4 Rec Features**| Prioritized Enhancements & Differentiating Features | `FEAT-REC-01` to `FEAT-REC-24` | `04-Features/recommended-features.md` |
+| **§4 Rec Features**| Prioritized Enhancements & Differentiating Features | `§4 F1` to `§4 F24` | `04-Features/recommended-features.md` |
