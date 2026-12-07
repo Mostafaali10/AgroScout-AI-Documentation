@@ -11,6 +11,7 @@ PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03, NFR-PERF-01
 3. The **model must stay source-agnostic**, so it works later on a drone camera.
 4. **The drone camera path is deferred: TBD.**
 5. The phone image path is **App to Backend to App**. The App uploads the image to the Backend (I1) and then **reads the result back from the Backend** (I2). Images are never sent App to App.
+6. **No live stream** (2026-12-03). The camera takes a photo, the photo is processed, and the result comes back. There is no video feed and no continuous preview anywhere in the product, so no streaming transport is needed and FR-MON-03 no longer reads as if one were coming.
 
 ## The drone (OQ-2): why it is still TBD
 

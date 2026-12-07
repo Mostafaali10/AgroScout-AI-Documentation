@@ -1,5 +1,5 @@
 # D2: Overview (Containers)
-Status: Draft    Owner: Backend lead + one representative per track    Version: 0.3
+Status: Draft    Owner: Backend lead + one representative per track    Version: 0.4
 PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01, and 2026-12-03 (the camera and the Local DB moved inside the App box)
 
 ## The question this diagram answers
@@ -7,6 +7,7 @@ PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assump
 What are the large parts of the system, and who talks to whom?
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#FFFFFF','lineColor':'#333333','textColor':'#111111','primaryTextColor':'#111111','primaryBorderColor':'#333333','edgeLabelBackground':'#FFFFFF','clusterBkg':'#F7F7F7','clusterBorder':'#9A9A9A','titleColor':'#111111'}}}%%
 flowchart LR
   user(["Field User<br/>Owner / Manager / Agronomist / Worker"]):::other
 
@@ -62,7 +63,7 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | Database | Backend | Source of truth for farms, detections and readings | PostgreSQL proposed (ADR-001) |
 | Object Store | Backend | Image files | Provider TBD |
 | AI Service | AI | image to label + confidence + bbox | server-side only (ADR-003). Model TBD |
-| AI Agent | AI | chat advisor with a mandatory disclaimer | The LLM / RAG options are in ADR-009 (Proposed, free options); the final decision belongs to the AI track |
+| AI Agent | AI | chat advisor; the Backend attaches the mandatory advisory notice | The LLM / RAG options are in ADR-009 (Proposed, free options); the final decision belongs to the AI track |
 | ESP32 Node | Embedded | Reads sensors and sends readings | C++/Arduino (NFR-ARCH-03) |
 | Field Camera | Flutter + Backend | The phone camera is the primary source (part of the App, drawn inside the App box). The model is source-agnostic | Resolved (OQ-1, ADR-008). Drone path TBD |
 | Drone image files | External | Drone images | TBD (OQ-2). Needs its own GPS source (EXIF or a telemetry log) |
@@ -76,7 +77,7 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | I2 | Backend | App | REST polling | status + result + map markers | Backend | Confirmed (content) / Resolved (polling) |
 | I3 | ESP32 Node | Backend (Telemetry API) | HTTP REST POST every 5 to 15 minutes | temperature, humidity, soil moisture (plus optional) | Embedded | Resolved (OQ-6) |
 | I4 | Backend (worker) | AI Service | internal (TBD) | image to label + confidence + bbox | AI | Confirmed (model TBD) |
-| I5 | Backend | AI Agent | internal (TBD) | question + farm context to reply + disclaimer | AI | Confirmed |
+| I5 | Backend | AI Agent | internal (TBD) | question + farm context to Agent; reply + confidence + sources to Backend; Backend attaches disclaimer to App response | AI | Confirmed |
 | I6 | Field Camera (phone camera) | Backend (via the App, same as I1) | REST/HTTPS | images + location at the moment of capture | Flutter + Backend | Resolved (OQ-1) |
 | I7 | Drone image files | App or Backend | TBD | images (plus the drone's own GPS from EXIF or a log) | Backend / Flutter | TBD |
 | I8 | App | Map Provider | `flutter_map` + OSM tiles | map tiles | Flutter | Resolved (OQ-7) |

@@ -43,7 +43,7 @@ This decision closes `POST /telemetry`, which carried `x-status: TBD` in the ope
 **Negative, and accepted**
 - The dashboard is not truly real-time: it lags by up to 15 minutes (cadence) plus 10 to 15 seconds (polling).
 - The risk ratio is not in the design today (TBD-RISK-01), so the dashboard shows raw readings until it is settled.
-- The node's offline threshold must be longer than 15 minutes. Value TBD.
+- The node is offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`, FR-MON-02 and G40).
 - Polling makes repeated requests to the Backend while the monitoring screen is open.
 
 ## Related ADRs

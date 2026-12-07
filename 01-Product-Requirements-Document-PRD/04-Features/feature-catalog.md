@@ -40,7 +40,7 @@ The following twelve features constitute the baseline functional inventory of th
   - Displays periodic readings (reported every ~5 to 15 minutes) of ambient air temperature, relative humidity, and soil moisture.
   - Reports hardware operational status of connected ground nodes.
   - Links a physical node to a field by scanning the QR code on its enclosure `(Source: §4 F17; Decision: 2026-12-03)`.
-  - Displays incoming optical images from the mobile phone camera. Streaming video is **[TBD]**.
+  - Displays the stills captured with the mobile phone camera, each one with its processing state and, once completed, its diagnosis. The camera takes a photo, the photo is processed, the result comes back; there is no live stream `(Decision: 2026-12-03)`.
   - Surfaces backend-generated disease analysis results and allows opening full detection records.
   - The app polls the Backend every 10 to 15 seconds; no MQTT or websockets in the initial release `(Source: §3 F3; Decision: 2026-12-01, OQ-01, OQ-06)`.
 
@@ -100,7 +100,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Key Capabilities**:
   - Compiles foliar detection photos, disease identifications, capture timestamps, and GPS coordinates.
   - Incorporates the sensor readings (temperature, humidity, moisture) of the same field over the period the report covers `(Decision: 2026-12-03)`.
-  - Exports formatted PDF files for a selected farm, specific field, or scouting mission.
+  - Exports formatted PDF files for a selected farm or specific field.
   - Facilitates instant saving to device storage or sharing via mobile share sheets `(Source: §3 F9)`.
 
 ---
@@ -129,7 +129,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Objective**: Conversational advisory assistant delivering specialized plant pathology knowledge and treatment recommendations.
 - **Key Capabilities**:
   - Accepts natural language inquiries regarding foliar crop diseases and suspected field issues.
-  - Assists in interpreting submitted crop imagery where supported by the underlying vision model.
+  - Explains a specific result through **Ask Agro**: the detection result and the image it was made on are attached to the conversation, and the answer refers to both `(Decision: 2026-12-03)`.
   - Explains observed symptoms, underlying biological causes, and anticipated crop effects.
   - Recommends actionable prevention guidelines and targeted treatment options.
   - Supports multi-turn follow-up dialogues, optionally leveraging historical farm detections as conversational context.

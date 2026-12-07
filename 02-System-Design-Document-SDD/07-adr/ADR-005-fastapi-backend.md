@@ -12,7 +12,7 @@ The PRD leaves the Backend stack open (OQ-5). ADR-001 had proposed a modular mon
 
 **The Backend is FastAPI.**
 
-1. `03-api/openapi.yaml` (33 paths, 45 operations, OpenAPI 3.0.3) is the **contract** FastAPI is meant to implement.
+1. `03-api/openapi.yaml` (39 paths, 52 operations: 18 POST, 23 GET, 7 PATCH, 3 DELETE, 1 PUT; OpenAPI 3.0.3) is the **contract** FastAPI is meant to implement.
 2. From here on FastAPI generates the OpenAPI from the code. Any difference between the generated file and the SDD copy is treated as a contract change and goes through the consumers before it is merged (rule 4 in `integration-table.md`).
 3. Supabase as the Backend, option B in ADR-001, is not the choice.
 

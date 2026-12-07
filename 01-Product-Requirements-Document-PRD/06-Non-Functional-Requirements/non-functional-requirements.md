@@ -66,12 +66,18 @@ In strict accordance with the baseline project source file, non-functional requi
 
 ---
 
-### D. Usability, Accessibility & Localization `[Proposed]` (Source: §4 F24)
+### D. Usability, Accessibility & Localization `[Confirmed]` (Source: §4 F24; Decision: 2026-12-03)
 
-- **NFR-USE-01: Bilingual Localization (Arabic & English) `(Source: §4 F24)`**:
-  The mobile application interface, menus, labels, alerts, and report templates shall provide complete bidirectional localization supporting both Arabic (RTL) and English (LTR).
-  - *Rationale*: Broadens accessibility for regional farmers, field workers, and international agricultural consultants.
-  - *Verification*: Toggle language switch between Arabic and English; verify 100% string translation coverage and correct RTL/LTR layout mirroring.
+- **NFR-USE-01: Bilingual Localization (Arabic & English) `[Confirmed]` `(Source: §4 F24; Decision: 2026-12-03)`**:
+  The product is bilingual. Every interface string, menu, label, alert, validation message, and report template exists in both Arabic (RTL) and English (LTR), and the user can switch language at any time. The decision was taken on 2026-12-03; the requirement is no longer Proposed.
+  - *Disclaimer source*: the advisory notice required by NFR-SAFE-01 is a single Backend constant held in both languages (`DISCLAIMER_TEXT`, one `ar` entry and one `en` entry). Every response that carries the notice carries it in the language of the request. Neither the App nor the AI Agent composes, translates or stores its own copy of the text, so the notice cannot drift between the chat, the detection detail and the report.
+  - *Rationale*: Broadens accessibility for regional farmers, field workers, and international agricultural consultants, and a single bilingual source for the notice removes the class of bug where two screens show two different warnings.
+  - *Verification*: Switch between Arabic and English on every screen and verify complete string coverage and correct RTL/LTR mirroring. Request a completed detection and an Agent reply in each language and verify the notice matches the corresponding entry of the Backend constant character for character.
+
+- **NFR-USE-02: Defined States and Owned Copy on Every Screen `[Confirmed]` `(Decision: 2026-12-03)`**:
+  Every screen that reads data shall define and implement four states: loading, empty, error and offline. Every empty state shall offer the action that creates the first item or say why none exists. Every error shall be shown as one sentence in the user's language, derived from the Backend error code, at the field or action that caused it, with a retry only where the operation is safe to retry. No screen shall contain a hard-coded user-visible string: the strings live in the app's bilingual catalog. The single place these rules are written down is `06-cross-cutting/ui-behaviour.md` in the SDD.
+  - *Rationale*: A screen without a defined empty or error state is a screen that will be built with whatever the developer happened to do, and the review of 2026-12-03 found that this was true of almost every screen. One rule applied everywhere is cheaper than 34 separate decisions and it is what makes the app feel finished in the field, where the network is bad and the data is often empty.
+  - *Verification*: For each screen, force the four states and verify each renders with the specified content and action. Static check that no user-visible string is hard-coded outside the catalog.
 
 ---
 

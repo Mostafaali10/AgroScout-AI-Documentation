@@ -1,6 +1,6 @@
 # Reusable UI Component Library
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Standardized UI widgets across the AgroScout mobile and web applications.
 

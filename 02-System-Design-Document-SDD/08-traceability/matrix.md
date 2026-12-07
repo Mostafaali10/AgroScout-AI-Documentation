@@ -23,9 +23,10 @@ Stage 8 in the playbook, and the last item in the completion checklist. Before t
 | Status | What it means |
 | :-- | :-- |
 | ✅ Covered | There is an SDD element covering it and an AC that confirms it |
-| 📱 App only | A pure UI requirement. Its place is `05-tracks/flutter` (D9), which is not written yet, and it is not the SDD's place to decide its shape |
-| ⏳ TBD | Recorded as TBD in the PRD or in the SDD, and there is no implementation before the decision is taken |
+| 📱 App only | The requirement belongs to the App track, `05-tracks/flutter` (D9), which is not written yet; the SDD defines the contracts only |
+| ⏳ TBD | The requirement or design decision is undecided, is recorded as TBD in the PRD or SDD, and has no implementation before the decision is taken |
 | ⛔ Out of scope | The PRD itself says it is proposed or conditional, and it is not in v1 |
+| Measurement pending — no approved threshold | No actual measurement evidence exists in the repository, and no threshold is approved |
 
 ---
 
@@ -71,11 +72,12 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-MON-01 | Show temperature, humidity and soil moisture | `GET /fields/{field_id}/sensor-readings/latest`, `sensor_readings` | AC-03.1 | ✅ Covered |
-| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at` (threshold TBD) | AC-03.1 | ✅ Covered (threshold TBD) |
-| FR-MON-03 | Show live camera images | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` | AC-03.2 | ✅ Covered |
+| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at`, offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`) | AC-03.1 | ✅ Covered |
+| FR-MON-03 | Show the captured photos with their diagnosis; no live stream (2026-12-03) | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` + `GET /detections/{detection_id}` (I2) | AC-03.2 | ✅ Covered |
 | FR-MON-04 | Analysis results appear in monitoring | `GET /detections/{detection_id}` (I2, polling) | AC-03.3 | ✅ Covered |
 | FR-MON-05 | Polling every 10 to 15 seconds | ADR-006 + `latestSensorReadings` (the description in the openapi) | AC-03.4 | ✅ Covered |
-| FR-MON-06 | Pairing a node to a field by scanning the QR, and a code already paired is never repeated | `POST /fields/{field_id}/sensor-nodes` with `hardware_id`, `sensor_nodes.hardware_id` UK, `409 NODE_ALREADY_PAIRED` | AC-03.5 | ✅ Covered |
+| FR-MON-06 | Pair a node to a field by QR; reject a code assigned to an active node; allow an inactive retained row to be re-paired under FR-MON-07 | POST /fields/{field_id}/sensor-nodes; an active duplicate returns 409 NODE_ALREADY_PAIRED; re-pairing an inactive retained row uses POST /fields/{field_id}/sensor-nodes with the same hardware_id | AC-03.5 | ✅ Covered |
+| FR-MON-07 | Rename or remove a sensor node; re-pairing reactivates its retained row | `PATCH /sensor-nodes/{node_id}` for rename and `DELETE /sensor-nodes/{node_id}` for removal (I9); re-pairing a retained row reactivates it through `POST /fields/{field_id}/sensor-nodes` with the same `hardware_id`, preserving each reading's original `field_id` | AC-03.6 | ✅ Covered |
 
 ### F4: History & Details (FR-HIST)
 
@@ -90,9 +92,10 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-SETT-01 | View and edit the profile | `GET/PATCH /me`, `users` table | AC-05.1 | ✅ Covered |
-| ~~FR-SETT-02~~ | ~~Notification settings~~ **removed from the PRD on 2026-12-02** (tombstone in `FR-05-settings-and-profile.md`; the ID will not be reused) | None, and not required. `users.preferred_language` stays because it belongs to language, not notifications | ~~AC-05.2~~ (removed) | ⛔ Not in v1 |
+| ~~FR-SETT-02~~ | ~~Notification settings~~ **removed from the PRD on 2026-12-02** (tombstone in `FR-05-settings-and-profile.md`; the ID will not be reused). Notifications returned on 2026-12-03 as `FR-SETT-05` under a new ID | None, and not required. `users.preferred_language` stays because it belongs to language, not notifications | ~~AC-05.2~~ (removed) | ⛔ Not in v1 |
+| FR-SETT-05 | Notifications: the capability is decided, the event list is TBD (OQ-09) | `I11` (`01-integration/contracts/I11-notifications.md`) + ADR-007 (push is an optional fallback only) | AC-05.4 | 🟡 Contract written, transport and event list TBD |
 | FR-SETT-03 | Connection status and sync queue status | App only (D9) + `D8` | AC-05.3 | 📱 App only |
-| FR-SETT-04 | Safe logout | `POST /auth/logout` + `users.token_version` | AC-05.3 (session) | ✅ Covered |
+| FR-SETT-04 | Safe logout | `POST /auth/logout` + `users.token_version` | AC-05.3 (logout control) + AC-AUTH-04 (session revocation and credential clearing) | ✅ Covered |
 
 ### F6: Offline Mode & Sync (FR-SYNC)
 
@@ -142,6 +145,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-FRM-04 | Switching the active farm | `GET /farms/active` + `PUT /farms/active` + `users.active_farm_id` (settled 2026-12-02: the Backend is the source of truth; it used to be in the App only) + the screen in D9 | AC-10.3 | ✅ Covered |
 | FR-FRM-05 | The Owner adds a member by email and role, with no invite, no acceptance and no code | `POST /farms/{farm_id}/members` (direct add), `farm_members.role` | AC-10.4 | ✅ Covered |
 | FR-FRM-06 | Creating a farm with no clear reply: no automatic resend, and list-read first | `POST /farms` (no idempotency key) + the App rule in `errors.md` and `auth-and-roles.md` | AC-10.5 | ✅ Covered |
+| FR-FRM-07 | Change a member's role, remove a member, keep at least one Owner | `PATCH`/`DELETE /farms/{farm_id}/members/{user_id}` (I9), `farm_members.role`, `409 LAST_OWNER` | AC-10.6 (new) | ✅ Covered |
 
 ### F11: Camera & Submission (FR-CAM)
 
@@ -156,10 +160,10 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-AGT-01 | Questions in natural language | `POST /farms/{farm_id}/chat/messages` (I5) | AC-12.1 | ✅ Covered |
-| FR-AGT-02 | Image interpretation (where supported) | `ChatRequest.detection_id` + `I5` context (the image itself is not sent) | AC-12.2 | ✅ Covered |
+| FR-AGT-02 | Ask Agro: the detection result and its image are attached to the conversation (2026-12-03) | `ChatRequest.detection_id` → the Backend resolves the stored image → `I5` attachment (1024 px long edge) + `ChatMessage.attachment` | AC-12.2 | ✅ Covered |
 | FR-AGT-03 | Symptoms ← causes ← impact ← prevention and treatment | `ChatReply.reply` + rule 4 in `D7` (the ordering belongs to the prompt) | AC-12.3 | ✅ Covered |
 | FR-AGT-04 | Multi-turn context and farm history | `chat_messages`, `conversation_id`, `GET /farms/{id}/chat/conversations` + `…/messages` | AC-12.4 | ✅ Covered |
-| FR-AGT-05 | A mandatory disclaimer on every diagnostic reply | `ChatReply.disclaimer` + `detections.disclaimer` (2026-12-02), `D7`, `I5` | AC-12.5 + UI test on the details screen | ✅ Covered |
+| FR-AGT-05 | A mandatory disclaimer on every diagnostic reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03), served on every reply and every detection read; not stored, not supplied by the Agent. `D7`, `I2`, `I5` | AC-12.5 + UI test on the details screen | ✅ Covered |
 
 ---
 
@@ -169,21 +173,21 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| CAP-AI-01 | Inference on the Backend only | `ADR-003`, `I4`, the background worker in `D13` | AC-03.3 (e2e) | ✅ Covered |
-| CAP-AI-02 | Image ← label + confidence | `I4` (Backend ↔ AI Service), `detections.disease_label`/`confidence` | AC-03.3 | ✅ Covered |
-| CAP-AI-03 | bbox where the model supports it | `Prediction.bbox` nullable (0..1) | AC-03.3 | ✅ Covered |
-| CAP-AI-04 | The result appears on every screen | `detections` + `I2` (dashboard, history, map, reports) | AC-03.3, AC-04.1 | ✅ Covered |
+| CAP-AI-01 | Inference on the Backend only | `ADR-003`, `I4`, the background worker in `D13` | AC-03.3 (e2e), AC-XC-01 | ✅ Covered |
+| CAP-AI-02 | Image ← label + confidence | `I4` (Backend ↔ AI Service), `detections.disease_label`/`confidence` | AC-03.3, AC-02.3 | ✅ Covered |
+| CAP-AI-03 | bbox where the model supports it | `Prediction.bbox` nullable (0..1) | AC-03.3, AC-XC-02 | ✅ Covered |
+| CAP-AI-04 | The result appears on every screen | `detections` + `I2` (dashboard, history, map, reports) | AC-03.3, AC-04.1, AC-01.1, AC-02.2, AC-09.1 | ✅ Covered |
 | CAP-AI-05 | The model and the GPU are not settled yet | TBD in `ADR-003` and `D13` (`model_version` is a free field) | — | ⏳ TBD |
 
 ### CAP-IOT (sensor-data.md)
 
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| CAP-IOT-01 | Receive temperature, humidity and soil moisture | `POST /telemetry` (`X-Node-Key`), `sensor_readings`, `I3` | AC-03.1 | ✅ Covered |
-| CAP-IOT-02 | Support optional sensors | nullable columns in `sensor_readings` (`battery_v`, `leaf_wetness`, `soil_temp_c`) | AC-03.1 | ✅ Covered |
-| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | — (firmware build) | ✅ Covered |
-| CAP-IOT-04 | Readings appear on every screen | `latestSensorReadings`, `sensor-readings`, `Dashboard.latest_readings`, `ReportRequest.include_sensor_data` | AC-03.1, AC-09.2 | ✅ Covered |
-| CAP-IOT-05 | The protocol and the cadence | `ADR-006`: HTTP REST POST every 5 to 15 minutes + deep sleep, `I3` | AC-03.4 | ✅ Covered |
+| CAP-IOT-01 | Receive temperature, humidity and soil moisture | `POST /telemetry` (`X-Node-Key`), `sensor_readings`, `I3` | AC-03.1, AC-03.4 | ✅ Covered |
+| CAP-IOT-02 | Support optional sensors | nullable columns in `sensor_readings` (`battery_v`, `leaf_wetness`, `soil_temp_c`; columns exist but are not required in v1) | — | ⛔ Out of scope |
+| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | AC-XC-03, AC-XC-04 | ✅ Covered |
+| CAP-IOT-04 | Readings appear on every screen | `latestSensorReadings`, `sensor-readings`, `Dashboard.latest_readings`, `ReportRequest.include_sensor_data` | AC-03.1, AC-09.2, AC-01.1, AC-04.1 | ✅ Covered |
+| CAP-IOT-05 | The protocol and the cadence | `ADR-006`: HTTP REST POST every 5 to 15 minutes + deep sleep, `I3` | AC-03.4, AC-XC-05 | ✅ Covered |
 
 ---
 
@@ -193,15 +197,16 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | :-- | :-- | :-- | :-- | :-- |
 | NFR-ARCH-01 | Clean Architecture in the App | App only (D9). The SDD defines the contracts only | Architecture review | 📱 App only |
 | NFR-ARCH-02 | BLoC / Cubit | App only (D9) | Code review | 📱 App only |
-| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | Firmware build | ✅ Covered |
+| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | AC-XC-03, AC-XC-04 | ✅ Covered |
 | NFR-REL-01 | Zero data loss offline | `D5`, Local DB (ADR-004), the "no image is deleted because of a token" rule in `auth-and-roles.md` | AC-06.1 | ✅ Covered |
 | NFR-REL-02 | Idempotent upload | `detections.client_uuid` UK + `I1` + `D5` rule 3 | AC-06.4 | ✅ Covered |
 | NFR-REL-03 | The five states are visible to the user | `D8` + `detections.status` + `conventions.md` (the status values table) | AC-06.3 | ✅ Covered |
-| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | `ChatReply.disclaimer`, `detections.disclaimer` (2026-12-02), `D7`, `I2`, `D4` | AC-12.5 + UI test on the detection details screen and the chat | ✅ Covered |
-| NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3 | ✅ Covered |
-| NFR-USE-01 | Arabic and English | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the `disclaimer` text arrives ready-made from the Backend | Language toggle test + a review of the interface text (AC-05.2 was removed with FR-SETT-02, so there is no dedicated AC for language) | ✅ Covered |
-| NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | Image measurement | ⛔ Outside the SDD's bounds |
-| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4 + battery measurement | ✅ Covered |
+| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03) on every detection read and every Agent reply; not stored. `D7`, `I2`, `D4` | AC-12.5, AC-XC-07 | ✅ Covered |
+| NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3, AC-XC-08 | ✅ Covered |
+| NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | AC-XC-09 | ✅ Covered |
+| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 35 screen decisions) and the string catalog | AC-XC-10 | ✅ Covered |
+| NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | AC-XC-11 | Measurement pending — no approved threshold |
+| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4, AC-XC-05, AC-XC-06 + battery measurement | ✅ Covered |
 
 ---
 
@@ -213,6 +218,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-DASH-06 (weather) | Proposed and conditional in the PRD, and outside the v1 baseline |
 | ~~FR-SETT-02~~ (notification settings) | Removed from the PRD itself on 2026-12-02, not from the SDD. It no longer needs a decision |
 | CAP-AI-05, OQ-4 (the model and the taxonomy) | TBD in the PRD itself. The contract is fixed (`label` as free text + `model_version`) |
+| CAP-IOT-02, optional sensor ingestion | Proposed in the PRD itself |
 | I7 (the drone image path) | TBD (OQ-2). There is no contract, and no GPS field for the drone |
 | TBD-RISK-01 (a risk ratio from the sensors) | Not designed. There is no endpoint and no column (recorded in `scope-and-drivers.md`) |
 | The 24 proposed features (FEAT-REC) | Outside the core scope (12 features), except F17 (QR pairing), which entered v1 as FR-MON-06 on 2026-12-03 |
@@ -231,10 +237,10 @@ These are the tests that repeat across more than one row above, and are run once
 | Offline: take a photo with the network off, close the App, reopen it, bring the network back | NFR-REL-01, FR-SYNC-01/02, AC-06.1/06.2 |
 | Farm isolation: a user from another farm on the same IDs gets 404, not 403 | FR-FRM-03, AC-10.2 |
 | First farm: a new account creates a farm (2026-12-02) | FR-FRM-01, D-01 |
-| No farm yet: a new account opens the App | FR-FRM-05, FR-AUTH-08, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
+| No farm yet: a new account opens the App | D-09, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
 | Resending farm creation: cut the connection after the Backend created the farm | FR-FRM-06, AC-10.5, D-10 |
-| Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5 |
-| Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1 |
+| Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5, AC-XC-07 |
+| Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1, AC-01.1, AC-02.2 |
 
 ---
 
@@ -257,7 +263,7 @@ These are the tests that repeat across more than one row above, and are run once
 
 ## Open TBDs
 
-The rows whose status is `⏳ TBD` (CAP-AI-05), plus I7 and TBD-RISK-01. Any `📱 App only` row closes when D9 is written.
+The rows whose status is `⏳ TBD` (CAP-AI-05), plus I7 and TBD-RISK-01. NFR-PERF-01 remains open under Measurement pending — no approved threshold (AC-XC-11). Any `📱 App only` row closes when D9 is written.
 
 ## Related ADRs
 

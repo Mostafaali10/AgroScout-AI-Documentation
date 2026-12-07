@@ -14,8 +14,8 @@ Compiles inspection findings, diagnostic imagery, geolocation coordinates, and e
 
 ## 2. Detailed Functional Requirements `[Confirmed]` (Source: §3 F9)
 
-### FR-REP-01: PDF Document Generation `[Confirmed]` (Source: §3 F9)
-- **Requirement Statement**: The system shall generate formatted, printable PDF inspection reports on demand.
+### FR-REP-01: PDF Document Generation `[Confirmed]` (Source: §3 F9; Decision: 2026-12-03)
+- **Requirement Statement**: The system shall generate formatted, printable PDF inspection reports on demand. The report screen offers a scope (the whole farm or one field, `FR-REP-04`) and a period chosen from three presets: the last 7, 30 or 90 days. There is no custom date range in v1, which closes the period question left open in `UC-05`. The report language follows the app language.
 - **Rationale**: Farmers and agronomists require portable, offline-accessible documentation for agronomic consultations, chemical purchasing, or regulatory compliance.
 - **Verification**: Trigger PDF export and verify document generation without rendering errors.
 
@@ -34,7 +34,8 @@ Compiles inspection findings, diagnostic imagery, geolocation coordinates, and e
 - **Rationale**: Prevents clutter when reporting on specific problematic parcels.
 - **Verification**: Select a specific field filter and verify that only findings and sensors for that field appear in the generated document.
 
-### FR-REP-05: Local Storage & Native Sharing `[Confirmed]` (Source: §3 F9)
+### FR-REP-05: Local Storage & Native Sharing `[Confirmed]` (Source: §3 F9; Decision: 2026-12-03)
 - **Requirement Statement**: The mobile application shall allow users to save the generated PDF file directly to local device storage and dispatch it via native mobile operating system share sheets (e.g., messaging apps, email, cloud drives).
 - **Rationale**: Ensures rapid distribution to field consultants and agronomic advisors.
+- **File** `(Decision: 2026-12-03)`: the PDF is written to the app's documents directory as `agroscout-<farm>-<from>-<to>.pdf` and shared through the system share sheet. It stays on the device until the user deletes it; the App does not manage a report library.
 - **Verification**: Verify invocation of the native OS share sheet upon PDF generation completion.

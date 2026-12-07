@@ -1,6 +1,6 @@
 # Design Tokens Specification
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Platform-agnostic spacing, elevation, border-radius, and animation tokens.
 

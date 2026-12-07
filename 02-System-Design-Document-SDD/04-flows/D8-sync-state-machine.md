@@ -1,5 +1,5 @@
 # D8: Sync Lifecycle (State Machine)
-Status: Draft    Owner: Flutter    Version: 0.3
+Status: Draft    Owner: Flutter    Version: 0.4
 Updated 2026-12-02 (removed the `Uploading → Completed` shortcut; the path is now sequential as FR-SYNC-03 and AC-06.3 require) and 2026-12-03 (state colours)
 PRD refs: FR-SYNC-03, FR-SYNC-04, FR-SYNC-05, NFR-REL-03
 
@@ -8,6 +8,7 @@ PRD refs: FR-SYNC-03, FR-SYNC-04, FR-SYNC-05, NFR-REL-03
 Which five states does every item in the queue pass through, and what moves it from one to the next?
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#FFFFFF','lineColor':'#333333','textColor':'#111111','primaryTextColor':'#111111','primaryBorderColor':'#333333','edgeLabelBackground':'#FFFFFF','clusterBkg':'#F7F7F7','clusterBorder':'#9A9A9A','titleColor':'#111111'}}}%%
 stateDiagram-v2
   classDef onDevice fill:#DCEBFF,stroke:#1E66D0,color:#0B2E63
   classDef onBackend fill:#DDF3E1,stroke:#2E8B3E,color:#123D1A
@@ -32,6 +33,8 @@ stateDiagram-v2
   Completed : Completed
   Failed : Failed
 ```
+
+**Retry rule for a rejected item** (2026-12-03): an upload that fails with `413`, `415` or `422` moves the item to `failed` with `failure_code` set, and the queue stops retrying it automatically. Retry becomes manual only, and the row offers retake or delete. The five states do not change: what changes is that `failed` is not always retried.
 
 **Legend**: exactly 5 states, as FR-SYNC-03 requires. Colour: blue = the state lives on the phone (`pending_upload`, `uploading`), green = the state lives at the Backend (`processing`, `completed`), red = `failed`. The names shown to the user: Pending Upload, Uploading, Processing, Completed, Failed. The codes in the API and the DB: `pending_upload`, `uploading`, `processing`, `completed`, `failed`.
 

@@ -7,14 +7,14 @@ PRD refs: FR-AGT-01..05, NFR-SAFE-01/02, NFR-USE-01
 
 ## Context
 
-The PRD asks for a conversational agricultural advisor (FR-AGT-01..05) that answers questions about leaf diseases and pests, and orders its answer: symptoms → causes → impact → prevention and treatment, and returns a mandatory `disclaimer`, sources and a confidence "where supported". The PRD **does not say** which LLM or which retrieval method, and the SDD used to say "there is no ADR for the Agent", which breaks the document's own rule: no technology in the SDD without an ADR.
+The PRD asks for a conversational agricultural advisor (FR-AGT-01..05) that answers questions about leaf diseases and pests, and orders its answer: symptoms → causes → impact → prevention and treatment. The Agent returns `reply`, `confidence`, and `sources`; the Backend attaches the language-specific notice; the App-facing response carries the disclaimer. The PRD **does not say** which LLM or which retrieval method, and the SDD used to say "there is no ADR for the Agent", which breaks the document's own rule: no technology in the SDD without an ADR.
 
 Two real constraints:
 
 1. **Zero budget.** Mostafa set it (2026-12-02): everything in the project stays free, with no paid service and no paid library.
 2. **No GPU in the deployment.** The shape in `06-cross-cutting/deployment.md` is one container on a free plan. A model that needs a GPU does not fit in it.
 
-The contract (I5) is fixed and does not change with this decision: a question plus farm context → `reply` + `disclaimer` + `confidence` + `sources`.
+The contract (I5) is fixed and does not change with this decision: the Backend sends a question plus farm context to the Agent; the Agent returns reply, confidence and sources; the Backend attaches the language-specific disclaimer to the App response.
 
 ## The options
 
@@ -38,9 +38,9 @@ The contract (I5) is fixed and does not change with this decision: a question pl
 
 ## Proposed decision (the recommendation)
 
-1. **A for the demo and the deployment, and B as a local fallback.** Both behind one interface (`AgentClient` with one method: `answer(question, context) -> reply, confidence, sources, disclaimer`), so switching provider is a settings change, not a code change.
+1. **A for the demo and the deployment, and B as a local fallback.** Both behind one interface (`AgentClient` with one method: `answer(question, context) -> reply, confidence, sources`), so switching provider is a settings change, not a code change.
 2. **RAG over the team's own library** (the plant and disease PDFs). Chunking and embeddings are in the AI track, and the vectors are in Postgres. If the library is small (thousands of chunks, not millions), computing similarity in Python is enough and does not need an extension like pgvector on the free Postgres.
-3. **The `disclaimer` is not the LLM's responsibility.** The Backend sets it from `DISCLAIMER_TEXT` if the Agent did not return it (I5 rule 1), and that is the same constant that is written into `detections.disclaimer`. Meaning the Agent may forget, and the system will not.
+3. **The notice is the Backend's, not the LLM's.** The Agent does not return a disclaimer at all (I5 rule 1, revised 2026-12-03). The Backend attaches `DISCLAIMER_TEXT[lang]` to every reply and every detection read, in the request language, and stores nothing. Meaning the Agent may forget, and the system will not.
 4. **The `sources` come from the retrieved chunks** (file title plus page or section), so NFR-SAFE-02 has something real to show, not sources invented by the model.
 5. **No account data in the context** (D7 rule 2): agricultural context only, meaning conversation history, the latest diagnoses and the latest readings.
 6. **The prompt orders the answer** in the shape FR-AGT-03 asks for (symptoms, causes, impact, prevention and treatment) and returns `confidence` only if the model actually supports it, not a number made up.

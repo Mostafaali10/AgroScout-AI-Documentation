@@ -1,6 +1,6 @@
 # User Flow: Farm & Parcel Management
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Flow diagrams for parcel boundary drawing, crop assignment, and sensor association.
 

@@ -1,5 +1,5 @@
 # D3: ERD
-Status: Draft    Owner: Backend + Flutter    Version: 0.5
+Status: Draft    Owner: Backend + Flutter    Version: 0.6
 Updated: 2026-12-03 (removed `detection_reviews` from v1, added `hardware_id` to `sensor_nodes` for QR pairing, and coloured the diagram)
 PRD refs: FR-FRM-01..04, FR-CAM-02, FR-SYNC-03/04, FR-MSN-01..03, FR-MON-01/02, CAP-IOT-01/02, FR-AGT-04/05, NFR-REL-02, NFR-SAFE-01
 
@@ -8,7 +8,7 @@ PRD refs: FR-FRM-01..04, FR-CAM-02, FR-SYNC-03/04, FR-MSN-01..03, FR-MON-01/02, 
 The shape of the shared data, and how the tables are linked. Every FR has a table, a field or an endpoint that covers it; the full matrix is in `08-traceability/matrix.md` and the table below is a quick summary.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#DDF3E1','primaryBorderColor':'#2E8B3E','primaryTextColor':'#123D1A','lineColor':'#2E8B3E','tertiaryColor':'#F4FBF5'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#DDF3E1','primaryBorderColor':'#2E8B3E','primaryTextColor':'#123D1A','lineColor':'#2E8B3E','tertiaryColor':'#F4FBF5','background':'#FFFFFF','textColor':'#111111'}}}%%
 erDiagram
   users ||--o{ farm_members : has
   farms ||--o{ farm_members : has
@@ -19,6 +19,7 @@ erDiagram
   fields ||--o{ detections : has
   fields ||--o{ sensor_nodes : has
   sensor_nodes ||--o{ sensor_readings : sends
+  fields ||--o{ sensor_readings : records
   users ||--o{ chat_messages : writes
   farms ||--o{ chat_messages : scopes
   users {
@@ -65,7 +66,6 @@ erDiagram
     text status
     text disease_label
     real confidence
-    text disclaimer
   }
   sensor_nodes {
     uuid id PK
@@ -76,6 +76,7 @@ erDiagram
   sensor_readings {
     bigint id PK
     uuid node_id FK
+    uuid field_id FK
     timestamptz recorded_at
     real temperature_c
     real humidity_pct
@@ -98,11 +99,11 @@ PRD refs: above. Owner: Backend.
 - **`detections.client_uuid` is unique**: that is what delivers NFR-REL-02. The same payload five times gives one row.
 - **`detections.status`** stores only three states (`processing`, `completed`, `failed`). `pending_upload` and `uploading` exist in the App only, because the Backend has no record before the image arrives (D8).
 - **`predictions` as jsonb** because the model may return more than one bbox. `disease_label` and `confidence` are copied from the top prediction for filtering and analytics.
-- **`detections.disclaimer`** (2026-12-02): the standard notice text is stored with every `completed` record (NFR-SAFE-01). The reason is that the PRD requires the notice on the **detection detail screen** too, not only in the chat. If the text lived only in the App, every screen would have to remember it; if it lived only in the chat, the detection would have no text to show. The constraint `CHECK (status <> 'completed' OR disclaimer IS NOT NULL)` stops a completed record without a notice. Details in `02-data/data-dictionary.md` and `04-flows/D4-image-to-result.md`.
+- **No `disclaimer` column** (2026-12-03, replacing the 2026-12-02 decision): the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, attached to every response that carries a completed detection or an Agent reply, in the language of the request (NFR-USE-01, NFR-SAFE-01). A stored copy froze one language and could disagree with the chat; a constant cannot. The column and its `CHECK` constraint were removed, and the API field is still non-empty on a completed detection because the Backend attaches it at response time. Details in `02-data/data-dictionary.md` and `04-flows/D4-image-to-result.md`.
 - **No analytics table.** FR-ANL-01..04 are computed from `detections` at request time (GROUP BY on day, week, disease or field).
 - **No PostGIS and no geometry types.** `lat` and `lon` are plain numbers and `boundary` is GeoJSON in jsonb. That is simple and enough for the MVP. The playbook suggested PostGIS in OQ-5, but ADR-001 does not need it in v1.
 - **Farm isolation (FR-FRM-03)**: `detections` and `sensor_nodes` hang off `field_id`, and a field hangs off `farm_id`. Every query must pass through the user's `farm_members` row.
-- **Sensors are independent of images (OQ-3)**: settled (2026-12-01, ADR-006). There is no column and no relationship linking `sensor_readings` to any detection or AI result. A reading is stored as its own record and read as its own stream by `node_id` and time. **Do not add a link column.** The nearby readings shown in the detection detail (FR-HIST-01, 2026-12-03) are read the same way: a query on field and time (`sensor_nodes.field_id` plus `sensor_readings.recorded_at`), not a link column.
+- **Sensors are independent of images (OQ-3)**: settled (2026-12-01, ADR-006). There is no column and no relationship linking `sensor_readings` to any detection or AI result. A reading is stored as its own record and read as its own stream by `node_id`, its recorded `field_id`, and time. The Backend records the node's current field association with each reading; re-pairing changes the node's current `field_id` but never changes existing readings' `field_id`. **Do not add a link column to detections.** Nearby readings use the recorded field and time, not the node's current field association.
 - **No `detection_reviews` in v1** (2026-12-03): detection review (F-04) is deferred, so the table was removed from the ERD and from the data dictionary. Bringing it back in a later release needs an endpoint and an acceptance criterion too, not just a table.
 - **`sensor_readings` has a composite unique constraint**: `UNIQUE (node_id, recorded_at)`, not `UNIQUE (recorded_at)`. `recorded_at` alone is not unique, so that another node can send the same timestamp.
 
@@ -122,7 +123,7 @@ PRD refs: above. Owner: Backend.
 | FR-MON-01/02, FR-MON-06, CAP-IOT-01/02 | `sensor_nodes` (`hardware_id` is the QR pairing), `sensor_readings` |
 | FR-HIST-01..03, CAP-AI-04 | `detections` plus indexes, and nearby readings as a request-time query on `sensor_readings` (no column) |
 | FR-ANL-01..04 | Queries on `detections` |
-| FR-AGT-04/05, NFR-SAFE-01 | `chat_messages.disclaimer` plus `detections.disclaimer` (detection detail screen and chat screen) |
+| FR-AGT-04/05, NFR-SAFE-01, NFR-USE-01 | No column: the notice is the constant `DISCLAIMER_TEXT`, attached by the Backend to the chat reply and to the completed detection (2026-12-03) |
 | FR-REP-01..05 | Generated from `detections` and `sensor_readings`. No table |
 | §4 F19 (Proposed) | `farm_members.role` |
 | FR-SETT-01/04 | `users` |

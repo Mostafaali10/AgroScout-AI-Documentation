@@ -53,7 +53,7 @@ The AgroScout AI platform serves distinct agricultural personas and internal dev
 - **Key Responsibilities & Needs**:
   - Plan scouting missions and task checklists, and read the detections and sensor readings they surface `(Source: §3 F8, §4 F19)`.
   - Consult the AI Agricultural Agent on treatment and follow-up, using past detections as context `(Source: §3 F12)`.
-  - Read microclimate sensor telemetry (temperature, humidity, soil moisture) and the sensor-derived risk ratio, which are independent of image analysis `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
+  - Read the raw microclimate sensor measurements (temperature, humidity, soil moisture) displayed by the App as received; they are independent of image analysis `(Source: §2, §4 F2; Decision: 2026-12-01, OQ-03)`.
 - **Not in v1**: reviewing, confirming, or correcting an AI diagnosis (the Expert Review Workflow, `§4 F4`) is deferred out of v1 `(Decision: 2026-12-03)`; no role reviews a diagnosis in v1. See `04-Features/recommended-features.md` item 4.
 
 ---

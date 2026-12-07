@@ -35,11 +35,12 @@ This guarantees that:
 | **§3 F3.3** | `FEAT-03` | Live Monitoring | `FR-MON-04` | `US-03.3` | `AC-03.3` | Backend / AI Engine |
 | **§3 F3.4** | `FEAT-03` | Live Monitoring | `FR-MON-05` | `US-03.4` | `AC-03.4` | Ingestion / HTTP REST + polling |
 | **§4 F17** | `FEAT-03` | Live Monitoring | `FR-MON-06` | `US-03.5` | `AC-03.5` | Backend / Node Registry + Flutter |
+| **Decision 2026-12-03** | `FEAT-03` | Live Monitoring | `FR-MON-07` | `US-03.6` | `AC-03.6` | Backend / Node Registry + Flutter |
 | **§3 F4.1** | `FEAT-04` | History & Details | `FR-HIST-01` | `US-04.1` | `AC-04.1` | Central DB & Mobile Cache|
 | **§3 F4.2** | `FEAT-04` | History & Details | `FR-HIST-02` | `US-04.2` | `AC-04.2` | Flutter / Filtering Logic|
 | **§3 F4.3** | `FEAT-04` | History & Details | `FR-HIST-03` | `US-04.3` | `AC-04.3` | Flutter / Map Routing |
 | **§3 F5.1** | `FEAT-05` | Settings & Profile| `FR-SETT-01` | `US-05.1` | `AC-05.1` | Backend Auth & User DB |
-| **§3 F5.3** | `FEAT-05` | Settings & Profile| `FR-SETT-03, 04` | `US-05.3` | `AC-05.3` | Flutter / Auth Session |
+| **§3 F5.3** | `FEAT-05` | Settings & Profile| `FR-SETT-03, 04` | `US-05.3` | `AC-05.3 (logout control) + AC-AUTH-04 (session revocation and credential clearing)` | Flutter / Auth Session |
 | **§3 F6.1** | `FEAT-06` | Offline Mode | `FR-SYNC-01` | `US-06.1` | `AC-06.1` | Flutter / SQLite (drift or sqflite) |
 | **§3 F6.2** | `FEAT-06` | Offline Mode | `FR-SYNC-02` | `US-06.2` | `AC-06.2` | Flutter / Connectivity |
 | **§3 F6.3** | `FEAT-06` | Offline Mode | `FR-SYNC-03` | `US-06.3` | `AC-06.3` | Sync State Machine |
@@ -60,14 +61,17 @@ This guarantees that:
 | **§3 F10.3**| `FEAT-10` | Multi-Farm & Field| `FR-FRM-04` | `US-10.3` | `AC-10.3` | Flutter Context Switcher|
 | **Decision 2026-12-02** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-05` | `US-10.4` | `AC-10.4` | Backend Membership + Flutter |
 | **Decision 2026-12-02** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-06` | `US-10.5` | `AC-10.5` | Flutter / Farm Creation |
+| **Decision 2026-12-03** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-07` | `US-10.6` | `AC-10.6` | Backend / Farm Membership + Flutter |
 | **§3 F11.1**| `FEAT-11` | Camera Submission | `FR-CAM-01` | `US-11.1` | `AC-11.1` | Mobile Camera |
 | **§3 F11.2**| `FEAT-11` | Camera Submission | `FR-CAM-02` | `US-11.2` | `AC-11.2` | Mobile GPS Subsystem |
 | **§3 F11.3**| `FEAT-11` | Camera Submission | `FR-CAM-03` | `US-11.3` | `AC-11.3` | Ingestion API Transport |
 | **§3 F12.1**| `FEAT-12` | AI Advisor Agent | `FR-AGT-01` | `US-12.1` | `AC-12.1` | AI Conversational Service|
-| **§3 F12.2**| `FEAT-12` | AI Advisor Agent | `FR-AGT-02` | `US-12.2` | `AC-12.2` | Multi-Modal Vision Link |
+| **§3 F12.2**| `FEAT-12` | AI Advisor Agent | `FR-AGT-02` | `US-12.2` | `AC-12.2` | Ask Agro + Vision Link |
 | **§3 F12.3**| `FEAT-12` | AI Advisor Agent | `FR-AGT-03` | `US-12.3` | `AC-12.3` | Agronomic Knowledge Base |
 | **§3 F12.4**| `FEAT-12` | AI Advisor Agent | `FR-AGT-04` | `US-12.4` | `AC-12.4` | Multi-Turn Dialogue Memory|
 | **§3 F12.5**| `FEAT-12` | AI Advisor Agent | `FR-AGT-05` | `US-12.5` | `AC-12.5` | Mandatory Safety Disclaimer|
+
+| **Decision 2026-12-03** | `FEAT-05` | Settings & Profile | `FR-SETT-05` | `US-05.4` | `AC-05.4` | Backend Notification Service + Flutter |
 
 > **The `§3 F5.2` row was removed on 2026-12-02** with `FR-SETT-02`, `US-05.2`, and `AC-05.2` (application and notification preferences). The IDs are retired and are not reused.
 
@@ -100,8 +104,9 @@ Authentication is not a `§3` baseline feature, so these rows cite the recorded 
 | **§5 Software** | Embedded Firmware (C++ / Arduino on ESP32) | `NFR-ARCH-03` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§3 F6** | Reliability & Idempotent Offline Synchronization | `NFR-REL-01` to `NFR-REL-03` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§3 F12, §4 F16**| Safety Guardrail & Diagnostic Uncertainty | `NFR-SAFE-01`, `NFR-SAFE-02` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
+| **Decision 2026-12-03** | Screen States and Interface Copy | `NFR-USE-02` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§4 F24** | Bilingual Localization (Arabic & English) | `NFR-USE-01` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
 | **§5 Components**| Hardware Performance & Optical Trade-Offs | `NFR-PERF-01`, `NFR-PERF-02` | `06-Non-Functional-Requirements/non-functional-requirements.md` |
-| **§7 Items** | Architectural Open Questions Register | `OQ-01` to `OQ-08` | `02-Scope/open-questions.md` |
+| **§7 Items** | Architectural Open Questions Register | `OQ-01` to `OQ-10` | `02-Scope/open-questions.md` |
 | **Decision 2026-12-02** | Authentication & Session Model | `FR-AUTH-01` to `FR-AUTH-08` | `05-Functional-Requirements/FR-00-authentication.md` |
-| **§4 Rec Features**| Prioritized Enhancements & Differentiating Features | `FEAT-REC-01` to `FEAT-REC-24` | `04-Features/recommended-features.md` |
+| **§4 Rec Features**| Prioritized Enhancements & Differentiating Features | `§4 F1` to `§4 F24` | `04-Features/recommended-features.md` |

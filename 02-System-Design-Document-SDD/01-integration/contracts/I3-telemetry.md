@@ -56,7 +56,7 @@ A duplicate reading (same node, same `recorded_at`) is counted in `duplicates` a
 | :-- | :-- |
 | 401 | Stop sending. The key is wrong or the node was revoked |
 | 422 | Drop this reading (it carries a bad value) |
-| 5xx / no response | Try again on the next cycle. Buffering is the Embedded track's decision |
+| 5xx / no response | Try again on the next cycle. Allow pending readings to upload before re-pairing (G64) |
 
 ## Independence from images (OQ-3)
 
@@ -67,4 +67,9 @@ A duplicate reading (same node, same `recorded_at`) is counted in `duplicates` a
 
 ## TBDs
 
-The offline threshold (it must be longer than 15 minutes), buffering on the node, the node's network connection type, and the sensor-derived risk ratio (TBD-RISK-01: no equation and no thresholds).
+The node's network connection type, and the sensor-derived risk ratio (TBD-RISK-01: no equation and no thresholds).
+
+## Known limitations (v1)
+
+- Buffered readings are attributed at upload time, not at recording time. `sensor_readings.field_id` is fixed when the Backend accepts the reading, so a reading buffered on the node before a re-pair is stored against the field the node is paired to when it finally uploads.
+- v1 accepts this. The mitigation is an operating instruction, not an enforced check: a node holding un-uploaded readings must be allowed to upload before it is re-paired. The Backend cannot observe a node's buffer, so nothing in the product warns the user.

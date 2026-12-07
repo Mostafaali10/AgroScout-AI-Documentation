@@ -38,5 +38,5 @@
   4. Use case completes locally; synchronization is deferred until connection is restored (see `UC-03`).
 - **4b. Missing GPS Coordinates**:
   1. Device fails to acquire GPS fix (e.g. dense canopy or disabled hardware).
-  2. System prompts scout to associate the photo with a registered farm field zone manually `(Source: §3 F2, §3 F11)`.
-  3. Payload is packaged with zone identifier and submitted.
+  2. The system informs the user once, at capture time, that the photo will not appear on the map because GPS coordinates are unavailable. `(Source: §3 F11; FR-CAM-02)`
+  3. Payload is submitted with the `field_id` selected in the camera and `lat` / `lon` as null. The image is marked "no location" and does not appear on the map `(Source: §3 F2, §3 F11; FR-CAM-02; Decision: G07)`.

@@ -9,6 +9,7 @@ PRD refs: OQ-7, FR-MAP-01..04, FR-SYNC-01..04, NFR-REL-01, NFR-ARCH-01/02
 1. **Map**: `flutter_map` with **OpenStreetMap tiles**. Not Mapbox and not Google Maps.
 2. **Offline storage**: **SQLite** (`drift` or `sqflite`), not Hive. The choice between `drift` and `sqflite` goes back to the Flutter track (ADR-004 recommended `drift`).
 3. **Firebase**: an **optional fallback only**, for auth and push notifications, and only if the team cannot do auth and notifications on FastAPI. **Firebase Storage is not used.** Images go to the Object Store.
+4. **Notifications are in the product since 2026-12-03** (`FR-SETT-05`, `OQ-09`): the capability is decided, the event list is not. This ADR still fixes only the boundary: if push is used it is a signal, the App makes the same GET, and nothing in the contracts changes. The provider and the event list stay TBD with the notification decision, not here.
 
 ## What this closes
 

@@ -27,3 +27,4 @@ Detailed step-by-step nominal flows, preconditions, and exception handling for c
 - [UC-02: Backend AI Disease Analysis & Spatial Mapping](use-case-specifications/UC-02-backend-disease-analysis.md)
 - [UC-03: Offline Inspection Storage & Eventual Sync](use-case-specifications/UC-03-offline-data-synchronization.md)
 - [UC-04: AI Agricultural Agent Advisory Consultation](use-case-specifications/UC-04-ai-agent-consultation.md)
+- [UC-05: Exporting Shareable PDF Agronomic Report](use-case-specifications/UC-05-export-pdf-report.md)
