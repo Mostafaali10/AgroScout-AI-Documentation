@@ -23,9 +23,11 @@ Stage 8 in the playbook, and the last item in the completion checklist. Before t
 | Status | What it means |
 | :-- | :-- |
 | ✅ Covered | There is an SDD element covering it and an AC that confirms it |
-| 📱 App only | A pure UI requirement. Its place is `05-tracks/flutter` (D9), which is not written yet, and it is not the SDD's place to decide its shape |
-| ⏳ TBD | Recorded as TBD in the PRD or in the SDD, and there is no implementation before the decision is taken |
+| 📱 App only | The requirement belongs to the App track, `05-tracks/flutter` (D9), which is not written yet; the SDD defines the contracts only |
+| ⏳ TBD | The requirement or design decision is undecided, is recorded as TBD in the PRD or SDD, and has no implementation before the decision is taken |
 | ⛔ Out of scope | The PRD itself says it is proposed or conditional, and it is not in v1 |
+| Measurement pending — no approved threshold | No actual measurement evidence exists in the repository, and no threshold is approved |
+| Measured — no threshold | Actual measurement evidence exists in the repository and no approved threshold exists; this does not mean the requirement is met |
 
 ---
 
@@ -172,21 +174,21 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| CAP-AI-01 | Inference on the Backend only | `ADR-003`, `I4`, the background worker in `D13` | AC-03.3 (e2e) | ✅ Covered |
-| CAP-AI-02 | Image ← label + confidence | `I4` (Backend ↔ AI Service), `detections.disease_label`/`confidence` | AC-03.3 | ✅ Covered |
-| CAP-AI-03 | bbox where the model supports it | `Prediction.bbox` nullable (0..1) | AC-03.3 | ✅ Covered |
-| CAP-AI-04 | The result appears on every screen | `detections` + `I2` (dashboard, history, map, reports) | AC-03.3, AC-04.1 | ✅ Covered |
+| CAP-AI-01 | Inference on the Backend only | `ADR-003`, `I4`, the background worker in `D13` | AC-03.3 (e2e), AC-XC-01 | ✅ Covered |
+| CAP-AI-02 | Image ← label + confidence | `I4` (Backend ↔ AI Service), `detections.disease_label`/`confidence` | AC-03.3, AC-02.3 | ✅ Covered |
+| CAP-AI-03 | bbox where the model supports it | `Prediction.bbox` nullable (0..1) | AC-03.3, AC-XC-02 | ✅ Covered |
+| CAP-AI-04 | The result appears on every screen | `detections` + `I2` (dashboard, history, map, reports) | AC-03.3, AC-04.1, AC-01.1, AC-02.2, AC-09.1 | ✅ Covered |
 | CAP-AI-05 | The model and the GPU are not settled yet | TBD in `ADR-003` and `D13` (`model_version` is a free field) | — | ⏳ TBD |
 
 ### CAP-IOT (sensor-data.md)
 
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| CAP-IOT-01 | Receive temperature, humidity and soil moisture | `POST /telemetry` (`X-Node-Key`), `sensor_readings`, `I3` | AC-03.1 | ✅ Covered |
-| CAP-IOT-02 | Support optional sensors | nullable columns in `sensor_readings` (`battery_v`, `leaf_wetness`, `soil_temp_c`) | AC-03.1 | ✅ Covered |
-| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | — (firmware build) | ✅ Covered |
-| CAP-IOT-04 | Readings appear on every screen | `latestSensorReadings`, `sensor-readings`, `Dashboard.latest_readings`, `ReportRequest.include_sensor_data` | AC-03.1, AC-09.2 | ✅ Covered |
-| CAP-IOT-05 | The protocol and the cadence | `ADR-006`: HTTP REST POST every 5 to 15 minutes + deep sleep, `I3` | AC-03.4 | ✅ Covered |
+| CAP-IOT-01 | Receive temperature, humidity and soil moisture | `POST /telemetry` (`X-Node-Key`), `sensor_readings`, `I3` | AC-03.1, AC-03.4 | ✅ Covered |
+| CAP-IOT-02 | Support optional sensors | nullable columns in `sensor_readings` (`battery_v`, `leaf_wetness`, `soil_temp_c`; columns exist but are not required in v1) | — | ⛔ Out of scope |
+| CAP-IOT-03 | C++/Arduino firmware on the ESP32 | `NFR-ARCH-03`, `I3`, `ADR-002` | AC-XC-03 | ✅ Covered |
+| CAP-IOT-04 | Readings appear on every screen | `latestSensorReadings`, `sensor-readings`, `Dashboard.latest_readings`, `ReportRequest.include_sensor_data` | AC-03.1, AC-09.2, AC-01.1, AC-04.1 | ✅ Covered |
+| CAP-IOT-05 | The protocol and the cadence | `ADR-006`: HTTP REST POST every 5 to 15 minutes + deep sleep, `I3` | AC-03.4, AC-XC-05 | ✅ Covered |
 
 ---
 
@@ -196,16 +198,16 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | :-- | :-- | :-- | :-- | :-- |
 | NFR-ARCH-01 | Clean Architecture in the App | App only (D9). The SDD defines the contracts only | Architecture review | 📱 App only |
 | NFR-ARCH-02 | BLoC / Cubit | App only (D9) | Code review | 📱 App only |
-| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | Firmware build | ✅ Covered |
+| NFR-ARCH-03 | C++/Arduino firmware | ESP32 Node, `I3`, `ADR-002` | AC-XC-04 | ✅ Covered |
 | NFR-REL-01 | Zero data loss offline | `D5`, Local DB (ADR-004), the "no image is deleted because of a token" rule in `auth-and-roles.md` | AC-06.1 | ✅ Covered |
 | NFR-REL-02 | Idempotent upload | `detections.client_uuid` UK + `I1` + `D5` rule 3 | AC-06.4 | ✅ Covered |
 | NFR-REL-03 | The five states are visible to the user | `D8` + `detections.status` + `conventions.md` (the status values table) | AC-06.3 | ✅ Covered |
-| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03) on every detection read and every Agent reply; not stored. `D7`, `I2`, `D4` | AC-12.5 + UI test on the detection details screen and the chat | ✅ Covered |
-| NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3 | ✅ Covered |
-| NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | Language toggle test + a review of the interface text (there is no dedicated AC number for language) | ✅ Covered |
-| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 31 screen decisions) and the string catalog | A state check per screen plus a static check on the catalog | ✅ Covered |
-| NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | Image measurement | ⛔ Outside the SDD's bounds |
-| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4 + battery measurement | ✅ Covered |
+| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03) on every detection read and every Agent reply; not stored. `D7`, `I2`, `D4` | AC-12.5, AC-XC-07 | ✅ Covered |
+| NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3, AC-XC-08 | ✅ Covered |
+| NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | AC-XC-09 | ✅ Covered |
+| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 31 screen decisions) and the string catalog | AC-XC-10 | ✅ Covered |
+| NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | AC-XC-11 | Measurement pending — no approved threshold |
+| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4, AC-XC-06 + battery measurement | ✅ Covered |
 
 ---
 

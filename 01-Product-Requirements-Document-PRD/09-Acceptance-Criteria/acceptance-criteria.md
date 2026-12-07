@@ -84,3 +84,82 @@ These criteria cover `FR-00-authentication.md`. They are separated from the feat
 | **AC-AUTH-06** | Authentication | A password reset request returns the same acknowledgement for a registered and an unregistered address. | Enumeration Resistance Test | **Pass**: Identical status and body for both cases. |
 | **AC-AUTH-07** | Authentication | A valid reset token sets a new password; an invalid, expired, or reused token is rejected distinctly. | Reset Token Test | **Pass**: The new password works; reuse returns `RESET_TOKEN_INVALID` and prompts for a new link. |
 | **AC-AUTH-08** | Authentication | An authenticated user with an expired token opens cached data offline; permissions are revalidated on reconnect; local records stay scoped to their account. | Offline Session Test | **Pass**: Cached screens open offline with the offline indicator and last-sync time; a revoked membership disappears on reconnect and queued uploads are rejected rather than reported as synced; a second account sees none of the first account's records. |
+
+## 4. Cross-Cutting Acceptance Criteria
+
+### AC-XC-01 — CAP-AI-01
+
+- **Criterion**: Submitted foliage imagery reaches the Central Backend and inference executes there; on-device neural execution is not the primary path.
+- **Test type**: Code inspection and network trace.
+- **Pass condition**: The trace shows the submitted image reaching the Central Backend and inference executing there, and code inspection confirms that on-device neural execution is not the primary operational path.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/disease-detection.md:32`.
+
+### AC-XC-02 — CAP-AI-03
+
+- **Criterion**: Record whether the selected model architecture supports localization. When supported, the response carries normalized bounding-box coordinates; when not supported, bounding boxes are not required.
+- **Test type**: Response contract test.
+- **Pass condition**: The evidence records the supported or not-supported branch. The supported branch passes only when normalized bounding-box coordinates are present; the not-supported branch is recorded without requiring coordinates.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/disease-detection.md:42`.
+
+### AC-XC-03 — CAP-IOT-03
+
+- **Criterion**: The firmware is implemented in C++ against the Arduino framework on ESP32, and its GPIO interface is exercised on both digital and analog pin classes.
+- **Test type**: Target build and physical GPIO test.
+- **Pass condition**: The firmware compiles for the ESP32 Arduino target; both pin classes are exercised; the test record names each pin exercised and the sensor connected to it, or records that no sensor was connected to that pin.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:62`.
+
+### AC-XC-04 — NFR-ARCH-03
+
+- **Criterion**: Firmware for every physical ground node in the v1 build compiles for the ESP32 Arduino target from C++ sources.
+- **Test type**: Firmware build.
+- **Pass condition**: The build record identifies every physical ground node in the v1 build and shows a successful ESP32 Arduino-target build from C++ sources for each node.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:30`.
+
+### AC-XC-05 — CAP-IOT-05
+
+- **Criterion**: At the PRD's 5- and 15-minute cycles, the node sends plain HTTP REST POST reports, uses no MQTT or websocket, and enters deep sleep between reports.
+- **Test type**: Physical-node protocol and sleep test.
+- **Pass condition**: At both cycles, the evidence confirms HTTP REST POST reporting, no MQTT or websocket use, and deep sleep between reports. State whether sleep was verified by current-draw measurement or firmware inspection; do not apply a battery threshold.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:76`.
+
+### AC-XC-06 — NFR-PERF-02
+
+- **Criterion**: Record battery discharge during telemetry cycles of 5, 10, and 15 minutes.
+- **Test type**: Battery measurement.
+- **Pass condition**: The measured discharge and its units are recorded for each of the three cycles. This criterion records measurements only; it has no threshold and does not claim that NFR-PERF-02 is met.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:97`.
+
+### AC-XC-07 — NFR-SAFE-01
+
+- **Criterion**: The advisory uncertainty notice appears on a completed detection's detail view and on an Agent reply, in the active language.
+- **Test type**: Localized UI test.
+- **Pass condition**: In each tested active language, the notice is visible on both the completed detection detail view and the Agent reply.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:58`.
+
+### AC-XC-08 — NFR-SAFE-02
+
+- **Criterion**: Where a recommendation supports references and confidence, it shows both.
+- **Test type**: Agent response test.
+- **Pass condition**: The evidence records whether the exercised recommendation supports references and confidence. If supported, both references and confidence are present in the recommendation.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:63`.
+
+### AC-XC-09 — NFR-USE-01
+
+- **Criterion**: The language switch works, and interface strings, menus, labels, alerts, validation messages, and report templates exist in Arabic (RTL) and English (LTR). The advisory notice matches the `DISCLAIMER_TEXT` entry for the active language.
+- **Test type**: Localization and RTL/LTR UI test.
+- **Pass condition**: Switching languages displays the specified interface content in both languages with the corresponding RTL/LTR direction, and the notice matches the `DISCLAIMER_TEXT` entry for the active language.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:72-73`.
+
+### AC-XC-10 — NFR-USE-02
+
+- **Criterion**: Each data-reading screen implements loading, empty, error, and offline states; each empty state offers the creating action or explains why none exists; each error is one localized sentence derived from the Backend error code, with retry only where safe; no user-visible string is hard-coded outside the bilingual catalog.
+- **Test type**: Per-screen state test and catalog static check.
+- **Pass condition**: Every data-reading screen passes all four state checks, empty states meet the specified action/explanation rule, errors meet the localization and safe-retry rules, and the static check finds no user-visible strings hard-coded outside the bilingual catalog.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:78`.
+
+### AC-XC-11 — NFR-PERF-01
+
+- **Criterion**: Benchmark the camera under direct midday sunlight and close-canopy shade and record the measurements.
+- **Test type**: Camera image-quality measurement.
+- **Pass condition**: Measurements are recorded for both specified lighting conditions. This criterion has no threshold and does not claim that NFR-PERF-01 is met.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:92`.
