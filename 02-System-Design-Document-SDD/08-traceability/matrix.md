@@ -218,7 +218,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-DASH-06 (weather) | Proposed and conditional in the PRD, and outside the v1 baseline |
 | ~~FR-SETT-02~~ (notification settings) | Removed from the PRD itself on 2026-12-02, not from the SDD. It no longer needs a decision |
 | CAP-AI-05, OQ-4 (the model and the taxonomy) | TBD in the PRD itself. The contract is fixed (`label` as free text + `model_version`) |
-| CAP-IOT-02 | CAP-IOT-02 is [Proposed] in the PRD |
+| CAP-IOT-02, optional sensor ingestion | Proposed in the PRD itself |
 | I7 (the drone image path) | TBD (OQ-2). There is no contract, and no GPS field for the drone |
 | TBD-RISK-01 (a risk ratio from the sensors) | Not designed. There is no endpoint and no column (recorded in `scope-and-drivers.md`) |
 | The 24 proposed features (FEAT-REC) | Outside the core scope (12 features), except F17 (QR pairing), which entered v1 as FR-MON-06 on 2026-12-03 |
@@ -240,7 +240,7 @@ These are the tests that repeat across more than one row above, and are run once
 | No farm yet: a new account opens the App | FR-FRM-05, FR-AUTH-08, AC-AUTH-08 (empty screen + `404 NO_ACTIVE_FARM`) |
 | Resending farm creation: cut the connection after the Backend created the farm | FR-FRM-06, AC-10.5, D-10 |
 | Disclaimer: every chat reply and every completed detection has non-empty text with it | NFR-SAFE-01, FR-AGT-05, AC-12.5, AC-XC-07 |
-| Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1 |
+| Full trace: an image from the camera until it shows up in the PDF | CAP-AI-04, FR-HIST-01, FR-REP-01/02, AC-03.3/04.1/09.1, AC-01.1, AC-02.2 |
 
 ---
 

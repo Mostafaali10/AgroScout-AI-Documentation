@@ -101,19 +101,19 @@ These criteria cover `FR-00-authentication.md`. They are separated from the feat
 - **Pass condition**: The evidence records the supported or not-supported branch. The supported branch passes only when normalized bounding-box coordinates are present; the not-supported branch is recorded without requiring coordinates.
 - **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/disease-detection.md:42`.
 
-### AC-XC-03 — CAP-IOT-03
+### AC-XC-03 — CAP-IOT-03, NFR-ARCH-03
 
 - **Criterion**: The firmware is implemented in C++ against the Arduino framework on ESP32, and its GPIO interface is exercised on both digital and analog pin classes.
 - **Test type**: Target build and physical GPIO test.
 - **Pass condition**: The firmware compiles for the ESP32 Arduino target; both pin classes are exercised; the test record names each pin exercised and the sensor connected to it, or records that no sensor was connected to that pin.
-- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:62`.
+- **PRD source**: `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:62`; `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:30`.
 
-### AC-XC-04 — NFR-ARCH-03
+### AC-XC-04 — NFR-ARCH-03, CAP-IOT-03
 
 - **Criterion**: Firmware for every physical ground node in the v1 build compiles for the ESP32 Arduino target from C++ sources.
-- **Test type**: Firmware build.
+- **Test type**: Continuous compilation check of firmware source.
 - **Pass condition**: The build record identifies every physical ground node in the v1 build and shows a successful ESP32 Arduino-target build from C++ sources for each node.
-- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:30`.
+- **PRD source**: `01-Product-Requirements-Document-PRD/06-Non-Functional-Requirements/non-functional-requirements.md:30`; `01-Product-Requirements-Document-PRD/05-Functional-Requirements/sensor-data.md:62`.
 
 ### AC-XC-05 — CAP-IOT-05, NFR-PERF-02
 
