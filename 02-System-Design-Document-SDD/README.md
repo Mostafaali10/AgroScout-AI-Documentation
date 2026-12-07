@@ -12,7 +12,9 @@ Every file is **Draft**. Every ADR is **Proposed**: they are proposals, not team
 
 - Anything in the SDD has to trace back to a requirement or a TBD in the PRD.
 - Any TBD in the PRD stays a TBD here. It does not become a decision without an ADR and the team's approval.
-- **Recorded exception (2026-12-01):** Mostafa settled 6 of the 10 OQs (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). They are recorded as Resolved in `scope-and-drivers.md` and in ADR-005..008 (still Proposed). **OQ-04, OQ-08, OQ-09 and OQ-10 are still open**, and the drone path (I7) is still TBD.
+- **Recorded exception (2026-12-01):** Mostafa settled 6 of the 10 OQs (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). They are recorded as Resolved in `scope-and-drivers.md` and in ADR-005..008 (still Proposed).
+  **OQ-04, OQ-08 and OQ-10 are still open**, and the drone path (I7) is still TBD.
+  OQ-09 is partly confirmed.
 - **Recorded exception (2026-12-02):** the SDD review turned up 5 problems plus small items, and the decisions taken on them are recorded in `scope-and-drivers.md` under the 2026-12-02 decisions (D-01..D-06). Later the same day, a round of alignment with the new PRD added D-07..D-10 (email verification, active farm, the no-farm-yet state, and the resend rule on farm creation). These are the only decisions that do not come from the PRD itself.
 - No technology in the document unless the PRD names it or an ADR justifies it (FastAPI, PostgreSQL, JWT, SQLite, OpenStreetMap, Render/Railway come from ADR-001, ADR-004, ADR-005 and ADR-007 and are all Proposed; the Agent's LLM and RAG now have ADR-009).
 

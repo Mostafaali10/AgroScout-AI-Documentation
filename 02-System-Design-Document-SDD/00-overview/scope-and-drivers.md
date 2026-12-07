@@ -44,7 +44,9 @@ The PRD is the single source of truth (`01-Product-Requirements-Document-PRD`). 
 
 ## The PRD open questions and where the SDD stands on each
 
-The ten open questions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). **OQ-04, OQ-08, OQ-09 and OQ-10 are still open.** The ADRs are still Status: Proposed and the team is what approves them.
+The ten open questions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07).
+**OQ-04, OQ-08 and OQ-10 are still open.**
+OQ-09 is partly confirmed. The ADRs are still Status: Proposed and the team is what approves them.
 
 | OQ | Topic | Status in the SDD | ADR |
 | :-- | :-- | :-- | :-- |
