@@ -26,7 +26,7 @@ The contract defines **pull endpoints only**, and the App is the one asking. The
 | `GET /api/v1/farms/{farm_id}/dashboard` | the latest detections and the latest sensor readings | FR-DASH-02/03 |
 | `GET /api/v1/fields/{field_id}/sensor-readings/latest` | the latest reading per node (what live monitoring polls every 10 to 15 seconds) | FR-MON-01/02 |
 
-> **TBD-RISK-01 (placeholder):** the PRD asks for a sensor-derived risk ratio on the dashboard, and it is not designed yet. There is no endpoint and no field for it in this contract today; shape and scale are open. Details in `00-overview/scope-and-drivers.md`.
+> **TBD-RISK-01 (placeholder):** the PRD asks for a sensor-derived risk ratio on the dashboard, and it is not calculated in v1. There is no endpoint and no field for it in this contract today; shape and scale are open. Details in `00-overview/scope-and-drivers.md`.
 
 ## Example: success (completed)
 

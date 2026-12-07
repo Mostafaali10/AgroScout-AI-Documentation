@@ -1148,7 +1148,8 @@ paths:
       description: 'Pairing (FR-MON-06) or re-pairing (FR-MON-07). The technician scans the QR code on the enclosure,
         the App sends the scanned code as hardware_id, and the field comes from the route. hardware_id is unique across
         the product. A code assigned to an active node returns 409 NODE_ALREADY_PAIRED and no second node is created.
-        A code whose node is retained but inactive reactivates that row under FR-MON-07. Historical readings keep their
+        A code whose node is retained but inactive reactivates that row under FR-MON-07. Reactivating a retained row returns a
+        new node key, shown once; only its hash is stored. Historical readings keep their
         original field association. The node key is returned once.'
       operationId: createSensorNode
       requestBody:
