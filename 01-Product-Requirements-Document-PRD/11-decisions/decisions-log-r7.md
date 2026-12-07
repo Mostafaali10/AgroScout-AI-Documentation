@@ -79,6 +79,7 @@ This log is the record of that. One row per gap. Where a row is marked **least s
 | **G62** | Farm boundary | No polygon for the farm in v1; the map frames its fields | One geometry per level, no outline that has to agree with its fields |
 | **G63** | UX folder | Reference for visual style only; the "Approved Baseline" label is removed from all 17 files that carried it; the SDD is the source of behaviour | The folder was never approved and cannot be followed as written |
 | **G64** | Buffered readings after a re-pair | No user-facing warning in v1. The Backend cannot observe the node's buffer, and no API or firmware signal is added. The operating instruction is to allow pending readings to upload before re-pairing | A warning cannot be enforced without a buffer signal, which is not added in v1. The procedural instruction is the v1 mitigation |
+| **G65** | No-GPS image attribution | A no-GPS image is attributed only to the field selected in the camera; there is no separate sub-field zone identifier in v1 | This records the FR-CAM-02 no-location interpretation without adding a separate zone identifier |
 ## Where each decision lives
 
 - The screen-level rules (the four states, the error map, the 35 screen decisions) are in `SDD/06-cross-cutting/ui-behaviour.md`. That file is the one place to change them.

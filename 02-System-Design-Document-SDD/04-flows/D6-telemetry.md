@@ -59,14 +59,14 @@ PRD refs: above. Owner: Embedded.
 3. `recorded_at` is optional. If the node has no clock, the Backend uses the receive time.
 4. A duplicate reading (same `node_id` and `recorded_at`) is counted as a duplicate and not stored again.
 5. The Backend updates `last_seen_at`, which drives online and offline (FR-MON-02). A node is offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`); the threshold is fixed in v1.
-6. What happens when the node cannot send, buffering or not, is the Embedded track's decision.
+6. When the node cannot send, the operating instruction is to allow pending readings to upload before re-pairing (G64).
 7. Sensors are fully independent of images (OQ-3): no reading is linked to any detection. Readings are stored and read as their own stream.
 8. The camera is event-driven and the sensors are periodic.
 9. The sensor-derived risk ratio the PRD asks for (OQ-03) is still TBD-RISK-01: no equation, no thresholds, and no field in the API or on the dashboard yet.
 
 ## Open TBDs
 
-The node's network connection type (not set in the PRD), buffering on the node, and the sensor-derived risk ratio (TBD-RISK-01).
+The node's network connection type (not set in the PRD), and the sensor-derived risk ratio (TBD-RISK-01).
 
 ## Related ADRs
 

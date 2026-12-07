@@ -111,7 +111,7 @@ All user stories are derived directly from the twelve core features and explicit
 ---
 
 ### Epic 11: Camera Image & Location Submission (`FEAT-11`)
-- **US-11.1 (Crop Problem Photo Capture)**: As a Field Scout, I want to capture or import an image of a plant exhibiting disease symptoms, so that the system can analyze it `(Source: §3 F11)`.
+- **US-11.1 (Crop Problem Photo Capture)**: As a Field Scout, I want to capture an image of a plant exhibiting disease symptoms using the mobile phone camera, so that the system can analyze it. Other image imports remain TBD (Source: §3 F11).
 - **US-11.2 (Pipeline Dispatch)**: As a Mobile Developer, I want captured photos to be transmitted through the agreed camera/app/backend pipeline, so that central processing can take place `(Source: §3 F11)`.
 - **US-11.3 (GPS & Time Metadata Tagging)**: As an Agronomist, I want images to have GPS coordinates and capture timestamps attached, so that findings can be plotted on the Farm Map `(Source: §3 F11)`.
 

@@ -26,11 +26,11 @@
 ## 3. Main Success Scenario (Nominal Flow)
 1. The user opens the Reports destination from the app navigation `(Source: §3 F1; US-01.2)`.
 2. The user selects the report scope: the whole active farm, or one registered field `(Source: §3 F9; FR-REP-04)`.
-3. The user sets the period the report covers. FR-REP-03 refers to "the period the report covers", but the PRD does not say how that period is entered — **open point OQ-UC05-02**.
+3. The user selects one of the three period presets: the last 7, 30 or 90 days `(Source: FR-REP-01)`.
 4. The user triggers report generation `(Source: §3 F9; FR-REP-01)`.
 5. The system compiles the findings inside the selected scope: high-resolution detection images, identified disease labels, capture dates and timestamps, and GPS coordinates `(Source: §3 F9; FR-REP-02)`.
 6. Where sensor nodes are linked to the inspected area, the report embeds the ambient air temperature, air humidity and soil moisture readings recorded in that field over the covered period. The readings are read from the field's telemetry stream when the report is generated, and no reading is bound to an individual detection `(Source: §3 F9; FR-REP-03; Decision: 2026-12-01, OQ-03)`.
-7. The system produces a formatted, printable PDF document `(Source: §3 F9; FR-REP-01)`.
+7. The system produces a formatted, printable PDF document in the app language `(Source: §3 F9; FR-REP-01; Decision: G03)`.
 8. The PDF reaches the app, which saves it to local device storage and offers the native OS share sheet so the user can send it through messaging apps, email or cloud drives `(Source: §3 F9; FR-REP-05)`.
 
 ---
@@ -49,10 +49,10 @@
 | ID | Question | What the PRD already fixes |
 | :--- | :--- | :--- |
 | **OQ-UC05-01** | Which role is the primary actor: Farm Manager alone, or all three of Owner / Manager / Agronomist? | Role matrix grants export to Owner, Manager and Agronomist and denies Worker; the catalogue row names Farm Manager; `US-09.1` is written for the Agronomist |
-| **OQ-UC05-02** | How does the user set the period the report covers — presets, free date range, or a default such as the current season? | FR-REP-03 presumes a covered period exists; FR-REP-04 fixes only the farm/field scope |
+| **OQ-UC05-02** | How does the user set the period the report covers — presets, free date range, or a default such as the current season? | **Resolved**: the user selects one of the 7, 30 or 90 day presets (FR-REP-01) |
 | **OQ-UC05-03** | What happens when the selected scope has no detections in the period? | Nothing in FR-REP-01..05. Resolution: I10-reports.md, errors.md and ui-behaviour.md specify `NO_DATA_IN_RANGE` (422) and no report |
 | **OQ-UC05-04** | Can a report be requested with no connectivity, and is the request queued until the connection returns? | FR-REP-05 covers saving and sharing a file that has already been produced. Resolution: I10-reports.md specifies synchronous generation and no offline report |
 | **OQ-UC05-05** | Maximum images per report, maximum page count, and maximum acceptable generation time? | FR-REP-02 asks for high-resolution images and sets no cap |
-| **OQ-UC05-06** | Language of the generated PDF — Arabic, English, or both? | Nothing in the PRD |
+| **OQ-UC05-06** | Language of the generated PDF — Arabic, English, or both? | **Resolved**: the report language follows the app language (FR-REP-01; G03) |
 
-These six entries do not block the use case: the nominal flow above runs with any answer. OQ-UC05-03 and OQ-UC05-04 have resolution references to the existing SDD contract; the remaining four should be settled before the specification is marked final.
+Of the six entries, OQ-UC05-01 and OQ-UC05-05 remain open. OQ-UC05-02, OQ-UC05-03, OQ-UC05-04 and OQ-UC05-06 have documented resolutions.

@@ -52,7 +52,7 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **Screen**: Settings screen, per `FR-SETT-04`, which defines where logout is offered. This requirement defines what logout does.
 - **API**: `POST /auth/logout`.
 - **Unsynchronised work** `(Decision: 2026-12-03)`: when the upload queue is not empty, the logout confirmation states how many items are still uploading. Signing out does not delete the queue: the items stay on the device and resume when the same user signs in again. What is deleted is credential material, not field work.
-- **Verification**: Log out and assert the refresh token is rejected on the next refresh attempt, the local tokens are gone, and the app shows the authentication entry screen (`AC-05.3`).
+- **Verification**: Log out and assert the refresh token is rejected on the next refresh attempt, the local tokens are gone, and the app shows the authentication entry screen (`AC-AUTH-04`).
 
 ### FR-AUTH-05: Non-Blocking Email Verification `[Confirmed]` (Decision: 2026-12-02)
 - **Requirement Statement**: After registration the application shall show a persistent, dismissible notification stating that the email address has not been verified. The notification shall not block navigation, capture, sync, or any other capability, and no requirement in this PRD shall be conditional on verification. The system shall complete the verification when the user opens the link sent to that address, consuming a single-use token and marking the address verified.
@@ -83,7 +83,7 @@ Requirements in this module carry two fields that the other FR modules do not:
   2. never present an offline session as an online one: the connectivity state and the time of the last successful sync shall be visible whenever the app is offline;
   3. revalidate server-side permissions on the first successful authenticated request after connectivity returns, and stop presenting any farm, field, or record the server no longer authorises;
   4. **when the refresh token is also expired or rejected** `(Decision: 2026-12-03)`, stay read-only on the cached data: the shell states that the data is saved and that signing in is needed to sync, capture remains enabled into the queue, and everything that needs the server (reports, chat, members, node pairing) is disabled until the user signs in again;
-  4. keep local records scoped to the account that created them, so that a different account signing in on the same device neither sees nor uploads the previous account's records.
+  5. keep local records scoped to the account that created them, so that a different account signing in on the same device neither sees nor uploads the previous account's records.
 - **Rationale**: `NFR-REL-01` requires offline-first field work; an expired token must not delete queued work or block the app, and a shared device must not leak one account's records into another.
 - **Screen**: All authenticated screens; the connectivity and queue state are surfaced on the sync diagnostics screen (`FR-SETT-03`), and the pending count on the dashboard (`FR-DASH-05`).
 - **API**: None (client behaviour). Permission revalidation uses the existing authenticated operations and the `401` / `403` / `404` handling defined for them.

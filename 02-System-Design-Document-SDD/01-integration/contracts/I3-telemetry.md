@@ -56,7 +56,7 @@ A duplicate reading (same node, same `recorded_at`) is counted in `duplicates` a
 | :-- | :-- |
 | 401 | Stop sending. The key is wrong or the node was revoked |
 | 422 | Drop this reading (it carries a bad value) |
-| 5xx / no response | Try again on the next cycle. Buffering is the Embedded track's decision |
+| 5xx / no response | Try again on the next cycle. Allow pending readings to upload before re-pairing (G64) |
 
 ## Independence from images (OQ-3)
 

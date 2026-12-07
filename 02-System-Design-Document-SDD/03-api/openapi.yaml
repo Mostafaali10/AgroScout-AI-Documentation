@@ -1150,7 +1150,7 @@ paths:
         the product. A code assigned to an active node returns 409 NODE_ALREADY_PAIRED and no second node is created.
         A code whose node is retained but inactive reactivates that row under FR-MON-07. Reactivating a retained row returns a
         new node key, shown once; only its hash is stored. Historical readings keep their
-        original field association. The node key is returned once.'
+        original field association.'
       operationId: createSensorNode
       requestBody:
         required: true
@@ -1196,7 +1196,11 @@ paths:
       x-prd: FR-MON-07
       x-integration: I9
       description: 'The Backend checks the node''s current field and the caller''s membership and role in its farm
-        (auth-and-roles.md).'
+        (auth-and-roles.md). PATCH updates supported mutable properties only. Setting is_active to true through PATCH
+        does not perform reactivation or re-pairing and does not issue a credential; what this update does to an inactive
+        retained row is unspecified.
+        Re-pairing happens exclusively through POST /fields/{field_id}/sensor-nodes with the same hardware_id, which
+        issues the new node key.'
       operationId: updateSensorNode
       requestBody:
         required: true
@@ -1225,8 +1229,9 @@ paths:
       description: >-
         Sets is_active = false, so the node key is no longer accepted, and keeps the row and all readings. The row and
         the readings already stored are kept. The node key (the X-Node-Key header, stored as node_key_hash) stops being
-        accepted on /telemetry while the node is inactive. Re-pairing the same code reactivates this row through
-        PATCH /sensor-nodes/{node_id} with is_active: true; no second row is created. Existing
+        accepted on /telemetry while the node is inactive. Re-pairing the same code reactivates this row exclusively
+        through POST /fields/{field_id}/sensor-nodes with the same hardware_id, which issues a new node key; no second
+        row is created. Existing
         sensor_readings.field_id values are unchanged.
       operationId: deleteSensorNode
       responses:

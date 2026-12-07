@@ -100,7 +100,7 @@ The following twelve features constitute the baseline functional inventory of th
 - **Key Capabilities**:
   - Compiles foliar detection photos, disease identifications, capture timestamps, and GPS coordinates.
   - Incorporates the sensor readings (temperature, humidity, moisture) of the same field over the period the report covers `(Decision: 2026-12-03)`.
-  - Exports formatted PDF files for a selected farm, specific field, or scouting mission.
+  - Exports formatted PDF files for a selected farm or specific field.
   - Facilitates instant saving to device storage or sharing via mobile share sheets `(Source: §3 F9)`.
 
 ---
