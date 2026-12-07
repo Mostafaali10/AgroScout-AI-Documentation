@@ -1312,10 +1312,8 @@ paths:
         '401': *id002
         '403': *id003
         '404': *id004
-  # TBD-RISK-01 (sensor-derived risk ratio, PRD OQ-03): the Backend will derive a risk ratio from the periodic
-  # readings alone (for example high humidity indicating fungal risk). The formula, the thresholds, the calibration
-  # per soil type and whether it is per-crop are NOT designed yet (owner: Mostafa, researching the agronomic basis).
-  # No path, schema or field is committed here; this comment only marks where it will land.
+  # TBD-RISK-01 (sensor-derived risk ratio, PRD OQ-03): no sensor risk ratio is calculated in v1. No formula or
+  # threshold is approved. The Backend stores and returns raw sensor readings (I2). TBD-RISK-01 remains unresolved.
   /telemetry:
     post:
       tags:
@@ -2224,8 +2222,8 @@ components:
                 nullable: true
     Dashboard:
       type: object
-      # TBD-RISK-01: the sensor-derived risk ratio will show here next to latest_readings. No field is committed:
-      # the shape and the scale are still open (see 00-overview/scope-and-drivers.md, TBD-RISK-01).
+      # TBD-RISK-01: no sensor risk ratio is calculated in v1, and no formula or threshold is approved.
+      # The Backend stores and returns raw sensor readings (I2). TBD-RISK-01 remains unresolved.
       # No farm health percentage and no field health score anywhere in v1 (decision 2026-12-02, PRD F21 not
       # adopted). The dashboard carries counts and lists, never an aggregate score.
       properties:

@@ -40,7 +40,7 @@ This guarantees that:
 | **§3 F4.2** | `FEAT-04` | History & Details | `FR-HIST-02` | `US-04.2` | `AC-04.2` | Flutter / Filtering Logic|
 | **§3 F4.3** | `FEAT-04` | History & Details | `FR-HIST-03` | `US-04.3` | `AC-04.3` | Flutter / Map Routing |
 | **§3 F5.1** | `FEAT-05` | Settings & Profile| `FR-SETT-01` | `US-05.1` | `AC-05.1` | Backend Auth & User DB |
-| **§3 F5.3** | `FEAT-05` | Settings & Profile| `FR-SETT-03, 04` | `US-05.3` | `AC-05.3` | Flutter / Auth Session |
+| **§3 F5.3** | `FEAT-05` | Settings & Profile| `FR-SETT-03, 04` | `US-05.3` | `AC-05.3 (logout control) + AC-AUTH-04 (session revocation and credential clearing)` | Flutter / Auth Session |
 | **§3 F6.1** | `FEAT-06` | Offline Mode | `FR-SYNC-01` | `US-06.1` | `AC-06.1` | Flutter / SQLite (drift or sqflite) |
 | **§3 F6.2** | `FEAT-06` | Offline Mode | `FR-SYNC-02` | `US-06.2` | `AC-06.2` | Flutter / Connectivity |
 | **§3 F6.3** | `FEAT-06` | Offline Mode | `FR-SYNC-03` | `US-06.3` | `AC-06.3` | Sync State Machine |

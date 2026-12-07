@@ -76,7 +76,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-MON-04 | Analysis results appear in monitoring | `GET /detections/{detection_id}` (I2, polling) | AC-03.3 | ✅ Covered |
 | FR-MON-05 | Polling every 10 to 15 seconds | ADR-006 + `latestSensorReadings` (the description in the openapi) | AC-03.4 | ✅ Covered |
 | FR-MON-06 | Pair a node to a field by QR; reject a code assigned to an active node; allow an inactive retained row to be re-paired under FR-MON-07 | POST /fields/{field_id}/sensor-nodes; an active duplicate returns 409 NODE_ALREADY_PAIRED; re-pairing an inactive retained row uses POST /fields/{field_id}/sensor-nodes with the same hardware_id | AC-03.5 | ✅ Covered |
-| FR-MON-07 | Rename or remove a sensor node; re-pairing reactivates its retained row | `PATCH`/`DELETE /sensor-nodes/{node_id}` (I9); re-pairing keeps `hardware_id` unique and records each reading's original `field_id` | AC-03.6 | ✅ Covered |
+| FR-MON-07 | Rename or remove a sensor node; re-pairing reactivates its retained row | `PATCH /sensor-nodes/{node_id}` for rename and `DELETE /sensor-nodes/{node_id}` for removal (I9); re-pairing a retained row reactivates it through `POST /fields/{field_id}/sensor-nodes` with the same `hardware_id`, preserving each reading's original `field_id` | AC-03.6 | ✅ Covered |
 
 ### F4: History & Details (FR-HIST)
 
@@ -94,7 +94,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ~~FR-SETT-02~~ | ~~Notification settings~~ **removed from the PRD on 2026-12-02** (tombstone in `FR-05-settings-and-profile.md`; the ID will not be reused). Notifications returned on 2026-12-03 as `FR-SETT-05` under a new ID | None, and not required. `users.preferred_language` stays because it belongs to language, not notifications | ~~AC-05.2~~ (removed) | ⛔ Not in v1 |
 | FR-SETT-05 | Notifications: the capability is decided, the event list is TBD (OQ-09) | `I11` (`01-integration/contracts/I11-notifications.md`) + ADR-007 (push is an optional fallback only) | AC-05.4 | 🟡 Contract written, transport and event list TBD |
 | FR-SETT-03 | Connection status and sync queue status | App only (D9) + `D8` | AC-05.3 | 📱 App only |
-| FR-SETT-04 | Safe logout | `POST /auth/logout` + `users.token_version` | AC-05.3 (session) | ✅ Covered |
+| FR-SETT-04 | Safe logout | `POST /auth/logout` + `users.token_version` | AC-05.3 (logout control) + AC-AUTH-04 (session revocation and credential clearing) | ✅ Covered |
 
 ### F6: Offline Mode & Sync (FR-SYNC)
 
