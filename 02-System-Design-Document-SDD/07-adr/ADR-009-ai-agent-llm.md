@@ -7,7 +7,7 @@ PRD refs: FR-AGT-01..05, NFR-SAFE-01/02, NFR-USE-01
 
 ## Context
 
-The PRD asks for a conversational agricultural advisor (FR-AGT-01..05) that answers questions about leaf diseases and pests, and orders its answer: symptoms → causes → impact → prevention and treatment, and returns a mandatory `disclaimer`, sources and a confidence "where supported". The PRD **does not say** which LLM or which retrieval method, and the SDD used to say "there is no ADR for the Agent", which breaks the document's own rule: no technology in the SDD without an ADR.
+The PRD asks for a conversational agricultural advisor (FR-AGT-01..05) that answers questions about leaf diseases and pests, and orders its answer: symptoms → causes → impact → prevention and treatment. The Agent returns `reply`, `confidence`, and `sources`; the Backend attaches the language-specific notice; the App-facing response carries the disclaimer. The PRD **does not say** which LLM or which retrieval method, and the SDD used to say "there is no ADR for the Agent", which breaks the document's own rule: no technology in the SDD without an ADR.
 
 Two real constraints:
 

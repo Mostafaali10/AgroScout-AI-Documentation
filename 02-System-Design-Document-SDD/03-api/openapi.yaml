@@ -1147,10 +1147,9 @@ paths:
       x-integration: I9
       description: 'Pairing (FR-MON-06) or re-pairing (FR-MON-07). The technician scans the QR code on the enclosure,
         the App sends the scanned code as hardware_id, and the field comes from the route. hardware_id is unique across
-        the product. If it belongs to an active node, the request returns 409 NODE_ALREADY_PAIRED. If it belongs to an
-        inactive retained row, the Backend reactivates that same row, updates its current field association, and
-        generates a new node key. Historical readings keep their original field association. The node key is returned
-        once.'
+        the product. A code assigned to an active node returns 409 NODE_ALREADY_PAIRED and no second node is created.
+        A code whose node is retained but inactive reactivates that row under FR-MON-07. Historical readings keep their
+        original field association. The node key is returned once.'
       operationId: createSensorNode
       requestBody:
         required: true
@@ -1176,7 +1175,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SensorNodeCreated'
         '409':
-          description: hardware_id is already assigned to an active node.
+          description: hardware_id is assigned to an active node. An inactive retained row is reactivated under FR-MON-07.
           content:
             application/json:
               schema:
@@ -1222,9 +1221,12 @@ paths:
       x-roles: owner, farm_manager
       x-prd: FR-MON-07
       x-integration: I9
-      description: Sets is_active = false, so the node key is no longer accepted, and keeps the row and all readings.
-        Re-pairing the same hardware_id reactivates this row with a new key and the field from the pairing route.
-        Existing sensor_readings.field_id values are unchanged.
+      description: >-
+        Sets is_active = false, so the node key is no longer accepted, and keeps the row and all readings. The row and
+        the readings already stored are kept. The node key (the X-Node-Key header, stored as node_key_hash) stops being
+        accepted on /telemetry while the node is inactive. Re-pairing the same code reactivates this row through
+        PATCH /sensor-nodes/{node_id} with is_active: true; no second row is created. Existing
+        sensor_readings.field_id values are unchanged.
       operationId: deleteSensorNode
       responses:
         '204':

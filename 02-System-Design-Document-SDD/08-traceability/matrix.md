@@ -75,7 +75,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-MON-03 | Show the captured photos with their diagnosis; no live stream (2026-12-03) | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` + `GET /detections/{detection_id}` (I2) | AC-03.2 | ✅ Covered |
 | FR-MON-04 | Analysis results appear in monitoring | `GET /detections/{detection_id}` (I2, polling) | AC-03.3 | ✅ Covered |
 | FR-MON-05 | Polling every 10 to 15 seconds | ADR-006 + `latestSensorReadings` (the description in the openapi) | AC-03.4 | ✅ Covered |
-| FR-MON-06 | Pairing a node to a field by scanning the QR, and a code already paired is never repeated | `POST /fields/{field_id}/sensor-nodes` with `hardware_id`, `sensor_nodes.hardware_id` UK, `409 NODE_ALREADY_PAIRED` | AC-03.5 | ✅ Covered |
+| FR-MON-06 | Pair a node to a field by QR; reject a code assigned to an active node; allow an inactive retained row to be re-paired under FR-MON-07 | POST /fields/{field_id}/sensor-nodes; an active duplicate returns 409 NODE_ALREADY_PAIRED; an inactive retained row is reactivated by PATCH /sensor-nodes/{node_id} with is_active: true | AC-03.5 | ✅ Covered |
 | FR-MON-07 | Rename or remove a sensor node; re-pairing reactivates its retained row | `PATCH`/`DELETE /sensor-nodes/{node_id}` (I9); re-pairing keeps `hardware_id` unique and records each reading's original `field_id` | AC-03.6 | ✅ Covered |
 
 ### F4: History & Details (FR-HIST)

@@ -72,4 +72,4 @@ The node's network connection type, and the sensor-derived risk ratio (TBD-RISK-
 ## Known limitations (v1)
 
 - Buffered readings are attributed at upload time, not at recording time. `sensor_readings.field_id` is fixed when the Backend accepts the reading, so a reading buffered on the node before a re-pair is stored against the field the node is paired to when it finally uploads.
-- v1 accepts this. The mitigation is procedural, not technical: the pairing flow warns that a node holding un-uploaded readings must upload before it is re-paired.
+- v1 accepts this. The mitigation is an operating instruction, not an enforced check: a node holding un-uploaded readings must be allowed to upload before it is re-paired. The Backend cannot observe a node's buffer, so nothing in the product warns the user.

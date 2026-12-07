@@ -34,7 +34,7 @@ sequenceDiagram
     App->>Backend: I2 GET latest sensor readings
     Backend-->>App: readings + node status
   end
-  Note over Backend,App: sensor risk ratio (TBD-RISK-01): not designed yet - no equation, no thresholds
+  Note over Backend,App: sensor risk ratio (TBD-RISK-01): not calculated in v1 - no equation, no thresholds
 ```
 
 **Legend**: every arrow is solid (Resolved). Colour: purple = Embedded (the ESP32 Node), green = Backend (the Backend and the Database), blue = Flutter (the App). Polling is what "live monitoring" means here. No websockets. Lane count: 4, against a maximum of 5.
