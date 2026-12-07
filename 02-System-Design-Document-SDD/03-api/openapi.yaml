@@ -564,7 +564,7 @@ paths:
       summary: Remove a member
       description: 'Remove a member from the farm (FR-FRM-07). Owner only. Removing the last Owner returns `409 LAST_OWNER`, and a member cannot remove themselves.'
       x-roles: owner
-      x-prd: §4 F19
+      x-prd: FR-FRM-07
       x-integration: I9
       operationId: removeMember
       responses:
