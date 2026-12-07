@@ -29,7 +29,7 @@
    - *Etiology / Causes*: Explanation of fungal pathogen dynamics favored by warm days and high relative humidity `(Source: §3 F12)`.
    - *Potential Effects*: Anticipated yield reduction and defoliation if left untreated `(Source: §3 F12)`.
    - *Prevention & Remediation*: Targeted cultural practices (spacing, drip irrigation) and recommended chemical treatment options `(Source: §3 F12)`.
-6. The Agent appends the mandatory advisory disclaimer and uncertainty notice: *"AI output is strictly advisory guidance, not a guaranteed diagnosis. Verify with a local agronomic expert before widespread application."* `(Source: §3 F12, §4 F16)`.
+6. The Backend attaches the mandatory advisory notice from DISCLAIMER_TEXT in the request language to the reply. The AI Agent does not compose or append the notice; the App displays it with the reply `(Source: §3 F12, §4 F16)`.
 7. User submits follow-up questions in the multi-turn session and receives consistent contextual advice `(Source: §3 F12)`.
 
 ---

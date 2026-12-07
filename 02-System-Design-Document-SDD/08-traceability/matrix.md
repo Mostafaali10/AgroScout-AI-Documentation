@@ -71,7 +71,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-MON-01 | Show temperature, humidity and soil moisture | `GET /fields/{field_id}/sensor-readings/latest`, `sensor_readings` | AC-03.1 | ✅ Covered |
-| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at`, offline after 15 minutes (`NODE_OFFLINE_AFTER_MINUTES`) | AC-03.1 | ✅ Covered |
+| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at`, offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`) | AC-03.1 | ✅ Covered |
 | FR-MON-03 | Show the captured photos with their diagnosis; no live stream (2026-12-03) | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` + `GET /detections/{detection_id}` (I2) | AC-03.2 | ✅ Covered |
 | FR-MON-04 | Analysis results appear in monitoring | `GET /detections/{detection_id}` (I2, polling) | AC-03.3 | ✅ Covered |
 | FR-MON-05 | Polling every 10 to 15 seconds | ADR-006 + `latestSensorReadings` (the description in the openapi) | AC-03.4 | ✅ Covered |

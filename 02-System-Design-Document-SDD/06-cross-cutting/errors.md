@@ -42,7 +42,7 @@ Every error returns the same body:
 | 409 | CLIENT_UUID_CONFLICT | The same `client_uuid` against a different field | No (bug) |
 | 409 | EMAIL_ALREADY_REGISTERED | The address is taken on `POST /auth/register` | No. Message on the email field |
 | 409 | CONFLICT | Another conflict, such as a reserved name | No |
-| 409 | NODE_ALREADY_PAIRED | The `hardware_id` read from the QR code is already paired to another node (FR-MON-06) | No. Show that the node is already paired and let the user scan another code or open the existing node |
+| 409 | NODE_ALREADY_PAIRED | The `hardware_id` read from the QR code is assigned to an active node (FR-MON-06). An inactive retained row may be re-paired under FR-MON-07. | No. Show that the code is assigned to an active node and let the user scan another code or open the existing node. |
 | 413 | PAYLOAD_TOO_LARGE | The image is over the limit (TBD) | No |
 | 415 | UNSUPPORTED_MEDIA_TYPE | Unsupported image format | No |
 | 422 | VALIDATION_ERROR | A missing field or a bad value | No |

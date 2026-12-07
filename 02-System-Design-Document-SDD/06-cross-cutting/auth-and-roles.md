@@ -76,7 +76,8 @@ The same table as `user-roles.md`:
 
 | Action | Owner | Farm Manager | Agronomist | Worker | Endpoints |
 | :-- | :-: | :-: | :-: | :-: | :-- |
-| Create / delete farms & fields | Yes | Yes | View only | View only | `POST/PATCH/DELETE /farms…`, `/fields…` |
+| Create / delete farms | Yes | Yes | View only | View only | `POST/PATCH/DELETE /farms…` |
+| Create / manage fields; no field deletion or deactivation in v1 | Yes | Yes | View only | View only | `POST/PATCH /fields…` |
 | Switch active farm | Yes | Yes | Yes | Yes | `GET /farms/active`, `PUT /farms/active` (FR-FRM-04) |
 | Create mission & checklist | Yes | Yes | Yes | No | `POST /farms/{id}/missions`, `POST /missions/{id}/tasks` |
 | Execute & complete checklist | Yes | Yes | Yes | Yes | `PATCH /missions/{id}`, `PATCH /missions/{id}/tasks/{id}` |

@@ -54,7 +54,7 @@ This log is the record of that. One row per gap. Where a row is marked **least s
 | **G37** | Connection indicator | It lives in the shell (S32), so it is on every screen | One component instead of a per-screen element |
 | **G38** | Long history | Cursor pagination, 20 per page, "load more" at the end | It is the convention already written in the SDD |
 | **G39** | Analytics without data | "Not enough data yet: a report needs at least one completed detection" | One sentence, no new screen |
-| **G40** | Node offline threshold | Offline after 15 minutes (`NODE_OFFLINE_AFTER_MINUTES`) | The state was unbuildable while the threshold was TBD |
+| **G40** | Node offline threshold | Offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`) | The state was unbuildable while the threshold was TBD |
 | **G41** | Empty chat | A one-line hint, no sample questions | No content to author and nothing to translate twice |
 | **G42** | No data in range | The error map's sentence on the report screen; the user changes the period | It is already an error code, so it is a key, not a new flow |
 | **G43** | Report generation failed | The error map's sentence plus one manual retry | Same treatment as any server error |
@@ -78,7 +78,7 @@ This log is the record of that. One row per gap. Where a row is marked **least s
 | **G61** | I6 path | The camera is a screen inside the App; the contract title and text say so | D1 and D2 already drew it that way |
 | **G62** | Farm boundary | No polygon for the farm in v1; the map frames its fields | One geometry per level, no outline that has to agree with its fields |
 | **G63** | UX folder | Reference for visual style only; the "Approved Baseline" label is removed from all 17 files that carried it; the SDD is the source of behaviour | The folder was never approved and cannot be followed as written |
-| **G64** | Buffered readings after a re-pair | A reading buffered on the node before a re-pair is stored against the field the node is paired to at upload time. Recorded as a known v1 limitation with a warning in the pairing flow | Fixing it needs a pairing epoch carried in the payload, which is a contract change. The exposure is one node's buffer, and the warning removes the surprise |
+| **G64** | Buffered readings after a re-pair | No user-facing warning in v1. The Backend cannot observe the node's buffer, and no API or firmware signal is added. The operating instruction is to allow pending readings to upload before re-pairing | A warning cannot be enforced without a buffer signal, which is not added in v1. The procedural instruction is the v1 mitigation |
 ## Where each decision lives
 
 - The screen-level rules (the four states, the error map, the 35 screen decisions) are in `SDD/06-cross-cutting/ui-behaviour.md`. That file is the one place to change them.

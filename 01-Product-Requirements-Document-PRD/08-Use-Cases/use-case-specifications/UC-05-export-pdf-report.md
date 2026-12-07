@@ -38,8 +38,8 @@
 ## 4. Alternative & Exception Flows
 - **4a. Field with no sensor readings in the covered period**: the report is produced without the telemetry section `(FR-REP-03)`.
 - **4b. Worker attempts to export**: the export action is not available to the Worker role `(Source: §3 F9; role matrix)`.
-- **4c. No detections in the selected scope and period**: the PRD does not say whether the request is refused or an empty report is produced — **open point OQ-UC05-03**.
-- **4d. No connectivity**: FR-REP-05 covers saving and sharing a file that already exists; the PRD does not say what happens when a report is requested with no connection — **open point OQ-UC05-04**.
+- **4c. No detections in the selected scope and period**: the Backend returns `NO_DATA_IN_RANGE` (422), and no report is produced for that period (I10-reports.md; errors.md; ui-behaviour.md).
+- **4d. No connectivity**: report generation is synchronous and requires a connection; offline report generation is not supported (I10-reports.md).
 - **4e. Large or slow report**: the PRD sets no page limit, no image-count limit and no generation timeout — **open point OQ-UC05-05**.
 
 ---
@@ -50,9 +50,9 @@
 | :--- | :--- | :--- |
 | **OQ-UC05-01** | Which role is the primary actor: Farm Manager alone, or all three of Owner / Manager / Agronomist? | Role matrix grants export to Owner, Manager and Agronomist and denies Worker; the catalogue row names Farm Manager; `US-09.1` is written for the Agronomist |
 | **OQ-UC05-02** | How does the user set the period the report covers — presets, free date range, or a default such as the current season? | FR-REP-03 presumes a covered period exists; FR-REP-04 fixes only the farm/field scope |
-| **OQ-UC05-03** | What happens when the selected scope has no detections in the period? | Nothing in FR-REP-01..05 |
-| **OQ-UC05-04** | Can a report be requested with no connectivity, and is the request queued until the connection returns? | FR-REP-05 covers saving and sharing a file that has already been produced |
+| **OQ-UC05-03** | What happens when the selected scope has no detections in the period? | Nothing in FR-REP-01..05. Resolution: I10-reports.md, errors.md and ui-behaviour.md specify `NO_DATA_IN_RANGE` (422) and no report |
+| **OQ-UC05-04** | Can a report be requested with no connectivity, and is the request queued until the connection returns? | FR-REP-05 covers saving and sharing a file that has already been produced. Resolution: I10-reports.md specifies synchronous generation and no offline report |
 | **OQ-UC05-05** | Maximum images per report, maximum page count, and maximum acceptable generation time? | FR-REP-02 asks for high-resolution images and sets no cap |
 | **OQ-UC05-06** | Language of the generated PDF — Arabic, English, or both? | Nothing in the PRD |
 
-These six points do not block the use case: the nominal flow above runs with any answer. They change what the flow says at steps 3 and 4 and in the exception flows, so they should be settled before the specification is marked final.
+These six entries do not block the use case: the nominal flow above runs with any answer. OQ-UC05-03 and OQ-UC05-04 have resolution references to the existing SDD contract; the remaining four should be settled before the specification is marked final.

@@ -8,9 +8,9 @@
 
 ## 1. Capability Overview `[Confirmed]` (Source: §1, §2)
 
-The IoT sensor telemetry capability governs the collection, transmission, persistence, and presentation of environmental microclimate and soil moisture data acquired from on-field ground nodes. It serves as a shared infrastructure layer powering the Dashboard `(§3 F1)`, Live Monitoring `(§3 F3)`, History Logs `(§3 F4)`, PDF Export Reports `(§3 F9)`, and sensor-derived risk analysis `(§2, §4 F2)`.
+The IoT sensor telemetry capability governs the collection, transmission, persistence, and presentation of environmental microclimate and soil moisture data acquired from on-field ground nodes. It serves as a shared infrastructure layer powering the Dashboard `(§3 F1)`, Live Monitoring `(§3 F3)`, History Logs `(§3 F4)`, PDF Export Reports `(§3 F9)`, and raw sensor-data presentation `(§2, §4 F2)`.
 
-Sensor readings are periodic and independent of the camera and of image analysis; they are not linked to images. They yield a sensor-derived risk ratio on their own (for example, air humidity above 90% indicating fungal risk, as in UC-02). No formula, additional thresholds, or new fields are defined here `(Decision: 2026-12-01, OQ-03)`.
+Sensor readings are periodic and independent of the camera and of image analysis; they are not linked to images. The Backend stores and returns the raw readings, and the App displays them as received. No sensor-derived risk ratio is calculated in v1 because no approved formula or risk-ratio thresholds exist `(Decision: 2026-12-01, OQ-03)`.
 
 ---
 

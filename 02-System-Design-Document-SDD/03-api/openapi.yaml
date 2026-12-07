@@ -2313,7 +2313,7 @@ components:
         disclaimer:
           type: string
           minLength: 1
-          description: Mandatory (FR-AGT-05). The Backend adds the standard text if the AI Agent omitted it.
+          description: Mandatory (FR-AGT-05). The Backend attaches the DISCLAIMER_TEXT value in the request language; the AI Agent does not return this field.
         confidence:
           type: number
           nullable: true

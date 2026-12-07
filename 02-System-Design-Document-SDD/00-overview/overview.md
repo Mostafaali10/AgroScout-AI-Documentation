@@ -77,7 +77,7 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | I2 | Backend | App | REST polling | status + result + map markers | Backend | Confirmed (content) / Resolved (polling) |
 | I3 | ESP32 Node | Backend (Telemetry API) | HTTP REST POST every 5 to 15 minutes | temperature, humidity, soil moisture (plus optional) | Embedded | Resolved (OQ-6) |
 | I4 | Backend (worker) | AI Service | internal (TBD) | image to label + confidence + bbox | AI | Confirmed (model TBD) |
-| I5 | Backend | AI Agent | internal (TBD) | question + farm context to reply + disclaimer | AI | Confirmed |
+| I5 | Backend | AI Agent | internal (TBD) | question + farm context to Agent; reply + confidence + sources to Backend; Backend attaches disclaimer to App response | AI | Confirmed |
 | I6 | Field Camera (phone camera) | Backend (via the App, same as I1) | REST/HTTPS | images + location at the moment of capture | Flutter + Backend | Resolved (OQ-1) |
 | I7 | Drone image files | App or Backend | TBD | images (plus the drone's own GPS from EXIF or a log) | Backend / Flutter | TBD |
 | I8 | App | Map Provider | `flutter_map` + OSM tiles | map tiles | Flutter | Resolved (OQ-7) |

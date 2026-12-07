@@ -109,17 +109,17 @@ Two rules that have not changed: the PRD is still the source of truth, and anyth
 - **Where the AI Service is hosted and whether there is a GPU**: CAP-AI-05 says GPU hosting is TBD. The proposed deployment assumes CPU in the same container.
 - **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Proposed, 2026-12-02)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
 - **Taxonomy names** (crops and pathogens): OQ-4.
-- **Notification preferences**: FR-SETT-02 was removed from the PRD on 2026-12-02 (there is no notification requirement in v1, and no column or endpoint for one). Push itself is still deferred, and Firebase is an optional fallback only if the team cannot do notifications on FastAPI (ADR-007). What the API does carry is `preferred_language` for the interface language, not notifications.
-- **The sensor-derived risk ratio**: recorded below as TBD-RISK-01.
+- **Notification preferences**: FR-SETT-02 was retired on 2026-12-02 and is not revived; no preferences screen is specified. Notifications are a decided capability under FR-SETT-05. The event list, delivery transport, and category controls remain TBD under OQ-09. I11 defines the notification payload and adds no device-registration endpoint until the transport is chosen. The API carries preferred_language for the interface language.
+- **The sensor-derived risk ratio**: not calculated in v1; recorded below as TBD-RISK-01.
 
 ## TBD-RISK-01: the sensor-derived risk ratio (recorded 2026-12-01)
 
-**Status:** TBD. It will not be designed now. Mostafa decided (2026-12-01) that the agronomic relationship between sensor readings and soil needs real research before any design.
+**Status:** No sensor-derived risk ratio is calculated in v1 because no approved formula or risk-ratio thresholds exist. TBD-RISK-01 remains open; agronomic research is required before any future design.
 
 **What is known**
-- The PRD asks the Backend to derive a risk ratio from the periodic readings (`sensor-data.md` §1, `system-flow.md` stage 5, OQ-03). The example in the PRD: high air humidity means fungal risk (UC-02).
 - Available inputs: air temperature and air humidity from the DHT22, soil moisture from the capacitive probe, and soil temperature from the DS18B20 (optional).
-- Computed from the periodic readings only (every 5 to 15 minutes) and fully independent of images: there is no link to any detection.
+- The Backend stores and returns the raw periodic readings; the App displays them as received.
+- Sensor readings are periodic (every 5 to 15 minutes) and fully independent of images; there is no link to any detection.
 
 **What is unknown**
 - The equation itself.
