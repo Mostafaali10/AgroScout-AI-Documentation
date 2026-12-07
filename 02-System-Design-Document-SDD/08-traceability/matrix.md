@@ -207,7 +207,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | AC-XC-09 | ✅ Covered |
 | NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 31 screen decisions) and the string catalog | AC-XC-10 | ✅ Covered |
 | NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | AC-XC-11 | Measurement pending — no approved threshold |
-| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4, AC-XC-06 + battery measurement | ✅ Covered |
+| NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4, AC-XC-05, AC-XC-06 + battery measurement | ✅ Covered |
 
 ---
 
