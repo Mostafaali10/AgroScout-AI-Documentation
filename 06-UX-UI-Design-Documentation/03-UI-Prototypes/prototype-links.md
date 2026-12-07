@@ -1,6 +1,6 @@
 # Interactive UI Prototype Links (Figma)
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Direct access links to interactive high-fidelity Figma prototypes and user testing recordings.
 

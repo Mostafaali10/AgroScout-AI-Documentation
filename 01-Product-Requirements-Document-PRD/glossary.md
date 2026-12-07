@@ -8,7 +8,7 @@
 
 ## 1. Domain & Agricultural Terms
 
-- **AgroScout AI**: A smart agriculture monitoring and AI-assisted crop inspection platform combining mobile, backend, AI vision, drone/camera imagery, and IoT ground nodes `(Source: §1)`.
+- **AgroScout AI**: A smart agriculture monitoring and AI-assisted crop inspection platform combining mobile, backend, AI vision, phone-camera imagery, and IoT ground nodes `(Source: §1)`. Aerial drone imagery is out of v1 (`OQ-02`, `OQ-08`).
 - **Early Disease Detection**: The identification of visual disease patterns and infection symptoms on crops at initial stages to restrict disease spread, replace blanket chemical spraying with targeted treatment, and protect crop yield, quality, and farm revenue `(Source: §1)`.
 - **FAO Benchmark**: The statistical reference from the Food and Agriculture Organization (FAO, 2021) cited in project notes, indicating that 20% to 40% of global crop production is lost annually to pests and diseases `(Source: §1)`.
 - **Field Scouting**: The process of surveying crop fields to inspect crop health, identify disease symptoms, and assess weed/pest conditions `(Source: §1, §3 F8)`.
@@ -35,7 +35,7 @@
 
 - **ESP32-CAM**: A low-cost camera option under consideration for testing the basic image pipeline (camera → image/stream transfer → app/system → AI → bounding box); limited in image quality and dynamic range `(Source: §5)`.
 - **Mobile Phone Camera**: The built-in smartphone camera, the primary camera of the platform, utilizing the device's native GPS. Location is captured at the moment of capture and bound to the detection when it returns as diseased `(Source: §5; Decision: 2026-12-01, OQ-01)`.
-- **Raspberry Pi Zero 2 W + Camera Module 3**: A higher-fidelity camera option under consideration for simulating dedicated drone-mounted capture, offering autofocus, superior quality, and lower latency `(Source: §5)`.
+- **Raspberry Pi Zero 2 W + Camera Module 3**: A candidate for the drone path only, which is out of v1 `(Source: §5; OQ-02)`. Not used by the mobile capture path.
 
 ---
 

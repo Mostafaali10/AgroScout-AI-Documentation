@@ -1,4 +1,6 @@
 # I6: Field Camera → Backend (Image Source)
+
+> The camera is a **screen inside the App**, not a separate device: the image leaves the phone and goes to the Backend, and nothing in this contract describes a camera box of its own. D1 and D2 draw it that way.
 Status: Draft    Owner: Flutter + Backend    Version: 0.1.0 (contract)
 PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03
 
@@ -12,6 +14,7 @@ This fixes the image source and how an image reaches the Backend. The decision: 
 - The **location is recorded at the moment of capture** and bound to the detection.
 - The model is **source-agnostic**: any image source must supply the same fields.
 - The drone camera is **TBD** (I7).
+- **The phone camera takes a still, and there is no live stream** (2026-12-03). No video feed, no continuous preview, and no websocket or stream endpoint is added by this contract. The App captures, the image goes to the Backend, the result comes back.
 
 ## The image path (phone)
 

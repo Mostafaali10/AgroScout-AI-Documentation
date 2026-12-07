@@ -27,7 +27,7 @@ The PRD is the single source of truth (`01-Product-Requirements-Document-PRD`). 
 | DRV-02 | NFR-REL-01, FR-SYNC-01 | Every image and its metadata are written locally before anything is sent | The Local DB lives inside the App, and the sync queue reads from it | D5, ADR-004 |
 | DRV-03 | NFR-REL-02, FR-SYNC-04 | Upload is idempotent: five attempts produce one record | `client_uuid` is generated in the App, a unique index on `detections`, and the Backend returns the existing record | I1, D3, D5 |
 | DRV-04 | NFR-REL-03, FR-SYNC-03 | Five visible states per item | A state machine shared by App and Backend. The Backend stores three states and the App adds two | D8, `detections.status` |
-| DRV-05 | NFR-SAFE-01, NFR-SAFE-02, FR-AGT-05 | A mandatory disclaimer on every diagnosis and every Agent reply | A required `disclaimer` field in I5, `detections.disclaimer` for the detection result itself, and the Backend checks both before returning anything | D7, I5, D4 |
+| DRV-05 | NFR-SAFE-01, NFR-SAFE-02, FR-AGT-05 | A mandatory notice on every diagnosis and every Agent reply | The Backend constant `DISCLAIMER_TEXT` served in the request language on every reply and every detection read. Nothing is stored and the Agent does not supply it (2026-12-03) | D7, I5, I2, D4 |
 | DRV-06 | FR-FRM-03, FR-FRM-01/02 | Full isolation between farms and fields | Every query carries `farm_id` and is constrained by the user's membership of the farm (`farm_members`) | ERD, auth-and-roles |
 | DRV-07 | §4 F19 (Proposed) | Four roles: Owner / Farm Manager / Agronomist / Worker | The `farm_members.role` table and the permission check in the Backend | auth-and-roles |
 | DRV-08 | FR-CAM-02, OQ-2 | GPS "where available". The phone records the location at the moment of capture. The drone needs its own GPS source (EXIF or a telemetry log) and its image path is TBD | `lat` and `lon` are nullable in the API and in the DB | I1, I6, D3 |
@@ -65,7 +65,7 @@ Mostafa reviewed the SDD on 2026-12-02 and asked for five problems to be fixed. 
 | :-- | :-- | :-- | :-- |
 | D-01 | **Any registered user can create a farm and becomes its Owner.** `POST /farms` checks identity only; the farm and the membership are created in one transaction, and the Backend sets the role | The check used to look in `farm_members` before the farm existed, which made the first farm in the system impossible | `06-cross-cutting/auth-and-roles.md`, `03-api/openapi.yaml` |
 | D-02 | **`x-roles` got a vocabulary**: `public` / `authenticated` / `node` / the four role names | Every operation carried a farm role, including `POST /auth/register`, which has no farm at all | `03-api/conventions.md`, `auth-and-roles.md` |
-| D-03 | **The disclaimer is stored with the detection** (`detections.disclaimer`), from the same standard constant the chat uses | NFR-SAFE-01 requires the notice on the detection detail screen too, and there was no field the App could read it from | `02-data/erd.md`, `data-dictionary.md`, I2, D4, openapi |
+| D-03 | ~~**The disclaimer is stored with the detection** (`detections.disclaimer`)~~. **Superseded 2026-12-03 by D-17**: the notice is a Backend constant served in the request language and is not stored | The stored copy existed only so the App could read the notice; once the App is bilingual the copy is a second source of truth that can drift from the constant | `02-data/erd.md`, `data-dictionary.md`, I2, D4, openapi |
 | D-04 | **The sync path became fully sequential**: the `Uploading → Completed` shortcut was removed, and `200 completed` goes through `processing` first | FR-SYNC-03 and AC-06.3 ("without illegal state skips") | `04-flows/D8-sync-state-machine.md`, D5 |
 | D-05 | **`POST /auth/password-reset/request` and `/confirm` were added**, over free SMTP with the token stored as a hash | Not in the PRD, but without it an account is locked forever when the password is forgotten. The cost is zero | `auth-and-roles.md`, `errors.md`, `deployment.md`, openapi |
 | D-06 | **`PATCH`/`DELETE` for sensor nodes, and a conversations list for the chat** | The PRD required these operations (FR-MON-02, FR-AGT-04) and there was no endpoint for them | openapi, `data-dictionary.md` |
@@ -90,6 +90,7 @@ The PRD-to-SDD match check turned up five things that stop the team. The decisio
 
 | # | Decision | Why | Applied in |
 | :-- | :-- | :-- | :-- |
+| D-17 | **The disclaimer is one Backend constant, not a column**: `DISCLAIMER_TEXT` holds the notice in `ar` and `en` and is served in the request language on every detection read and every Agent reply. `detections.disclaimer` and `chat_messages.disclaimer` are removed | With two languages a stored copy needs two columns and can drift from the constant that generates it. One constant, one source, nothing to keep in sync | `02-data/erd.md`, `data-dictionary.md`, I2, I5, D4, D7, openapi |
 | D-16 | **The email-verification loop is complete**: `POST /auth/email-verification/confirm` takes `{token}` from the link in the email and returns `UserProfile`. The token is verified as a hash and is cleared with its expiry the moment confirmation succeeds; a wrong, expired or already-used token returns `400 VERIFICATION_TOKEN_INVALID` | D-07 added sending only: no operation consumed the token in the email, so `email_verified_at` could never be written and the banner could never disappear. An incomplete loop is not a missing feature | openapi, `auth-and-roles.md`, `errors.md`, `matrix.md`, I9 |
 
 ## Deferred (not in v1)
@@ -109,7 +110,6 @@ Two rules that have not changed: the PRD is still the source of truth, and anyth
 - **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Proposed, 2026-12-02)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
 - **Taxonomy names** (crops and pathogens): OQ-4.
 - **Notification preferences**: FR-SETT-02 was removed from the PRD on 2026-12-02 (there is no notification requirement in v1, and no column or endpoint for one). Push itself is still deferred, and Firebase is an optional fallback only if the team cannot do notifications on FastAPI (ADR-007). What the API does carry is `preferred_language` for the interface language, not notifications.
-- **Offline threshold for the ESP32 Node**: must be longer than 15 minutes (the cadence). Value TBD.
 - **The sensor-derived risk ratio**: recorded below as TBD-RISK-01.
 
 ## TBD-RISK-01: the sensor-derived risk ratio (recorded 2026-12-01)

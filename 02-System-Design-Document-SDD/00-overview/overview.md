@@ -1,5 +1,5 @@
 # D2: Overview (Containers)
-Status: Draft    Owner: Backend lead + one representative per track    Version: 0.3
+Status: Draft    Owner: Backend lead + one representative per track    Version: 0.4
 PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assumptions.md`, CAP-AI-01, NFR-REL-01, OQ-1..OQ-7. Updated 2026-12-01, and 2026-12-03 (the camera and the Local DB moved inside the App box)
 
 ## The question this diagram answers
@@ -7,6 +7,7 @@ PRD refs: `01-Product-Overview/system-flow.md`, `02-Scope/constraints-and-assump
 What are the large parts of the system, and who talks to whom?
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#FFFFFF','lineColor':'#333333','textColor':'#111111','primaryTextColor':'#111111','primaryBorderColor':'#333333','edgeLabelBackground':'#FFFFFF','clusterBkg':'#F7F7F7','clusterBorder':'#9A9A9A','titleColor':'#111111'}}}%%
 flowchart LR
   user(["Field User<br/>Owner / Manager / Agronomist / Worker"]):::other
 

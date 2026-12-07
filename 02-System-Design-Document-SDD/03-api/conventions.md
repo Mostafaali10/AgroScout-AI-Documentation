@@ -24,8 +24,8 @@ The rules every endpoint in `openapi.yaml` follows, so Flutter can build a mock 
 | Filtering | Query parameters. History: `field_id`, `status`, `disease_label`, `from`, `to`, `min_confidence` (FR-HIST-02) |
 | Idempotency | `POST /fields/{field_id}/detections` is idempotent through `client_uuid`. `PUT /farms/active` is idempotent by nature (the same `farm_id` twice gives the same state). `POST /farms` is **not** idempotent and gets no automatic retry: read `GET /farms` before any resubmission (FR-FRM-06). Details in `contracts/I1-image-ingestion.md` and `errors.md` |
 | Status codes | `200` ok, `201` created, `202` accepted and still processing, `204` no body; errors are in `errors.md` |
-| Fields with no meaning before the operation finishes | They return an explicit `null` and never disappear. Example: `detections.disclaimer` is `null` while `processing` and becomes a non-empty string once `status = completed` |
-| Localization | The API returns no translated text. It returns codes (`error.code`, `disease_label`, `status`) and the App translates them (NFR-USE-01). The exception is the AI Agent reply and `disclaimer` |
+| Fields with no meaning before the operation finishes | They return an explicit `null` and never disappear. Example: `Detection.disease_label` is `null` while `processing` and becomes a non-empty string once `status = completed` |
+| Localization | The API returns no translated text. It returns codes (`error.code`, `disease_label`, `status`) and the App translates them (NFR-USE-01). Two exceptions, both deliberate: the AI Agent reply, and `DISCLAIMER_TEXT`, which the Backend serves already in the request language (2026-12-03) |
 | Null vs absent | A nullable field returns `null`. No field disappears |
 | Rate limiting | TBD (not in the PRD) |
 | Maximum image size | TBD |

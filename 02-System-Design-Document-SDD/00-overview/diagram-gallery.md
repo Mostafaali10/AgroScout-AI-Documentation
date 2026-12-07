@@ -1,7 +1,7 @@
 # Diagram Gallery
 
-Status: Draft    Owner: Backend lead    Version: 0.2
-Updated: 2026-12-03 (first release: an index of the diagrams, the colours, and what is not in the SDD yet; then the camera inside the App box in D1 and D2 and the element limit became 12)
+Status: Draft    Owner: Backend lead    Version: 0.4
+Updated: 2026-12-03 (an index of the diagrams, the colours and the width table; then the camera inside the App box in D1 and D2 and the element limit became 12; then the dark-mode pass; then the two process sections removed: the list of old PNG diagrams that are not in the SDD, and the drawing rules, which the README already carries)
 PRD refs: the whole PRD (`01-Product-Requirements-Document-PRD`)
 
 ## What this is
@@ -47,23 +47,36 @@ The colour is written inside the diagram itself: the flowcharts with `classDef`,
 
 There is no export step and no image file being updated. The image for slides is exported from the same block when it is needed.
 
-## Diagrams that existed as PNG and are not in the SDD yet (7)
+## Light mode and dark mode (2026-12-03)
 
-| Diagram | What it is | Why it is not in the SDD |
+GitHub renders a Mermaid block with its own theme, and in dark mode that theme paints light text straight onto the page background. Because these diagrams carry fixed light fills, they went unreadable there: dark labels on a dark page, with nothing behind the labels that sit outside a shape.
+
+Every diagram now opens with an init directive that fixes the palette instead of inheriting it:
+
+```
+%%{init: {'theme':'base','themeVariables':{...}}}%%
+```
+
+- `theme: 'base'` stops GitHub's light or dark theme from choosing the colours.
+- the theme variables pin the text, the lines, the edge-label background and the background to fixed values: dark text (`#111111`), dark edges (`#333333`), white edge labels, white background.
+- in the four sequence diagrams the actor now sits inside the first track box, so no label is drawn on the page background. The track boxes carry the fill, which is why nothing is left floating.
+
+What this cannot do: a Mermaid block cannot paint the whole canvas of a sequence diagram (the `background` variable is ignored there, and `themeCSS` is stripped), so the thin strip between two track boxes stays the page colour. No text is drawn in those strips, so nothing becomes unreadable, and the diagram reads as light panels on either page colour.
+
+## Width on GitHub
+
+GitHub scales the SVG to the container, so a wide diagram shrinks rather than overflowing on a desktop window. Measured natural widths at 1x:
+
+| Diagram | Natural width | Note |
 | :-- | :-- | :-- |
-| D3B — Class Diagram | The same tables as UML classes | Duplicates D3: one model in two diagrams drifts apart over time, and the ERD is the only version |
-| UC — Use Case | The 5 use cases (UC-01..UC-05, all five with specifications in `08-Use-Cases/use-case-specifications/`) | These belong to the PRD: the catalogue and the specifications are in `08-Use-Cases/`, and the SDD does not draw requirements |
-| ACT — Detection Activity | The image path as an activity with 9 actions and 3 decisions | Exactly the D4 + D8 path |
-| D9 — Flutter Layers | Presentation / Domain / Data + the sync queue | Not written, by decision (in `../README.md`): owned by the Flutter track |
-| D10 — AI Pipeline | dataset → training → evaluation → weights → inference | Owned by the AI track, and depends on OQ-4 |
-| D11 — Firmware Cycle | wake → read → POST → sleep | Owned by the Embedded track, and depends on OQ-6 |
-| D12 — Backend Components | routers / services / repositories + the worker | Owned by the Backend track |
+| D1 | 1365 | |
+| D2 | 1905 | the widest: 12 elements in a left-to-right flow |
+| D3 | 1196 | |
+| D4 | 1749 | 6 lanes |
+| D5 | 1375 | 5 lanes |
+| D6 | 1290 | 4 lanes |
+| D7 | 1462 | 5 lanes |
+| D8 | 653 | |
+| D13 | 945 | |
 
-D9-D12 are not left out by neglect: each one is drawn by its track owner once the contracts settle. When they are written, their place is in the diagram table above.
-
-## Drawing rules
-
-- A solid arrow = Confirmed in the PRD or Resolved by a decision. A dashed arrow = TBD.
-- Every diagram is under 25 elements, and the containers in one diagram are 12 at most (D2 is the one that reaches it, and the reason is in `../06-cross-cutting/deployment.md`). A sequence diagram is between 5 and 7 lanes.
-- Under every diagram there is a **Legend** line explaining the colours and the arrows.
-- The names are as they are in the "Fixed names" section of `../README.md`.
+Below a window about 1000px wide (GitHub on a phone, or a split window) a diagram wider than the container is scaled further, and that is where an edge can look clipped. Narrowing D2 and D4 means changing the layout (fewer ranks, shorter messages), which is a design change rather than a colour fix, so it is listed as an open item instead of being done silently here.

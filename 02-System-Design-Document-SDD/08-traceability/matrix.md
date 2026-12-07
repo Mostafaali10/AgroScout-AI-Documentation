@@ -71,11 +71,12 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-MON-01 | Show temperature, humidity and soil moisture | `GET /fields/{field_id}/sensor-readings/latest`, `sensor_readings` | AC-03.1 | ✅ Covered |
-| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at` (threshold TBD) | AC-03.1 | ✅ Covered (threshold TBD) |
-| FR-MON-03 | Show live camera images | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` | AC-03.2 | ✅ Covered |
+| FR-MON-02 | Node online/offline status | `SensorNode.online` from `sensor_nodes.last_seen_at`, offline after 15 minutes (`NODE_OFFLINE_AFTER_MINUTES`) | AC-03.1 | ✅ Covered |
+| FR-MON-03 | Show the captured photos with their diagnosis; no live stream (2026-12-03) | I6 (the phone camera, ADR-008) + `POST /fields/{field_id}/detections` + `GET /detections/{detection_id}` (I2) | AC-03.2 | ✅ Covered |
 | FR-MON-04 | Analysis results appear in monitoring | `GET /detections/{detection_id}` (I2, polling) | AC-03.3 | ✅ Covered |
 | FR-MON-05 | Polling every 10 to 15 seconds | ADR-006 + `latestSensorReadings` (the description in the openapi) | AC-03.4 | ✅ Covered |
 | FR-MON-06 | Pairing a node to a field by scanning the QR, and a code already paired is never repeated | `POST /fields/{field_id}/sensor-nodes` with `hardware_id`, `sensor_nodes.hardware_id` UK, `409 NODE_ALREADY_PAIRED` | AC-03.5 | ✅ Covered |
+| FR-MON-07 | Rename or remove a sensor node; re-pairing reactivates its retained row | `PATCH`/`DELETE /sensor-nodes/{node_id}` (I9); re-pairing keeps `hardware_id` unique and records each reading's original `field_id` | AC-03.6 | ✅ Covered |
 
 ### F4: History & Details (FR-HIST)
 
@@ -90,7 +91,8 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-SETT-01 | View and edit the profile | `GET/PATCH /me`, `users` table | AC-05.1 | ✅ Covered |
-| ~~FR-SETT-02~~ | ~~Notification settings~~ **removed from the PRD on 2026-12-02** (tombstone in `FR-05-settings-and-profile.md`; the ID will not be reused) | None, and not required. `users.preferred_language` stays because it belongs to language, not notifications | ~~AC-05.2~~ (removed) | ⛔ Not in v1 |
+| ~~FR-SETT-02~~ | ~~Notification settings~~ **removed from the PRD on 2026-12-02** (tombstone in `FR-05-settings-and-profile.md`; the ID will not be reused). Notifications returned on 2026-12-03 as `FR-SETT-05` under a new ID | None, and not required. `users.preferred_language` stays because it belongs to language, not notifications | ~~AC-05.2~~ (removed) | ⛔ Not in v1 |
+| FR-SETT-05 | Notifications: the capability is decided, the event list is TBD (OQ-09) | `I11` (`01-integration/contracts/I11-notifications.md`) + ADR-007 (push is an optional fallback only) | AC-05.4 | 🟡 Contract written, transport and event list TBD |
 | FR-SETT-03 | Connection status and sync queue status | App only (D9) + `D8` | AC-05.3 | 📱 App only |
 | FR-SETT-04 | Safe logout | `POST /auth/logout` + `users.token_version` | AC-05.3 (session) | ✅ Covered |
 
@@ -142,6 +144,7 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | FR-FRM-04 | Switching the active farm | `GET /farms/active` + `PUT /farms/active` + `users.active_farm_id` (settled 2026-12-02: the Backend is the source of truth; it used to be in the App only) + the screen in D9 | AC-10.3 | ✅ Covered |
 | FR-FRM-05 | The Owner adds a member by email and role, with no invite, no acceptance and no code | `POST /farms/{farm_id}/members` (direct add), `farm_members.role` | AC-10.4 | ✅ Covered |
 | FR-FRM-06 | Creating a farm with no clear reply: no automatic resend, and list-read first | `POST /farms` (no idempotency key) + the App rule in `errors.md` and `auth-and-roles.md` | AC-10.5 | ✅ Covered |
+| FR-FRM-07 | Change a member's role, remove a member, keep at least one Owner | `PATCH`/`DELETE /farms/{farm_id}/members/{user_id}` (I9), `farm_members.role`, `409 LAST_OWNER` | AC-10.6 (new) | ✅ Covered |
 
 ### F11: Camera & Submission (FR-CAM)
 
@@ -156,10 +159,10 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | ID | Requirement | SDD element | Test | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | FR-AGT-01 | Questions in natural language | `POST /farms/{farm_id}/chat/messages` (I5) | AC-12.1 | ✅ Covered |
-| FR-AGT-02 | Image interpretation (where supported) | `ChatRequest.detection_id` + `I5` context (the image itself is not sent) | AC-12.2 | ✅ Covered |
+| FR-AGT-02 | Ask Agro: the detection result and its image are attached to the conversation (2026-12-03) | `ChatRequest.detection_id` → the Backend resolves the stored image → `I5` attachment (1024 px long edge) + `ChatMessage.attachment` | AC-12.2 | ✅ Covered |
 | FR-AGT-03 | Symptoms ← causes ← impact ← prevention and treatment | `ChatReply.reply` + rule 4 in `D7` (the ordering belongs to the prompt) | AC-12.3 | ✅ Covered |
 | FR-AGT-04 | Multi-turn context and farm history | `chat_messages`, `conversation_id`, `GET /farms/{id}/chat/conversations` + `…/messages` | AC-12.4 | ✅ Covered |
-| FR-AGT-05 | A mandatory disclaimer on every diagnostic reply | `ChatReply.disclaimer` + `detections.disclaimer` (2026-12-02), `D7`, `I5` | AC-12.5 + UI test on the details screen | ✅ Covered |
+| FR-AGT-05 | A mandatory disclaimer on every diagnostic reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03), served on every reply and every detection read; not stored, not supplied by the Agent. `D7`, `I2`, `I5` | AC-12.5 + UI test on the details screen | ✅ Covered |
 
 ---
 
@@ -197,9 +200,10 @@ The PRD now has formal auth requirements (`FR-00-authentication.md`). This secti
 | NFR-REL-01 | Zero data loss offline | `D5`, Local DB (ADR-004), the "no image is deleted because of a token" rule in `auth-and-roles.md` | AC-06.1 | ✅ Covered |
 | NFR-REL-02 | Idempotent upload | `detections.client_uuid` UK + `I1` + `D5` rule 3 | AC-06.4 | ✅ Covered |
 | NFR-REL-03 | The five states are visible to the user | `D8` + `detections.status` + `conventions.md` (the status values table) | AC-06.3 | ✅ Covered |
-| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | `ChatReply.disclaimer`, `detections.disclaimer` (2026-12-02), `D7`, `I2`, `D4` | AC-12.5 + UI test on the detection details screen and the chat | ✅ Covered |
+| NFR-SAFE-01 | An explicit warning on every detection and on every Agent reply | The Backend constant `DISCLAIMER_TEXT[lang]` (2026-12-03) on every detection read and every Agent reply; not stored. `D7`, `I2`, `D4` | AC-12.5 + UI test on the detection details screen and the chat | ✅ Covered |
 | NFR-SAFE-02 | Sources and confidence where supported | `ChatReply.sources` + `confidence`, `D7` rule 4 | AC-12.3 | ✅ Covered |
-| NFR-USE-01 | Arabic and English | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the `disclaimer` text arrives ready-made from the Backend | Language toggle test + a review of the interface text (AC-05.2 was removed with FR-SETT-02, so there is no dedicated AC for language) | ✅ Covered |
+| NFR-USE-01 | Arabic and English, decided 2026-12-03 | The API returns codes, not text (`conventions.md`, `errors.md`), and the App translates. One deliberate exception: the notice is the Backend constant `DISCLAIMER_TEXT` in `ar` and `en`, served in the request language | Language toggle test + a review of the interface text (there is no dedicated AC number for language) | ✅ Covered |
+| NFR-USE-02 | Loading, empty, error and offline defined on every screen; no hard-coded interface copy | `06-cross-cutting/ui-behaviour.md` (the four states, the error map, 31 screen decisions) and the string catalog | A state check per screen plus a static check on the catalog | ✅ Covered |
 | NFR-PERF-01 | The limits of the visual camera | `ADR-008` (the phone camera) + `scope-and-drivers.md` (DRV-08). The hardware detail is not the SDD's to decide | Image measurement | ⛔ Outside the SDD's bounds |
 | NFR-PERF-02 | Receiving telemetry at different cadences | `ADR-006` + `TelemetryBatch.readings[]` (batch or a single reading) | AC-03.4 + battery measurement | ✅ Covered |
 

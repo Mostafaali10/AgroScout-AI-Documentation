@@ -86,7 +86,7 @@ The same table as `user-roles.md`:
 | Confirm / correct AI diagnosis | — | — | — | — | Out of v1 (F-04 deferred, 2026-12-03). No endpoint and no table |
 | Consult AI Agent | Yes | Yes | Yes | Yes | `POST /farms/{id}/chat/messages` |
 | View live sensor readings | Yes | Yes | Yes | Yes | `GET /fields/{id}/sensor-…` |
-| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes` (FR-MON-06, takes the `hardware_id` from the QR code), `PATCH`/`DELETE …/{node_id}` |
+| Pair nodes (QR) | Yes | Yes | No | No | `POST /fields/{id}/sensor-nodes` (FR-MON-06, takes the `hardware_id` from the QR code), `PATCH`/`DELETE /sensor-nodes/{node_id}` (FR-MON-07) |
 | Export PDF reports | Yes | Yes | Yes | No | `POST /farms/{id}/reports` |
 | Longitudinal analytics | Yes | Yes | Yes | View only | `GET /farms/{id}/analytics/…` |
 | Manage roles & permissions | Yes | No | No | No | `/farms/{id}/members…` |
@@ -116,9 +116,11 @@ The check lives in one place (shared dependencies), not repeated in every endpoi
 
 1. **Identity:** extract the user from the `Bearer` token (the `current_user` dependency). No valid token, an expired one, or an old `token_version` gives `401 UNAUTHENTICATED`.
 2. If the operation is `authenticated` and not tied to an existing farm: **stop here**. There is no lookup in `farm_members`.
-3. If the operation is tied to a farm: resolve `farm_id`, from the path, or from `field_id` through `fields.farm_id`, or from `node_id` through `sensor_nodes.field_id` to `fields.farm_id`.
+3. If the operation is tied to a farm: resolve `farm_id`, from the path, or from `field_id` through `fields.farm_id`, or from `node_id` through the node's current `sensor_nodes.field_id` to `fields.farm_id`. For `PATCH`/`DELETE /sensor-nodes/{node_id}`, the Backend verifies the node's current field belongs to that farm before applying the existing membership and role checks.
 4. Look up `(farm_id, user_id)` in `farm_members`. Missing gives `404`, not `403`, so the existence of the farm does not leak.
 5. Compare `role` against the operation's `x-roles`. Not permitted gives `403`.
+
+For `PATCH` and `DELETE /sensor-nodes/{node_id}`, the caller must be a member of the farm containing the node's current field and have the `Owner` or `Farm Manager` role. A node ID alone does not grant access to the node.
 
 The `node` case (`POST /telemetry`) is outside this path: the ESP32 uses no Bearer token and is checked by `X-Node-Key` to hash to `sensor_nodes.is_active` (I3).
 
@@ -175,9 +177,12 @@ Not in the PRD, but without it an account is locked forever when the password is
 ## Role questions still open (the PRD is silent)
 
 1. ~~**Who can create a farm**~~: **settled (2026-12-02).** Any registered user can create a farm and becomes its Owner, in one transaction. See above.
-2. **Whether the Worker can update a mission's status**: the matrix allows "Execute & Complete" for everyone. The proposal is that the status PATCH is open to all four roles and every other edit belongs to Owner, Farm Manager and Agronomist. TBD.
+2. ~~**Whether the Worker can update a mission's status**~~: **settled (2026-12-03).** Every farm member may tick a checklist item and change a mission's status; `assigned_to` is informational and is not a permission. Every other edit of a mission belongs to Owner, Farm Manager and Agronomist. See `FR-MSN-03`.
 3. **The Worker and "Longitudinal Analytics (View Only)"**: read only. There is no write endpoint in analytics at all.
-4. **A member holds one role per farm.** The same user can be Owner in one farm and Worker in another.
+4. **A member holds one role per farm.** The same user can be Owner in one farm and Worker in another. Settled 2026-12-03: the interface follows the role of the active farm, so switching the farm switches the role with it (`ui-behaviour.md` row 5).
+5. ~~**Whether the Worker can pair a sensor node**~~: **settled (2026-12-03).** No. Pairing changes the farm's registry rather than doing field work, so it stays with Owner and Farm Manager as the matrix says. The Worker in the field reports the node to their Farm Manager; the App does not invent a request flow for it.
+6. ~~**Member role change and removal**~~: **settled (2026-12-03).** `PATCH` and `DELETE /farms/{farm_id}/members/{user_id}` belong to the Owner alone, and the farm always keeps at least one Owner (`409 LAST_OWNER`). See `FR-FRM-07`.
+7. ~~**A farm whose only Owner leaves**~~: **settled (2026-12-03).** There is no ownership transfer in v1. The last-owner rule stops a farm reaching zero Owners, and a locked-out Owner recovers through the password reset. A farm whose only Owner loses the mailbox itself is not recoverable in v1, and that is a stated limit, not an oversight.
 
 ## Open TBDs
 

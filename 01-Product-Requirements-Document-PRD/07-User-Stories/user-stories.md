@@ -45,10 +45,11 @@ All user stories are derived directly from the twelve core features and explicit
 
 ### Epic 3: Live Monitoring & Sensors (`FEAT-03`)
 - **US-03.1 (Telemetry Dashboard)**: As a Farmer, I want to view current temperature, air humidity, and soil moisture readings along with device operational status, so that I can detect adverse environmental spikes `(Source: §3 F3)`.
-- **US-03.2 (Visual Feed Viewing)**: As a Farm Manager, I want to view incoming camera imagery from the field (mobile phone camera; video feeds are TBD), so that I can visually verify crop canopy conditions remotely `(Source: §3 F3)`.
+- **US-03.2 (Captured Photo Review)**: As a Farm Manager, I want to see the photos captured in the field next to the diagnosis of each one, so that I can check crop conditions without walking the plot `(Source: §3 F3; Decision: 2026-12-03)`.
 - **US-03.3 (Live Diagnosis Display)**: As an Agronomist, I want to see backend-generated disease results and open full detection details from the monitoring view, so that I can review incoming diagnoses immediately `(Source: §3 F3)`.
 - **US-03.4 (Adaptive Update Cadence)**: As an Embedded Engineer, I want the client telemetry interface to poll the backend every 10 to 15 seconds while nodes report every ~5 to 15 minutes, so that device power is preserved `(Source: §3 F3)`.
 - **US-03.5 (QR Node Pairing)**: As a Farm Manager, I want to link a new sensor node to a field by scanning the QR code on its enclosure, so that the node's readings land under the right field without typing serial numbers and without linking the same node twice `(Source: §4 F17; Decision: 2026-12-03)`.
+- **US-03.6 (Correcting a Sensor Node)**: As a Farm Manager, I want to rename a node or remove it from its field, so that a mis-scanned code or a board moved to another field does not stay wrong forever `(Decision: 2026-12-03)`.
 
 ---
 
@@ -62,6 +63,7 @@ All user stories are derived directly from the twelve core features and explicit
 ### Epic 5: Settings & Preferences (`FEAT-05`)
 - **US-05.1 (Profile Administration)**: As a User, I want to view and update my profile information and account settings, so that my contact details remain accurate `(Source: §3 F5)`.
 - **US-05.3 (Sync Diagnostic & Logout)**: As a Field Worker, I want to check my connectivity/sync status and be able to log out securely, so that I know my device is operating safely `(Source: §3 F5)`.
+- **US-05.4 (Notifications)**: As a Farm Manager, I want to be told when something on my farm needs attention, so that I do not have to keep the app open to find out `(Source: §3 F5; Decision: 2026-12-03)`.
 
 > **US-05.2 was removed on 2026-12-02** with `FR-SETT-02`. The ID is retired and is not reused.
 
@@ -104,6 +106,7 @@ All user stories are derived directly from the twelve core features and explicit
 - **US-10.3 (Instant Active Farm Switching)**: As a Farmer, I want to switch my active farm easily and review each farm independently, so that I can manage separate locations with zero confusion `(Source: §3 F10)`.
 - **US-10.4 (Direct Member Addition)**: As an Owner, I want to add a registered user to my farm by email and give them a farm role, so that my team gets access without an invitation round-trip `(Decision: 2026-12-02)`.
 - **US-10.5 (Safe Farm Creation Retry)**: As a Farm Owner, I want the app to check whether my farm was created before it tries again, so that one attempt never leaves me with two farms `(Decision: 2026-12-02)`.
+- **US-10.6 (Correcting Farm Membership)**: As a Farm Owner, I want to change a member's role or remove them, so that a wrong role does not stay on someone's account, while the farm always keeps an Owner `(Decision: 2026-12-03)`.
 
 ---
 
@@ -116,7 +119,7 @@ All user stories are derived directly from the twelve core features and explicit
 
 ### Epic 12: AI Agricultural Agent (`FEAT-12`)
 - **US-12.1 (Conversational Disease Inquiry)**: As a Farmer, I want to ask questions about plant diseases and suspected crop problems in natural language, so that I can understand what is affecting my crops `(Source: §3 F12)`.
-- **US-12.2 (Photo Interpretation Guidance)**: As a Field Scout, I want the AI assistant to help interpret submitted foliage photos where supported, so that I understand visual disease symptoms `(Source: §3 F12)`.
+- **US-12.2 (Ask Agro)**: As a Field Scout, I want to press Ask Agro on a result and have the agent explain that photo and that result, so that I understand what it found on my plant and what to do about it `(Source: §3 F12; Decision: 2026-12-03)`.
 - **US-12.3 (Actionable Prevention & Treatment)**: As a Farmer, I want the assistant to explain symptoms, causes, and effects and suggest practical treatment and prevention steps, so that I can take corrective action `(Source: §3 F12)`.
 - **US-12.4 (Contextual Follow-Up Q&A)**: As an Agronomist, I want to ask follow-up questions using past detections as context, so that I can have an ongoing dialogue about problem areas `(Source: §3 F12)`.
 - **US-12.5 (Explicit Uncertainty Communication)**: As a Farmer, I want the AI assistant to communicate uncertainty clearly and frame its output as guidance rather than guaranteed diagnosis, so that I make informed, cautious chemical choices `(Source: §3 F12)`.

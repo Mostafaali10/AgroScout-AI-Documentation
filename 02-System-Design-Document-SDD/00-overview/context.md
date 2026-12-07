@@ -1,5 +1,5 @@
 # D1: System Context
-Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.2
+Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.3
 Updated 2026-12-03 (the camera moved inside the App box)
 PRD refs: `01-Product-Overview/system-flow.md`, `03-Users-and-Roles/user-roles.md`, OQ-1, OQ-2, OQ-6, OQ-7
 
@@ -8,6 +8,7 @@ PRD refs: `01-Product-Overview/system-flow.md`, `03-Users-and-Roles/user-roles.m
 Who uses AgroScout AI, and what sits outside it that talks to it?
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#FFFFFF','lineColor':'#333333','textColor':'#111111','primaryTextColor':'#111111','primaryBorderColor':'#333333','edgeLabelBackground':'#FFFFFF','clusterBkg':'#F7F7F7','clusterBorder':'#9A9A9A','titleColor':'#111111'}}}%%
 flowchart LR
   owner(["Farm Owner"]):::other
   manager(["Farm Manager"]):::other

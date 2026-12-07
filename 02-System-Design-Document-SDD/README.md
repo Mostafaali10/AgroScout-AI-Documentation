@@ -1,5 +1,5 @@
 # AgroScout AI / Growly AI: System Design Document (SDD)
-Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.7    Date: 2026-12-03 (SDD review: 5 problems plus small items, then alignment with the new PRD, then the diagrams: colours + gallery, then the camera inside the App and the 12-element limit)
+Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.9    Date: 2026-12-03 (SDD review: 5 problems plus small items, then alignment with the new PRD, then the diagrams: colours + gallery, then the camera inside the App and the 12-element limit, then the dark-mode pass, then the app-journey decisions: Ask Agro, the bilingual notice constant, notifications (I11), the UI behaviour file)
 PRD refs: the whole PRD (`01-Product-Requirements-Document-PRD`)
 
 ## What this is
@@ -22,9 +22,9 @@ This document is now the content of the `02-System-Design-Document-SDD` folder i
 
 | Was in the old folder | Is now here |
 | :-- | :-- |
-| `06-API-Architecture/openapi.yaml` (3 operations) | `03-api/openapi.yaml` (39 paths, 53 operations) |
+| `06-API-Architecture/openapi.yaml` (3 operations) | `03-api/openapi.yaml` (39 paths, 52 operations) |
 | `06-API-Architecture/api-*.md` | `03-api/conventions.md` + `01-integration/contracts/I9-core-api.md` |
-| `07-Security-Architecture/authentication-authorization.md` (mTLS rover) | `06-cross-cutting/auth-and-roles.md` |
+| `07-Security-Architecture/authentication-authorization.md` (the old playbook path, mTLS rover) | `06-cross-cutting/auth-and-roles.md` |
 | `05-Data-Architecture/*` | `02-data/erd.md` + `02-data/data-dictionary.md` |
 | `03-System-Integration-Architecture/*` | `01-integration/integration-table.md` + the contracts |
 | `08-Deployment-Architecture/*` | `06-cross-cutting/deployment.md` |
@@ -55,7 +55,8 @@ Member names are not written because they are not in the PRD. They get filled in
 | `00-overview/overview.md` (D2 + the I1-I10 table) | 2 | Backend lead + every track | Draft |
 | `00-overview/diagram-gallery.md` | 0 | Backend lead | Draft |
 | `01-integration/integration-table.md` | 2 | Backend lead | Draft |
-| `01-integration/contracts/I1, I2, I3, I4, I5, I6, I9, I10` | 4 | the owner of each contract | Draft (Confirmed or Resolved) |
+| `01-integration/contracts/I1, I2, I3, I4, I5, I6, I9, I10, I11` | 4 | the owner of each contract | Draft (Confirmed or Resolved; I11 is TBD on provider and event list) |
+| `06-cross-cutting/ui-behaviour.md` | 4 | Flutter | Draft (the states, the error map, 35 screen decisions) |
 | `02-data/erd.md` (D3) | 3 | Backend + Flutter | Draft |
 | `02-data/data-dictionary.md` | 3 | Backend + Flutter | Draft |
 | `03-api/conventions.md` | 4 | Backend | Draft |
@@ -82,6 +83,9 @@ Member names are not written because they are not in the PRD. They get filled in
 | 0.5 | 2026-12-03 | (1) A round of clearing blockers: `PUT /detections/{id}/review` and `detection_reviews` were removed (D-13), detection details return `nearby_readings` (D-12), the QR became a pairing operation with `hardware_id` + `409 NODE_ALREADY_PAIRED` (D-14), `AssignmentRole` without owner (D-15), and the dashboard without priority/severity (D-11). (2) The email verification round: `POST /auth/email-verification/confirm` + `400 VERIFICATION_TOKEN_INVALID`, so the FR-AUTH-05 loop closed (D-16). |
 | 0.6 | 2026-12-03 | The diagrams: fixed colours across all nine (D3 and D4-D8 had none), `00-overview/diagram-gallery.md` as an index of every diagram and its colours, and the StarUML files removed because they were an old copy of D1, D2 and D3. |
 | 0.7 | 2026-12-03 | (1) The camera moved inside the App box in D1 and D2 in Flutter blue instead of being an external box in Embedded purple, and I6 now goes to the App and then I1 like the contract (reason: `context.md` itself says it is part of the App, and the integration table says "through the App"); (2) the diagram element limit became 12 instead of 10 in `deployment.md`, because D2 draws 12 elements without dropping an interface; (3) `UC-05` now has a specification file in the PRD. |
+
+| 0.9 | 2026-12-03 | The app-journey decisions. **Ask Agro** (`FR-AGT-02`): the detection and its image travel into the conversation, so I5 gained the attachment block (1024 px long edge, the stored image reused, no second copy) and D7 was redrawn with it. **No live stream** (`FR-MON-03`, ADR-008): monitoring shows captured stills. **Bilingual** (`NFR-USE-01`): the notice is one Backend constant in `ar` and `en`, so `detections.disclaimer` and `chat_messages.disclaimer` stopped being columns and the API stopped carrying them. **Notifications** (`FR-SETT-05`): new contract I11, the capability is decided and the event list stays TBD. **UI behaviour**: new `06-cross-cutting/ui-behaviour.md` with the four states, the error map and 35 screen decisions. |
+| 0.8 | 2026-12-03 | The dark-mode pass on all nine diagrams: each diagram now carries an init directive that forces the light palette (base theme, white canvas where the renderer allows it, dark text, dark edges, light edge labels), so it reads the same on GitHub in light and dark mode instead of inheriting the page background. In the four sequence diagrams the actor moved inside the first track box so no label sits on the page background, and the sequence variables gained labelTextColor, noteTextColor, edgeLabelBackground and sequenceNumberColor. No element, edge, ID or count changed. |
 
 **Versioning rule:** the `Version` number at the top of each file is **that file's own** version (it goes up when the file changes). The version number in the README is the **set's** version. Whatever did not change in 0.3 is still on 0.1, and that is on purpose, not an oversight.
 

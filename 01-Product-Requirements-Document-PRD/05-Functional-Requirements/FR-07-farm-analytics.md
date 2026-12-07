@@ -28,6 +28,7 @@ Aggregates historical inspection records, diagnostic findings, and disease incid
 - **Requirement Statement**: The system shall identify recurring problem areas and persistent disease hotspots across parcels, presenting these findings through visual charts or map-based spatial summaries.
 - **Rationale**: Isolating recurrent problem zones directs localized soil remediation and drainage investigations.
 - **Verification**: Verify that fields with repeated historical detections are highlighted on analytical summary maps.
+- **What a hotspot is** `(Decision: 2026-12-03)`: a circle whose centre is the centroid of the detections in the group and whose radius scales with the count between 50 m and 300 m. The analytics endpoint returns the centroid and the count; the circle is drawn by the App. No polygon and no clustering model is introduced.
 
 ### FR-ANL-04: Farm & Parcel Scoped Filtering `[Confirmed]` (Source: §3 F7)
 - **Requirement Statement**: The analytics module shall provide filtering controls allowing users to isolate analytical visualizations to an entire farm or drill down into an individual registered field.

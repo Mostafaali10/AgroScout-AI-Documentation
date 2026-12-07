@@ -79,7 +79,7 @@ PRD refs: OQ-1, OQ-2, OQ-6, CAP-IOT-01/02/05, FR-MON-01/03/05, NFR-PERF-01/02, N
 - The whole pipeline (image to AI to bbox) is exercised with no hardware budget.
 
 **Negative, and accepted**
-- The node's offline threshold is still undefined (FR-MON-02), but it must be longer than 15 minutes.
+- The node's offline threshold was later fixed by FR-MON-02 and G40: it is offline after no reading for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`).
 - HTTP may stress the battery; that is settled by measurement, not assumption.
 - The drone (I7) stays TBD with no contract. I6 was settled in ADR-008.
 

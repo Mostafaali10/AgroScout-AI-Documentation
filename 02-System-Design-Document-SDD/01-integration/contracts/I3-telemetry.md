@@ -67,4 +67,9 @@ A duplicate reading (same node, same `recorded_at`) is counted in `duplicates` a
 
 ## TBDs
 
-The offline threshold (it must be longer than 15 minutes), buffering on the node, the node's network connection type, and the sensor-derived risk ratio (TBD-RISK-01: no equation and no thresholds).
+The node's network connection type, and the sensor-derived risk ratio (TBD-RISK-01: no equation and no thresholds).
+
+## Known limitations (v1)
+
+- Buffered readings are attributed at upload time, not at recording time. `sensor_readings.field_id` is fixed when the Backend accepts the reading, so a reading buffered on the node before a re-pair is stored against the field the node is paired to when it finally uploads.
+- v1 accepts this. The mitigation is procedural, not technical: the pairing flow warns that a node holding un-uploaded readings must upload before it is re-paired.

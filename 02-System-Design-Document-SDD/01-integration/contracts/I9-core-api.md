@@ -1,7 +1,7 @@
 # I9: App → Backend (Core API)
 Status: Draft    Owner: Backend    Version: 0.4.1 (contract)
 Updated: 2026-12-03 (QR node pairing by `hardware_id`, nearby readings in the detection detail, detection review removed from the contract, and `POST /auth/email-verification/confirm` closing the email-verification loop)
-PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-01..04, FR-SETT-01/04, FR-AGT-01..05, FR-DASH-01..05, FR-MON-01..06
+PRD refs: FR-AUTH-01..08, FR-FRM-01..06, FR-MSN-01..04, FR-HIST-01..03, FR-ANL-01..04, FR-SETT-01/04, FR-AGT-01..05, FR-DASH-01..05, FR-MON-01..07
 
 ## Purpose
 
@@ -18,7 +18,7 @@ The rest of the API: auth, farms and fields, missions, history, analytics, chat.
 | History | `GET /farms/{farm_id}/detections` with filters, and `GET /detections/{detection_id}`, which returns `nearby_readings` (a window around `captured_at`, read at request time) | Everyone |
 | Analytics | `/farms/{farm_id}/analytics/trends`, `/pathogens`, `/hotspots` | Owner, Farm Manager, Agronomist, Worker (read only) |
 | Chat | `POST /farms/{farm_id}/chat/messages`, `GET /farms/{farm_id}/chat/conversations`, `GET …/conversations/{id}/messages` | Everyone |
-| Sensors | `GET/POST /fields/{field_id}/sensor-nodes`, `PATCH/DELETE …/sensor-nodes/{node_id}`. The `POST` is the pairing operation (FR-MON-06): it takes the `hardware_id` read from the QR code, and a duplicate returns `409 NODE_ALREADY_PAIRED` | Read: everyone. Write: Owner, Farm Manager |
+| Sensors | `GET/POST /fields/{field_id}/sensor-nodes`, `PATCH/DELETE /sensor-nodes/{node_id}`. The `POST` pairs by QR code (FR-MON-06): an active duplicate returns `409 NODE_ALREADY_PAIRED`; a code on an inactive retained row reactivates that row with a new credential and the selected field. Historical readings keep the field association recorded when each reading arrived. | Read: everyone. Write: Owner, Farm Manager |
 
 ## Example: login
 

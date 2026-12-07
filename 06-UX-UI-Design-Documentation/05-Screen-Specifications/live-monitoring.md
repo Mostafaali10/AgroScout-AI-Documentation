@@ -1,6 +1,6 @@
 # Screen Specification: Live Telemetry & Rover Monitor
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Time-series chart interactions, sensor threshold badges, and rover teleoperation.
 

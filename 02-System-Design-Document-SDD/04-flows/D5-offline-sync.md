@@ -1,5 +1,5 @@
 # D5: Offline Sync
-Status: Draft    Owner: Flutter    Version: 0.3
+Status: Draft    Owner: Flutter    Version: 0.4
 Updated 2026-12-02 (the path became sequential: no `uploading → completed`) and 2026-12-03 (lane colours)
 PRD refs: FR-SYNC-01..05, NFR-REL-01/02/03, FR-DASH-05
 Integrations: I1, I2
@@ -9,10 +9,10 @@ Integrations: I1, I2
 What happens when the network drops and comes back, and how a retry avoids duplicate records?
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A'}}}%%
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','labelTextColor':'#111111','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','noteTextColor':'#111111','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A','background':'#FFFFFF','edgeLabelBackground':'#FFFFFF','sequenceNumberColor':'#111111'}}}%%
 sequenceDiagram
-  actor Worker
   box rgb(220, 235, 255) Flutter
+  actor Worker
     participant App
     participant LocalDB as Local DB
   end

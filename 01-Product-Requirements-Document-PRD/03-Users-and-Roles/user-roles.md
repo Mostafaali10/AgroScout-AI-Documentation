@@ -36,7 +36,8 @@ The project source explicitly defines four operational user roles under Feature 
 
 | Functional Module | System Action | Owner | Farm Manager | Agronomist | Worker | Source Reference |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Farm Management** | Create / Delete Farms & Fields | **Yes** | **Yes** | View Only | View Only | `§3 F10` |
+| **Farm Management** | Create / Delete Farms | **Yes** | **Yes** | View Only | View Only | `§3 F10` |
+| | Create / Manage Fields; no field deletion or deactivation in v1 | **Yes** | **Yes** | View Only | View Only | `§3 F10`; `FR-FRM-07` |
 | | Switch Active Farm | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F10` |
 | **Scouting Missions** | Create Mission & Task Checklist | **Yes** | **Yes** | **Yes** | No | `§3 F8` |
 | | Execute & Complete Checklist | **Yes** | **Yes** | **Yes** | **Yes** | `§3 F8` |

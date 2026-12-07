@@ -8,14 +8,16 @@ A PDF inspection report generated on demand and downloaded to the phone; the App
 
 ## Request
 
-`POST /api/v1/farms/{farm_id}/reports`, `Authorization: Bearer <access_token>`.
+`POST /api/v1/farms/{farm_id}/reports`, `Authorization: Bearer <access_token>`, `Accept-Language: ar` or `en` (defaults to `ar`, as in I2).
 
 ```json
-{ "field_id": null, "from": "2026-11-01T00:00:00Z", "to": "2026-12-01T23:59:59Z", "include_sensor_data": true }
+{ "field_id": null, "period_days": 30, "include_sensor_data": true }
 ```
 
 - `field_id` = null means the whole farm; a value means one field (FR-REP-04).
-- `include_sensor_data`: when true and sensors are linked to the field, the report contains the readings of that field inside the period `[from, to]` (FR-REP-03, 2026-12-03). The readings are read from `sensor_readings` when the report is generated, and no reading is bound to a particular detection (ADR-006).
+- `period_days`: the report covers the last 7, 30, or 90 days, ending when the report is generated (FR-REP-01). No custom date range is accepted.
+- `include_sensor_data`: when true, the report contains readings whose stored `field_id` matches the selected field and whose `recorded_at` falls within the report period (FR-REP-03, 2026-12-03). The readings are read from `sensor_readings` when the report is generated; re-pairing a node does not change the field association of historical readings, and no reading is bound to a particular detection (ADR-006).
+- The PDF content language is selected from `Accept-Language`; when the header is absent, the Backend uses Arabic (`ar`), as in I2.
 
 ## Response
 

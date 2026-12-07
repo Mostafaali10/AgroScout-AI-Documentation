@@ -54,8 +54,10 @@ This document suite specifies the functional, non-functional, and architectural 
 │   └── use-case-specifications/             # Step-by-Step Scenario Flows
 ├── 09-Acceptance-Criteria/
 │   └── acceptance-criteria.md               # Verification Gates & Pass/Fail Criteria
-└── 10-Traceability/
-    └── requirements-traceability-matrix.md  # Bidirectional Traceability: Source -> Scope -> FR -> Verification
+├── 10-Traceability/
+│   └── requirements-traceability-matrix.md  # Bidirectional Traceability: Source -> Scope -> FR -> Verification
+└── 11-decisions/
+    └── decisions-log-r7.md                  # The 63 app-journey gaps: one row per gap, the choice and why it is the simplest
 ```
 
 ---

@@ -1,6 +1,6 @@
 # Color Palette & Theming Specification
 
-> **Module**: UX/UI Design & Research | **Status**: Approved Baseline
+> **Module**: UX/UI Design & Research | **Status**: Reference only, not approved. The SDD is the source of behaviour: see `README.md` in this folder
 
 Semantic color tokens optimized for accessibility (WCAG 2.1 AAA) in dark, light, and outdoor sunlight modes.
 

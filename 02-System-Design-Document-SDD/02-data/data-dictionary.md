@@ -140,7 +140,7 @@ PRD: FR-CAM-01..03, FR-SYNC-03/04, FR-HIST-01..03, CAP-AI-02..04, NFR-REL-02
 | predictions | jsonb | no |  | [{label, confidence, bbox}]. Defaults to [] |
 | model_version | text | yes |  |  |
 | failure_code | text | yes |  | INFERENCE_FAILED or another code |
-| disclaimer | text | yes |  | The standard notice text (NFR-SAFE-01, FR-AGT-05). `CHECK (status <> 'completed' OR disclaimer IS NOT NULL)`: every `completed` record carries the text. It is `null` while `processing` or `failed`. The Backend writes it from one constant (`DISCLAIMER_TEXT`), and the App displays it without keeping its own copy |
+| ~~disclaimer~~ | derived | — | — | **Not a column since 2026-12-03.** The notice is the Backend constant `DISCLAIMER_TEXT` held in `ar` and `en`, attached to every response that carries a completed detection, in the language of the request (NFR-USE-01, NFR-SAFE-01, FR-AGT-05). Storing it per row froze one language and let the chat and the detail drift apart; the `CHECK` constraint went with the column |
 | created_at | timestamptz | no |  | When the request reached the Backend |
 | completed_at | timestamptz | yes |  |  |
 
@@ -150,17 +150,17 @@ PRD: FR-CAM-01..03, FR-SYNC-03/04, FR-HIST-01..03, CAP-AI-02..04, NFR-REL-02
 
 An ESP32 Node registered to a field.
 
-PRD: FR-MON-02, FR-MON-06, CAP-IOT-01/02
+PRD: FR-MON-02, FR-MON-06/07, CAP-IOT-01/02
 
 | Column | Type | Null | Key | Notes |
 | :-- | :-- | :-- | :-- | :-- |
 | id | uuid | no | PK |  |
-| field_id | uuid | no | FK | fields.id |
+| field_id | uuid | no | FK | fields.id. Current field association; updated when a removed node is re-paired |
 | name | text | no |  |  |
-| hardware_id | text | no | UK | The code printed on the QR label on the node body (FR-MON-06). Unique system-wide: the same node cannot be paired twice, and a duplicate returns `409 NODE_ALREADY_PAIRED` |
+| hardware_id | text | no | UK | The code printed on the QR label on the node body (FR-MON-06). Unique system-wide: an active code cannot be paired twice and returns `409 NODE_ALREADY_PAIRED`; a code on an inactive retained row is re-paired by reactivating that row (FR-MON-07) |
 | node_key_hash | text | no |  | Hash of the node key, which the node sends in the telemetry header. The key itself is never stored |
-| is_active | bool | no |  | `false` means the node is disabled (its key is not accepted on `/telemetry`). `DELETE /fields/{field_id}/sensor-nodes/{node_id}` sets it to `false` and deletes neither the row nor the readings |
-| last_seen_at | timestamptz | yes |  | The last send. Online and offline are derived from it (the threshold is TBD and must be longer than 15 minutes) |
+| is_active | bool | no |  | `false` means the node is disabled (its key is not accepted on `/telemetry`). `DELETE /sensor-nodes/{node_id}` sets it to `false` and deletes neither the row nor the readings. Re-pairing the same `hardware_id` reactivates this row with a new key and the selected current field |
+| last_seen_at | timestamptz | yes |  | The last send. The node is offline when no reading has arrived for more than 15 minutes (`NODE_OFFLINE_AFTER_MINUTES = 15`, FR-MON-02) |
 | last_battery_v | real | yes |  |  |
 | created_at | timestamptz | no |  |  |
 
@@ -174,6 +174,7 @@ PRD: CAP-IOT-01/02/04, FR-MON-01, FR-REP-03
 | :-- | :-- | :-- | :-- | :-- |
 | id | bigint | no | PK |  |
 | node_id | uuid | no | FK | sensor_nodes.id |
+| field_id | uuid | no | FK | fields.id. Copied from the node's current field association when the Backend ingests this reading; immutable after insertion, including when the node is re-paired to another field |
 | recorded_at | timestamptz | no |  | The unique constraint is **composite**: `UNIQUE (node_id, recorded_at)`, not on `recorded_at` alone. If the node sent no time, the Backend uses received_at |
 | received_at | timestamptz | no |  |  |
 | temperature_c | real | yes |  | DHT22 |
@@ -197,7 +198,7 @@ PRD: FR-AGT-01..05, NFR-SAFE-01/02
 | conversation_id | uuid | no |  |  |
 | role | text | no |  | user / assistant |
 | content | text | no |  |  |
-| disclaimer | text | yes |  | Required when role = assistant (FR-AGT-05) |
+| ~~disclaimer~~ | derived | — | — | **Not a column since 2026-12-03.** Same reason as `detections`: the notice is served from `DISCLAIMER_TEXT` in the language of the request, so a conversation read in English shows the English notice. The reply text itself is stored as written |
 | confidence | real | yes |  |  |
 | sources | jsonb | yes |  | [{title, reference}] |
 | detection_id | uuid | yes | FK | detections.id |
@@ -213,7 +214,7 @@ PRD: FR-AGT-01..05, NFR-SAFE-01/02
 | detections | (field_id, disease_label) | Analytics (FR-ANL-02) |
 | sensor_readings | UNIQUE (node_id, recorded_at) | Preventing a duplicate reading |
 | sensor_readings | (node_id, recorded_at DESC) | The latest reading and time ranges |
-| sensor_readings | (recorded_at) plus a join on sensor_nodes.field_id | Nearby readings in the detection detail (FR-HIST-01): a time window at field level |
+| sensor_readings | (field_id, recorded_at) | Field-scoped reports and nearby readings use the field association stored on each reading; re-pairing a node does not move its historical readings |
 | sensor_nodes | UNIQUE (hardware_id) | QR pairing: one code, one node (FR-MON-06) |
 | farm_members | PK (farm_id, user_id) plus INDEX (user_id) | The permission check and the user's farm list |
 | chat_messages | (conversation_id, created_at) | The chat history |

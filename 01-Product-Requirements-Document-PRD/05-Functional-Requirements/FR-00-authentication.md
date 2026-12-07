@@ -51,6 +51,7 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **Rationale**: Shared field devices change hands; revocation on the server is the only control that survives the device.
 - **Screen**: Settings screen, per `FR-SETT-04`, which defines where logout is offered. This requirement defines what logout does.
 - **API**: `POST /auth/logout`.
+- **Unsynchronised work** `(Decision: 2026-12-03)`: when the upload queue is not empty, the logout confirmation states how many items are still uploading. Signing out does not delete the queue: the items stay on the device and resume when the same user signs in again. What is deleted is credential material, not field work.
 - **Verification**: Log out and assert the refresh token is rejected on the next refresh attempt, the local tokens are gone, and the app shows the authentication entry screen (`AC-05.3`).
 
 ### FR-AUTH-05: Non-Blocking Email Verification `[Confirmed]` (Decision: 2026-12-02)
@@ -58,11 +59,13 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **Rationale**: Verification is a courtesy prompt in v1, not a gate; a blocking gate would contradict `FR-AUTH-02`. A link that nothing consumes would leave every address permanently unverified, so the cycle needs the confirming operation as well as the reminder.
 - **Screen**: Application shell notification banner, visible across the authenticated screens until dismissed.
 - **API**: `POST /auth/email-verification/resend` (returns `202` whether or not the address is already verified), `POST /auth/email-verification/confirm` (`{token}` -> `UserProfile`; an invalid, expired, or already used token returns `400 VERIFICATION_TOKEN_INVALID`), and `UserProfile.email_verified`, which the SDD reads from `users.email_verified_at`. The banner is driven by that field alone.
+- **Resend limit** `(Decision: 2026-12-03)`: the resend action is available once per 60 seconds per device; until then it is disabled and states when it becomes available again. Nothing else in the app is limited, because verification is not a gate.
 - **Verification**: Register and assert the banner appears and every module is reachable while it is visible. Resend from the banner and assert `202` and that no capability changes. Open the verification link and assert `200` with `email_verified: true` and the banner gone on the next load; reuse the same token and assert `400 VERIFICATION_TOKEN_INVALID` and that the address stays unverified.
 
 ### FR-AUTH-06: Password Reset Request `[Confirmed]` (Decision: 2026-12-02)
 - **Requirement Statement**: The system shall let a user request a password reset link by email, and shall acknowledge the request without revealing whether the address belongs to a registered account.
 - **Rationale**: An endpoint that reports whether an address exists becomes an account-discovery tool.
+- **Copy** `(Decision: 2026-12-03)`: the screen shows one sentence in every case, "If an account exists for this address, a reset link is on its way", and nothing else changes on success or failure. The sentence lives in the App's catalog; the Backend returns `202` with no text.
 - **Screen**: Forgot-password screen.
 - **API**: `POST /auth/password-reset/request` → `202` for every well-formed request.
 - **Verification**: Request a reset for a registered address and for an unregistered one; assert both return the same acknowledgement and the same response shape.
@@ -79,6 +82,7 @@ Requirements in this module carry two fields that the other FR modules do not:
   1. open on locally cached data without requiring connectivity, so field work is not blocked by an expired token;
   2. never present an offline session as an online one: the connectivity state and the time of the last successful sync shall be visible whenever the app is offline;
   3. revalidate server-side permissions on the first successful authenticated request after connectivity returns, and stop presenting any farm, field, or record the server no longer authorises;
+  4. **when the refresh token is also expired or rejected** `(Decision: 2026-12-03)`, stay read-only on the cached data: the shell states that the data is saved and that signing in is needed to sync, capture remains enabled into the queue, and everything that needs the server (reports, chat, members, node pairing) is disabled until the user signs in again;
   4. keep local records scoped to the account that created them, so that a different account signing in on the same device neither sees nor uploads the previous account's records.
 - **Rationale**: `NFR-REL-01` requires offline-first field work; an expired token must not delete queued work or block the app, and a shared device must not leak one account's records into another.
 - **Screen**: All authenticated screens; the connectivity and queue state are surfaced on the sync diagnostics screen (`FR-SETT-03`), and the pending count on the dashboard (`FR-DASH-05`).
