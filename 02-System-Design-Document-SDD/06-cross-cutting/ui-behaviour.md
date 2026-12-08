@@ -31,6 +31,7 @@ The Backend returns codes, never sentences (`errors.md`, `conventions.md`). Each
 | `400`, `422` | `err.invalid_request` | At the field or the action | No: the request itself is wrong |
 | `401` | `err.session_expired` | Shell banner, then sign-in | Once, through the refresh in FR-AUTH-03 |
 | `403` | `err.not_allowed` | On the action | No |
+| `NO_ACTIVE_FARM` | — (state, not an error) | S08 create-a-farm screen | No: show the create-a-farm screen |
 | `404` on a farm resource | `err.not_found` | The screen that asked | No. Shown as not found, never as forbidden (FR-FRM-03) |
 | `409` | per operation (`err.email_taken`, `err.node_already_paired`) | The field or the button | No |
 | `413`, `415` | `err.image_rejected` | The queue item (D8 `rejected`) | No: terminal, the user retakes or deletes |
@@ -41,6 +42,8 @@ The Backend returns codes, never sentences (`errors.md`, `conventions.md`). Each
 | `REPORT_FAILED` | `err.report_failed` | The report screen | Yes, manual |
 
 Every key exists in both languages. No screen hard-codes a user-visible string: the strings live in the App's bilingual catalog and the Flutter track owns them.
+
+Match `NO_ACTIVE_FARM` before the generic `404` on a farm resource row; it is the S08 no-farm state, not a missing resource.
 
 ## 3. Screen-level decisions the PRD left open
 

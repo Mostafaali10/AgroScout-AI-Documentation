@@ -50,3 +50,8 @@ Provides multi-tenant hierarchical management allowing agricultural operators to
 - **Requirement Statement**: When a farm creation request ends without a definite server response (timeout, dropped connection, or a 5xx with an unknown outcome), the application shall not resubmit the request automatically. It shall first re-read the user's farm list to determine whether the farm was created, and shall offer resubmission only when the list shows that it was not.
 - **Rationale**: Farm creation is not idempotent, because the client supplies no idempotency key, so an automatic retry can produce two farms from one intent. Checking the list first resolves the ambiguity without a duplicate.
 - **Verification**: Interrupt the connection after the Backend has created the farm; verify the app re-reads the farm list, finds the farm, and does not resubmit. Repeat with an interruption where nothing was created; verify the app offers resubmission.
+
+### FR-FRM-08: No Active Farm State `[Confirmed]` (Source: `02-System-Design-Document-SDD/06-cross-cutting/errors.md:41`; `02-System-Design-Document-SDD/06-cross-cutting/ui-behaviour.md` S08)
+- **Requirement Statement**: When an authenticated user has no active farm, the application shall display the Create-a-Farm screen instead of a not-found screen.
+- **Rationale**: `NO_ACTIVE_FARM` is the no-farm state, not a missing farm resource.
+- **Verification**: With an authenticated user who has no active farm, verify that `GET /farms/active` returns `404 NO_ACTIVE_FARM` and the application displays the S08 Create-a-Farm screen instead of a not-found screen.

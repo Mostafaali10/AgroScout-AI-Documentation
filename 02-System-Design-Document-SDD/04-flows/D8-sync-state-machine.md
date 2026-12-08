@@ -73,7 +73,7 @@ Two steps in the same tick, not one. No extra network traffic (no additional GET
 ## Notes
 
 1. The Backend stores only `processing`, `completed` and `failed` (`detections.status`). `pending_upload` and `uploading` exist in the App only, because the Backend has no record before the request arrives.
-2. An item in any state other than `completed` shows in the pending indicator on the dashboard (FR-DASH-05).
+2. The dashboard pending indicator counts only records stored locally and still awaiting upload. Failed uploads are shown separately and are never included in the pending badge (FR-DASH-05).
 3. There is no state called "Offline". Offline is simply `pending_upload` (FR-SYNC-05).
 4. Every transition is written to an **append-only transition log** in the Local DB (name and shape belong to the Flutter track, D9). That log is what the test reads, and what makes AC-06.3 verifiable.
 5. `Failed` is not really final: `Failed → Pending Upload` is the retry. `Completed` is the only final state.

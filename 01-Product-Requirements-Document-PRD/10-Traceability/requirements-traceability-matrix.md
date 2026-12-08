@@ -62,6 +62,7 @@ This guarantees that:
 | **Decision 2026-12-02** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-05` | `US-10.4` | `AC-10.4` | Backend Membership + Flutter |
 | **Decision 2026-12-02** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-06` | `US-10.5` | `AC-10.5` | Flutter / Farm Creation |
 | **Decision 2026-12-03** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-07` | `US-10.6` | `AC-10.6` | Backend / Farm Membership + Flutter |
+| **SDD `02-System-Design-Document-SDD/06-cross-cutting/errors.md:41`, `02-System-Design-Document-SDD/06-cross-cutting/ui-behaviour.md` S08** | `FEAT-10` | Multi-Farm & Field | `FR-FRM-08` |  | `AC-10.7` | Flutter / Farm Creation |
 | **§3 F11.1**| `FEAT-11` | Camera Submission | `FR-CAM-01` | `US-11.1` | `AC-11.1` | Mobile Camera |
 | **§3 F11.2**| `FEAT-11` | Camera Submission | `FR-CAM-02` | `US-11.2` | `AC-11.2` | Mobile GPS Subsystem |
 | **§3 F11.3**| `FEAT-11` | Camera Submission | `FR-CAM-03` | `US-11.3` | `AC-11.3` | Ingestion API Transport |

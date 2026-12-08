@@ -47,7 +47,7 @@ Requirements in this module carry two fields that the other FR modules do not:
 - **Verification**: Expire the access token and assert the next request refreshes once and completes without a login prompt. Revoke the refresh token and assert the app clears both tokens and shows the authentication entry screen.
 
 ### FR-AUTH-04: Session Termination (Logout) `[Confirmed]` (Decision: 2026-12-02)
-- **Requirement Statement**: On logout the system shall terminate the session server-side by invalidating the user's refresh tokens, and the application shall delete the access token, the refresh token, and any cached credential material from the device. An access token already issued may remain valid until it expires, so no screen shall treat a logged-out device as trusted.
+- **Requirement Statement**: On logout the system shall terminate the session server-side by invalidating the user's refresh tokens, and the application shall delete the access token, the refresh token, and any cached credential material from the device. An access token carrying the old `token_version` is refused with `401 UNAUTHENTICATED` on its next request, so no screen shall treat a logged-out device as trusted.
 - **Rationale**: Shared field devices change hands; revocation on the server is the only control that survives the device.
 - **Screen**: Settings screen, per `FR-SETT-04`, which defines where logout is offered. This requirement defines what logout does.
 - **API**: `POST /auth/logout`.
