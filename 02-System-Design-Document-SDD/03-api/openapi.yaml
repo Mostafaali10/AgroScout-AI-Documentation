@@ -132,6 +132,7 @@ paths:
       tags:
       - Auth
       summary: Log out and invalidate tokens
+      description: "Invalidates the access and refresh tokens. The App discards both and shows the confirm sheet first, so a cancelled sign-out does nothing. The local upload queue stays on the device, bound to `user_id`, and resumes when the same user signs in again. A different user signing in on the same device never uploads the previous user's queue."
       x-roles: authenticated
       x-prd: FR-SETT-04
       x-integration: I9
@@ -384,6 +385,7 @@ paths:
       tags:
       - Farms
       summary: Delete a farm
+      description: 'Permanently deletes the farm, its fields, its detections and their images, its sensor readings and its missions, and removes all members. Refused with `409 FARM_HAS_ACTIVE_MISSIONS` while a mission on the farm is open.'
       x-roles: owner, farm_manager
       x-prd: FR-FRM-01
       x-integration: I9
@@ -394,6 +396,12 @@ paths:
         '401': *id002
         '403': *id003
         '404': *id004
+        '409':
+          description: A mission on the farm is still open (FARM_HAS_ACTIVE_MISSIONS).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /farms/active:
     get:
       tags:
