@@ -1,8 +1,10 @@
 # ADR-008: Primary Camera is the Mobile Phone, Drone Camera Deferred
-Status: Proposed     Date: 2026-12-01     Owner: Flutter + Backend + Embedded     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: Flutter + Backend + Embedded     Version: 0.2
 PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03, NFR-PERF-01
 
 > This decision came from Mostafa on 2026-12-01 (OQ-1, and part of OQ-2). The ADR itself stays Proposed until the team agrees. It partly settles the second half of ADR-002.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "stays Proposed until the team agrees" note above is superseded; the drone path (OQ-2, I7) is still TBD.
 
 ## The decision
 

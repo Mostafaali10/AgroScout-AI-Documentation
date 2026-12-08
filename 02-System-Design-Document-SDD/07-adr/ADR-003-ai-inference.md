@@ -1,8 +1,10 @@
 # ADR-003: AI Inference
-Status: Proposed     Date: 2026-12-01     Owner: AI     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: AI     Version: 0.2
 PRD refs: OQ-4, CAP-AI-01..05, FR-SYNC-05, FR-MON-04
 
 > This is a proposal, not a decision. The team is what approves it.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "proposal, not a decision" note above is superseded by this acceptance; the model choice (OQ-4) is still open inside it.
 
 ## Context
 

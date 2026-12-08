@@ -1,22 +1,22 @@
 # AgroScout AI / Growly AI: System Design Document (SDD)
-Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.10    Date: 2026-12-07 (reference and counter corrections; reactivation question)
+Status: Draft    Owner: Backend lead (everyone reviews)    Version: 0.11    Date: 2026-12-08 (the seven ADR statuses accepted; local storage closed as sqflite)
 PRD refs: the whole PRD (`01-Product-Requirements-Document-PRD`)
 
 ## What this is
 
 This is the SDD for the graduation project, built on the playbook (arc42-lite + C4, Docs-as-code). It is not a long formal document; it is **the contract** that ties the four tracks together: Flutter, Backend, AI, Embedded. It focuses on three things: an Overview diagram with an Integration table, the ERD, and the API contracts.
 
-Every file is **Draft**. Every ADR is **Proposed**: they are proposals, not team decisions.
+Every file is **Draft**. Seven ADRs are **Accepted**: the owner accepted ADR-001, ADR-003, ADR-005, ADR-006, ADR-007, ADR-008 and ADR-009 on 2026-12-08. ADR-002 and ADR-004 stay **Superseded (partly)**: the drone-camera part of ADR-002 is still Proposed, and ADR-004 is covered by ADR-007.
 
 ## Rule one: the PRD is the source of truth
 
 - Anything in the SDD has to trace back to a requirement or a TBD in the PRD.
 - Any TBD in the PRD stays a TBD here. It does not become a decision without an ADR and the team's approval.
-- **Recorded exception (2026-12-01):** Mostafa settled 6 of the 10 OQs (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). They are recorded as Resolved in `scope-and-drivers.md` and in ADR-005..008 (still Proposed).
+- **Recorded exception (2026-12-01):** Mostafa settled 6 of the 10 OQs (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07). They are recorded as Resolved in `scope-and-drivers.md` and in ADR-005..008 (accepted 2026-12-08).
   **OQ-04, OQ-08 and OQ-10 are still open**, and the drone path (I7) is still TBD.
   OQ-09 is partly confirmed.
 - **Recorded exception (2026-12-02):** the SDD review turned up 5 problems plus small items, and the decisions taken on them are recorded in `scope-and-drivers.md` under the 2026-12-02 decisions (D-01..D-06). Later the same day, a round of alignment with the new PRD added D-07..D-10 (email verification, active farm, the no-farm-yet state, and the resend rule on farm creation). These are the only decisions that do not come from the PRD itself.
-- No technology in the document unless the PRD names it or an ADR justifies it (FastAPI, PostgreSQL, JWT, SQLite, OpenStreetMap, Render/Railway come from ADR-001, ADR-004, ADR-005 and ADR-007 and are all Proposed; the Agent's LLM and RAG now have ADR-009).
+- No technology in the document unless the PRD names it or an ADR justifies it (FastAPI, PostgreSQL, JWT, SQLite, OpenStreetMap, Render/Railway come from ADR-001, ADR-004, ADR-005 and ADR-007 and are all Accepted (2026-12-08); the Agent's LLM and RAG now have ADR-009).
 
 ## This folder is the SDD in the repo (2026-12-02)
 
@@ -71,7 +71,7 @@ Member names are not written because they are not in the PRD. They get filled in
 | `06-cross-cutting/auth-and-roles.md` | 7 | Backend | Draft |
 | `06-cross-cutting/errors.md` | 7 | Backend | Draft |
 | `06-cross-cutting/deployment.md` (D13) | 7 | Backend | Draft |
-| `07-adr/ADR-001..009` | 8 | per ADR | Proposed (ADR-002 and ADR-004: partly Superseded) |
+| `07-adr/ADR-001..009` | 8 | per ADR | Accepted (seven, 2026-12-08); ADR-002 and ADR-004: partly Superseded |
 | `08-traceability/matrix.md` | 8 | Everyone | Draft (2026-12-02) |
 
 ## Changelog
@@ -88,6 +88,7 @@ Member names are not written because they are not in the PRD. They get filled in
 
 | 0.9 | 2026-12-03 | The app-journey decisions. **Ask Agro** (`FR-AGT-02`): the detection and its image travel into the conversation, so I5 gained the attachment block (1024 px long edge, the stored image reused, no second copy) and D7 was redrawn with it. **No live stream** (`FR-MON-03`, ADR-008): monitoring shows captured stills. **Bilingual** (`NFR-USE-01`): the notice is one Backend constant in `ar` and `en`, so `detections.disclaimer` and `chat_messages.disclaimer` stopped being columns. The App-facing response still carries one `disclaimer` field, supplied by the Backend from `DISCLAIMER_TEXT` in the request language. **Notifications** (`FR-SETT-05`): new contract I11, the capability is decided and the event list stays TBD. **UI behaviour**: new `06-cross-cutting/ui-behaviour.md` with the four states, the error map and 35 screen decisions. |
 | 0.10 | 2026-12-07 | Phase 3 reference corrections: API requirement tags, no-farm decision trace, feature-catalog IDs, current API and UI counts, and the auth TBD list. Added OQ-10 for the unresolved retained-node reactivation route and synchronized the open-question and notification summaries. |
+| 0.11 | 2026-12-08 | The ADR statuses: the owner accepted ADR-001, ADR-003, ADR-005, ADR-006, ADR-007, ADR-008 and ADR-009 on 2026-12-08, and ADR-007 closed the local storage choice as `sqflite`. ADR-002 and ADR-004 stay partly Superseded. Every status reference in this file, `scope-and-drivers.md`, `overview.md`, `context.md`, `deployment.md`, `auth-and-roles.md`, `D6`, `D7`, `I3`, `I6`, `integration-table.md` and the root `README.md` was corrected to match. |
 | 0.8 | 2026-12-03 | The dark-mode pass on all nine diagrams: each diagram now carries an init directive that forces the light palette (base theme, white canvas where the renderer allows it, dark text, dark edges, light edge labels), so it reads the same on GitHub in light and dark mode instead of inheriting the page background. In the four sequence diagrams the actor moved inside the first track box so no label sits on the page background, and the sequence variables gained labelTextColor, noteTextColor, edgeLabelBackground and sequenceNumberColor. No element, edge, ID or count changed. |
 
 **Versioning rule:** the `Version` number at the top of each file is **that file's own** version (it goes up when the file changes). The version number in the README is the **set's** version. Whatever did not change in 0.3 is still on 0.1, and that is on purpose, not an oversight.

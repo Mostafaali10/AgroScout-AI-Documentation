@@ -1,9 +1,11 @@
 # ADR-009: AI Agent — LLM and Retrieval
 
-Status: Proposed     Date: 2026-12-02     Owner: AI     Version: 0.1
+Status: Accepted     Date: 2026-12-02 (updated 2026-12-08)     Owner: AI     Version: 0.2
 PRD refs: FR-AGT-01..05, NFR-SAFE-01/02, NFR-USE-01
 
 > This is a proposal, not a decision. The team is the one who approves it. The AI track (Mostafa and Omnia) is the one who picks the provider in the end.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "proposal, not a decision" note above is superseded; the provider, the model and the library choices listed under TBDs are still open.
 
 ## Context
 

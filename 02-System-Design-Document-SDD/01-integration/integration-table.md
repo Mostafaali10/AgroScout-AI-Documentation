@@ -37,7 +37,7 @@ This is the table that fixes who talks to whom, and about what. Every arrow in D
 2. There is a JSON example for success and for errors.
 3. There is a version (currently 0.1.0 for all of them).
 4. Any change goes past the consumer before it is merged.
-5. The status does not become Confirmed unless the PRD confirmed it. What Mostafa settled on 2026-12-01 is written as Resolved, not Confirmed, and the ADRs are still Proposed.
+5. The status does not become Confirmed unless the PRD confirmed it. What Mostafa settled on 2026-12-01 is written as Resolved, not Confirmed, and the ADRs were accepted by the owner on 2026-12-08 (ADR-002 and ADR-004 stay partly Superseded).
 
 ## Track sign-off (stage 2)
 

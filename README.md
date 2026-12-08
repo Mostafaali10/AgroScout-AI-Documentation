@@ -52,4 +52,4 @@ In the other direction, no file in `main` is missing from r7 in these three fold
 Two things to keep in mind about that untouched part:
 
 - `03-Module-Technical-Specifications/` still describes itself as an approved baseline and carries model names, class counts and accuracy numbers that contradict open decision **C4 / OQ-4**. It was outside r7's scope.
-- The nine ADRs in the SDD are all still `Status: Proposed` (**C3**). `OQ-2` (drone path and its GPS source) and `C4 / OQ-4` (model, taxonomy, dataset) are still open in this revision.
+- In r7 the nine ADRs in the SDD were all `Status: Proposed` (**C3**). On 2026-12-08 the owner accepted seven of them (ADR-001, 003, 005, 006, 007, 008, 009); ADR-002 and ADR-004 stay partly Superseded. `OQ-2` (drone path and its GPS source) and `C4 / OQ-4` (model, taxonomy, dataset) are still open in this revision.

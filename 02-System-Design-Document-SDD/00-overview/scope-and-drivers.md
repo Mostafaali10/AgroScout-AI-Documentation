@@ -1,6 +1,6 @@
 # Scope and Drivers
-Status: Draft    Owner: Backend lead (with one representative per track)    Version: 0.3
-Updated: 2026-12-01 (decisions OQ-1/2/3/5/6/7), 2026-12-02 (SDD review decisions, then the decisions from matching the new PRD), 2026-12-03 (the blocker-removal round, then the email-verification round D-16), and 2026-12-07 (reference and open-question corrections). Correction of 2026-12-01: sensors are independent of image analysis, and every link between a sensor reading and a detection was removed.
+Status: Draft    Owner: Backend lead (with one representative per track)    Version: 0.4
+Updated: 2026-12-01 (decisions OQ-1/2/3/5/6/7), 2026-12-02 (SDD review decisions, then the decisions from matching the new PRD), 2026-12-03 (the blocker-removal round, then the email-verification round D-16), and 2026-12-07 (reference and open-question corrections), and 2026-12-08 (the seven ADR statuses accepted). Correction of 2026-12-01: sensors are independent of image analysis, and every link between a sensor reading and a detection was removed.
 PRD refs: FR-SYNC-01..05, FR-FRM-03, FR-CAM-02, CAP-AI-01, CAP-IOT-01/02/05, NFR-REL-01..03, NFR-SAFE-01/02, NFR-ARCH-01..03, NFR-PERF-01/02, NFR-USE-01, OQ-01..OQ-10
 
 ## Purpose
@@ -46,7 +46,7 @@ The PRD is the single source of truth (`01-Product-Requirements-Document-PRD`). 
 
 The ten open questions are in `02-Scope/open-questions.md`. On **2026-12-01** Mostafa settled six of them (OQ-01, OQ-02 partly, OQ-03, OQ-05, OQ-06, OQ-07).
 **OQ-04, OQ-08 and OQ-10 are still open.**
-OQ-09 is partly confirmed. The ADRs are still Status: Proposed and the team is what approves them.
+OQ-09 is partly confirmed. Seven ADRs are **Status: Accepted**: the owner accepted ADR-001, ADR-003, ADR-005, ADR-006, ADR-007, ADR-008 and ADR-009 on 2026-12-08. ADR-002 and ADR-004 stay **Superseded (partly)**, and the drone-camera part of ADR-002 is still Proposed.
 
 | OQ | Topic | Status in the SDD | ADR |
 | :-- | :-- | :-- | :-- |
@@ -97,6 +97,22 @@ The PRD-to-SDD match check turned up five things that stop the team. The decisio
 | D-17 | **The disclaimer is one Backend constant, not a column**: `DISCLAIMER_TEXT` holds the notice in `ar` and `en` and is served in the request language on every detection read and every Agent reply. `detections.disclaimer` and `chat_messages.disclaimer` are removed | With two languages a stored copy needs two columns and can drift from the constant that generates it. One constant, one source, nothing to keep in sync | `02-data/erd.md`, `data-dictionary.md`, I2, I5, D4, D7, openapi |
 | D-16 | **The email-verification loop is complete**: `POST /auth/email-verification/confirm` takes `{token}` from the link in the email and returns `UserProfile`. The token is verified as a hash and is cleared with its expiry the moment confirmation succeeds; a wrong, expired or already-used token returns `400 VERIFICATION_TOKEN_INVALID` | D-07 added sending only: no operation consumed the token in the email, so `email_verified_at` could never be written and the banner could never disappear. An incomplete loop is not a missing feature | openapi, `auth-and-roles.md`, `errors.md`, `matrix.md`, I9 |
 
+## Decisions of 2026-12-08 (the ADR statuses)
+
+The owner answered the nine-ADR list on 2026-12-08 and accepted the seven that were still Proposed. The two partly superseded ADRs keep their status: the drone-camera part of ADR-002 stays Proposed, and ADR-004 is covered by ADR-007.
+
+| # | Decision | Why | Applied in |
+| :-- | :-- | :-- | :-- |
+| D-18 | **ADR-001 is Accepted**: the modular monolith with FastAPI, PostgreSQL, JWT, one container on Render or Railway and an Object Store | C3: the owner accepted the proposal, so it is a decision and no longer a proposal. The middle path stays undecided | `07-adr/ADR-001-backend-shape.md` |
+| D-19 | **ADR-003 is Accepted**: server-side inference behind one fixed contract, the model left open | Same acceptance (C3). OQ-4 (model, taxonomy, dataset) stays open inside it | `07-adr/ADR-003-ai-inference.md` |
+| D-20 | **ADR-005 is Accepted**: the Backend is FastAPI | Same acceptance (C3) | `07-adr/ADR-005-fastapi-backend.md` |
+| D-21 | **ADR-006 is Accepted**: periodic sensor telemetry over HTTP REST, sensors independent of images, App polling | Same acceptance (C3). TBD-RISK-01 stays open | `07-adr/ADR-006-telemetry-http-rest.md` |
+| D-22 | **ADR-007 is Accepted, and the local storage is `sqflite`**, not `drift` | Same acceptance (C3). This closes the `drift`-versus-`sqflite` item that ADR-007 item 2 and the ADR-004 banner had left to the Flutter track | `07-adr/ADR-007-flutter-mobile-stack.md` |
+| D-23 | **ADR-008 is Accepted**: the phone camera is the primary camera, no live stream, the drone path stays TBD | Same acceptance (C3). OQ-2 (the drone) stays open | `07-adr/ADR-008-camera-mobile-primary.md` |
+| D-24 | **ADR-009 is Accepted**: a hosted LLM on a free plan with local RAG, and an open model as the local fallback | Same acceptance (C3). The provider, the model and the library stay with the AI track | `07-adr/ADR-009-ai-agent-llm.md` |
+
+ADR-002 stays **Superseded (partly)**: the telemetry half is ADR-006 and the camera half is ADR-008, and the drone-camera part remains Proposed. ADR-004 stays **Superseded (partly)** by ADR-007, which now also settles `sqflite` over `drift`.
+
 ## Deferred (not in v1)
 
 | Item | Why |
@@ -111,7 +127,7 @@ Two rules that have not changed: the PRD is still the source of truth, and anyth
 - **I2 delivery**: settled (2026-12-01). The App reads from the Backend by polling, and the monitoring screen polls every 10 to 15 seconds. No websockets. The polling interval for the detection result itself is still TBD (Flutter + Backend).
 - **Maximum image size and supported formats**: not set in the PRD. Value TBD (AI + Backend).
 - **Where the AI Service is hosted and whether there is a GPU**: CAP-AI-05 says GPU hosting is TBD. The proposed deployment assumes CPU in the same container.
-- **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Proposed, 2026-12-02)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
+- **The LLM / RAG behind the AI Agent**: belongs to the AI track and is not mentioned in the PRD. It now has **ADR-009 (Accepted 2026-12-08)** with the free options and a recommendation; the final decision is still the AI track's. The SDD defines only the contract (I5).
 - **Taxonomy names** (crops and pathogens): OQ-4.
 - **Notifications**: the capability is in v1 under FR-SETT-05; the event list, delivery transport, and category controls remain TBD under OQ-09. FR-SETT-02 (notification preferences) was retired on 2026-12-02 and is not revived, and no preferences screen is specified. I11 defines the notification payload and adds no device-registration endpoint until the transport is chosen. The API carries preferred_language for the interface language.
 - **The sensor-derived risk ratio**: not calculated in v1; recorded below as TBD-RISK-01.

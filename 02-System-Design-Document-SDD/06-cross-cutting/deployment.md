@@ -7,7 +7,7 @@ PRD refs: OQ-5, CAP-AI-01, CAP-AI-05, NFR-PERF-02
 
 What runs where?
 
-> The Backend is FastAPI (OQ-5, ADR-005). Hosting is still TBD. This is the shape proposed in ADR-001, which is Proposed.
+> The Backend is FastAPI (OQ-5, ADR-005). Hosting is still TBD. This is the shape in ADR-001, which is Accepted (2026-12-08).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'background':'#FFFFFF','lineColor':'#333333','textColor':'#111111','primaryTextColor':'#111111','primaryBorderColor':'#333333','edgeLabelBackground':'#FFFFFF','clusterBkg':'#F7F7F7','clusterBorder':'#9A9A9A','titleColor':'#111111'}}}%%

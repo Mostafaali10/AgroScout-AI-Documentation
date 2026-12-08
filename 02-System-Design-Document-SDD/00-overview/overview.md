@@ -63,7 +63,7 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | Database | Backend | Source of truth for farms, detections and readings | PostgreSQL proposed (ADR-001) |
 | Object Store | Backend | Image files | Provider TBD |
 | AI Service | AI | image to label + confidence + bbox | server-side only (ADR-003). Model TBD |
-| AI Agent | AI | chat advisor; the Backend attaches the mandatory advisory notice | The LLM / RAG options are in ADR-009 (Proposed, free options); the final decision belongs to the AI track |
+| AI Agent | AI | chat advisor; the Backend attaches the mandatory advisory notice | The LLM / RAG options are in ADR-009 (Accepted 2026-12-08, free options); the provider and the model are still TBD in the AI track |
 | ESP32 Node | Embedded | Reads sensors and sends readings | C++/Arduino (NFR-ARCH-03) |
 | Field Camera | Flutter + Backend | The phone camera is the primary source (part of the App, drawn inside the App box). The model is source-agnostic | Resolved (OQ-1, ADR-008). Drone path TBD |
 | Drone image files | External | Drone images | TBD (OQ-2). Needs its own GPS source (EXIF or a telemetry log) |
@@ -90,7 +90,7 @@ The full table (PRD refs, related ADR, contract file) is in `01-integration/inte
 
 ## Open TBDs
 
-Still TBD in the Status column above: I7 (the drone). OQ-4 and OQ-8 are open. Everything marked Resolved comes from the 2026-12-01 decisions, and the matching ADRs are still Proposed.
+Still TBD in the Status column above: I7 (the drone). OQ-4 and OQ-8 are open. Everything marked Resolved comes from the 2026-12-01 decisions, and the matching ADRs are Accepted (2026-12-08).
 
 ## Related ADRs
 

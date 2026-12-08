@@ -1,8 +1,10 @@
 # ADR-007: Flutter Mobile Stack (Maps, Offline Storage, Firebase)
-Status: Proposed     Date: 2026-12-01     Owner: Flutter     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: Flutter     Version: 0.2
 PRD refs: OQ-7, FR-MAP-01..04, FR-SYNC-01..04, NFR-REL-01, NFR-ARCH-01/02
 
 > This decision came from Mostafa on 2026-12-01 (OQ-7). The ADR itself stays Proposed until the team agrees. It settles ADR-004 and fixes the Firebase boundaries.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "stays Proposed until the team agrees" note above is superseded. Item 2 is closed by this decision: the local storage is **`sqflite`**, and `drift` is not taken.
 
 ## The decision
 

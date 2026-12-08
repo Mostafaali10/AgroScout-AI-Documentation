@@ -1,8 +1,10 @@
 # ADR-004: Flutter Map and Local DB
-Status: **Superseded (partly)**: see ADR-007     Date: 2026-12-01 (updated 2026-12-02)     Owner: Flutter     Version: 0.2
+Status: **Superseded (partly)**: see ADR-007     Date: 2026-12-01 (updated 2026-12-08)     Owner: Flutter     Version: 0.3
 PRD refs: OQ-7, FR-MAP-01..04, FR-SYNC-01..04, NFR-REL-01, NFR-ARCH-01/02
 
 > **Superseded banner (2026-12-02):** the map choice (OQ-7) and the choice of SQLite over Hive were settled in **ADR-007**. What is still open here is `drift` versus `sqflite`, which is a Flutter track decision. **The rest is proposal history, kept for context only.**
+
+> **Update 2026-12-08:** the `drift` versus `sqflite` choice is closed. ADR-007 was accepted on 2026-12-08 with **`sqflite`** as the local storage, so nothing in this file is open any more. The status stays Superseded (partly).
 
 > This is a proposal, not a decision. The team is what approves it. The decision has two parts: the map (OQ-7) and the local DB (OQ-7).
 

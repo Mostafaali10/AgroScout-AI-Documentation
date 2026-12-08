@@ -1,8 +1,10 @@
 # ADR-005: FastAPI Backend
-Status: Proposed     Date: 2026-12-01     Owner: Backend     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: Backend     Version: 0.2
 PRD refs: OQ-5, CAP-AI-01, NFR-REL-02, FR-FRM-03
 
 > This decision came from Mostafa on 2026-12-01 (OQ-5). The ADR itself stays Proposed until the team agrees to it.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "stays Proposed until the team agrees" note above is superseded, and so is the note below that lists the ADR-001 items as Proposed: ADR-001 was accepted the same day.
 
 ## Context
 

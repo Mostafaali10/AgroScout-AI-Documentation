@@ -69,7 +69,7 @@ The four roles from §4 F19 (status Proposed in the PRD). Permission details are
 
 ## Open TBDs
 
-OQ-2 (the drone path and its GPS source). OQ-1, OQ-6 and OQ-7 were settled on 2026-12-01 (ADR-006, ADR-007 and ADR-008 are still Proposed).
+OQ-2 (the drone path and its GPS source). OQ-1, OQ-6 and OQ-7 were settled on 2026-12-01 (ADR-006, ADR-007 and ADR-008, accepted 2026-12-08).
 
 ## Related ADRs
 

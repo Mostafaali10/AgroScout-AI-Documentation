@@ -4,7 +4,7 @@ PRD refs: CAP-IOT-01/02/05, FR-MON-01/02/05, NFR-PERF-02, NFR-ARCH-03
 
 ## Purpose
 
-The ESP32 Node sends its sensor readings to the Backend. The decision: OQ-6 for the protocol and cadence, and OQ-3 that readings are independent of images (2026-12-01), ADR-006 (Proposed). The full source is `03-api/openapi.yaml` (`POST /telemetry`).
+The ESP32 Node sends its sensor readings to the Backend. The decision: OQ-6 for the protocol and cadence, and OQ-3 that readings are independent of images (2026-12-01), ADR-006 (Accepted 2026-12-08). The full source is `03-api/openapi.yaml` (`POST /telemetry`).
 
 Provider: Backend. Consumer: ESP32 Node.
 

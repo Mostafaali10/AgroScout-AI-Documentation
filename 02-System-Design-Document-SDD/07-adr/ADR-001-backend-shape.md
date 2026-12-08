@@ -1,10 +1,12 @@
 # ADR-001: Backend Shape
-Status: Proposed     Date: 2026-12-01     Owner: Backend     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: Backend     Version: 0.2
 PRD refs: OQ-5, CAP-AI-01, NFR-REL-02, FR-FRM-03, FR-SETT-04
 
 > This is a proposal, not a decision. The team is what approves it.
 
 > **Update 2026-12-01:** the framework is settled: **FastAPI** (OQ-5, ADR-005). The rest of the proposal (PostgreSQL, JWT, modular monolith, Render/Railway) is still Proposed. Option B (Supabase as the Backend) is not the choice. The middle path (Supabase as managed Postgres and Storage only) is not decided yet.
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "proposal, not a decision" note above and the 2026-12-01 update that left the rest of the proposal Proposed are superseded by this acceptance; the middle path (Supabase as managed Postgres and Storage only) is still not decided.
 
 ## Context
 

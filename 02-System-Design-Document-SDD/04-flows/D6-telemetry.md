@@ -8,7 +8,7 @@ Integrations: I3, I2
 
 How does a reading get from the ESP32 Node to the dashboard?
 
-> **I3 is settled (OQ-3 and OQ-6, 2026-12-01).** HTTP REST POST every 5 to 15 minutes, and the ESP32 deep-sleeps between one send and the next. No MQTT, no broker, no permanent connection. Details in `01-integration/contracts/I3-telemetry.md` and ADR-006 (Proposed).
+> **I3 is settled (OQ-3 and OQ-6, 2026-12-01).** HTTP REST POST every 5 to 15 minutes, and the ESP32 deep-sleeps between one send and the next. No MQTT, no broker, no permanent connection. Details in `01-integration/contracts/I3-telemetry.md` and ADR-006 (Accepted 2026-12-08).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'actorBkg':'#FFFFFF','actorBorder':'#4A4A4A','actorTextColor':'#111111','signalColor':'#333333','signalTextColor':'#111111','labelBoxBkgColor':'#FFF6D8','labelBoxBorderColor':'#B58B00','labelTextColor':'#111111','noteBkgColor':'#FFF6D8','noteBorderColor':'#B58B00','noteTextColor':'#111111','activationBkgColor':'#FFFFFF','activationBorderColor':'#4A4A4A','background':'#FFFFFF','edgeLabelBackground':'#FFFFFF','sequenceNumberColor':'#111111'}}}%%

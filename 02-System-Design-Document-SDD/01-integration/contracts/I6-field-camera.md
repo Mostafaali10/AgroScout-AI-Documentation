@@ -6,7 +6,7 @@ PRD refs: OQ-1, OQ-2, FR-CAM-01..03, FR-MON-03
 
 ## Purpose
 
-This fixes the image source and how an image reaches the Backend. The decision: OQ-1 (2026-12-01), ADR-008 (Proposed).
+This fixes the image source and how an image reaches the Backend. The decision: OQ-1 (2026-12-01), ADR-008 (Accepted 2026-12-08).
 
 ## The decision in short
 

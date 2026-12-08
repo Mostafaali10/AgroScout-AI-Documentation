@@ -1,8 +1,10 @@
 # ADR-006: Periodic Sensor Telemetry over HTTP REST, Sensors Independent of Images, App Polling
-Status: Proposed     Date: 2026-12-01     Owner: Embedded + Backend     Version: 0.1
+Status: Accepted     Date: 2026-12-01 (updated 2026-12-08)     Owner: Embedded + Backend     Version: 0.2
 PRD refs: OQ-3, OQ-6, CAP-IOT-01/02/05, FR-MON-01/02/04/05, NFR-PERF-02, NFR-ARCH-03
 
 > This decision came from Mostafa on 2026-12-01 (OQ-3 and OQ-6). The ADR itself stays Proposed until the team agrees. It settles the first half of ADR-002 (telemetry).
+
+> **Decision 2026-12-08:** Mostafa, the owner, accepted this ADR on 2026-12-08, so the status is **Accepted**. The "stays Proposed until the team agrees" note above is superseded; TBD-RISK-01 is still open.
 
 ## Context
 

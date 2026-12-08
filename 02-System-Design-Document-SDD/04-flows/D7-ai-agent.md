@@ -51,8 +51,8 @@ PRD refs: above. Owner: AI.
 
 ## Open TBDs
 
-The LLM and the RAG: **ADR-009 (Proposed)** carries the free options and a recommendation, and the final decision belongs to the AI track. The literal notice text is the DISCLAIMER_TEXT configuration, one entry per language, not a document TBD. The value of N is TBD.
+The LLM and the RAG: **ADR-009 (Accepted 2026-12-08)** carries the free options and the recommendation, and the provider and the model still belong to the AI track. The literal notice text is the DISCLAIMER_TEXT configuration, one entry per language, not a document TBD. The value of N is TBD.
 
 ## Related ADRs
 
-ADR-009 (the LLM and RAG behind the Agent, Proposed 2026-12-02).
+ADR-009 (the LLM and RAG behind the Agent, Accepted 2026-12-08).
