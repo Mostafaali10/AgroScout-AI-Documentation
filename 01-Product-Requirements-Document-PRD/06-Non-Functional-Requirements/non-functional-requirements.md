@@ -36,7 +36,7 @@ In strict accordance with the baseline project source file, non-functional requi
 ### B. Reliability & Offline Data Resilience `[Confirmed]` (Source: §3 F6)
 
 - **NFR-REL-01: Offline-First Data Preservation `(Source: §3 F6)`**:
-  The mobile application shall ensure zero data loss during field scouting by persistently writing all captured photos, sensor logs, and coordinate metadata to local storage (SQLite, via drift or sqflite) before attempting network transmission.
+  The mobile application shall ensure zero data loss during field scouting by persistently writing all captured photos, sensor logs, and coordinate metadata to local storage (SQLite, via sqflite) before attempting network transmission.
   - *Rationale*: Agricultural fields frequently suffer total cellular dropouts; local persistence guarantees field work is preserved.
   - *Verification*: Execute inspection capture with Wi-Fi/cellular disabled, simulate device reboot, and verify local record recovery.
 

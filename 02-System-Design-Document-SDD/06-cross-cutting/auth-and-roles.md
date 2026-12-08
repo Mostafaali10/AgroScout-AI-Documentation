@@ -7,7 +7,7 @@ PRD refs: FR-AUTH-01..08, FR-SETT-01, FR-SETT-04, FR-FRM-01, FR-FRM-03, FR-FRM-0
 
 Who can do what, and how the Backend identifies the user. The PRD set no authentication technology. The Backend is FastAPI (ADR-005) and carries the primary auth. The JWT shape here comes from ADR-001, which is Accepted (2026-12-08). Firebase is an optional fallback only (below). The roles themselves are Proposed in the PRD (§4 F19).
 
-## Authentication (proposed, ADR-001)
+## Authentication (ADR-001, accepted 2026-12-08)
 
 | Topic | Proposal |
 | :-- | :-- |

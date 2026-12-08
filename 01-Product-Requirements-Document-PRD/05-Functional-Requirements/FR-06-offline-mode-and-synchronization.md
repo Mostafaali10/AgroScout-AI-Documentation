@@ -15,7 +15,7 @@ Preserves uninterrupted scouting capabilities in remote rural environments lacki
 ## 2. Detailed Functional Requirements `[Confirmed]` (Source: §3 F6)
 
 ### FR-SYNC-01: Local Data & Image Persistence `[Confirmed]` (Source: §3 F6)
-- **Requirement Statement**: When network connectivity is unavailable, the mobile application shall persist captured foliage images, inspection logs, and associated metadata (GPS coordinates, capture timestamps, farm/field IDs) safely in local device storage (SQLite, via drift or sqflite) `(Decision: 2026-12-01, OQ-07)`.
+- **Requirement Statement**: When network connectivity is unavailable, the mobile application shall persist captured foliage images, inspection logs, and associated metadata (GPS coordinates, capture timestamps, farm/field IDs) safely in local device storage (SQLite, via sqflite) `(Decision: 2026-12-01, OQ-07)`.
 - **Rationale**: Prevents data loss during field scouting rounds in disconnected rural zones.
 - **Verification**: Enable airplane mode on mobile device, execute photo captures and scouting notes, and verify that all records are written to local storage.
 

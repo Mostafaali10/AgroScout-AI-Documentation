@@ -8,7 +8,7 @@
 
 ## 1. Actors
 - **Primary System**: Mobile Application Synchronization Engine (Flutter / BLoC)
-- **Secondary Systems**: Local Database (SQLite, via drift or sqflite), Central Backend Services
+- **Secondary Systems**: Local Database (SQLite, via sqflite), Central Backend Services
 
 ---
 

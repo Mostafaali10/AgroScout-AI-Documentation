@@ -22,7 +22,7 @@ This is the table that fixes who talks to whom, and about what. Every arrow in D
 | I10 | Backend | App (Reports) | REST (file) | PDF | Backend | Confirmed | FR-REP-01..05 | [I10](contracts/I10-reports.md) |
 | I11 | Backend | App (Notifications) | TBD (candidate: FCM) | signal + deep link, in both languages, no farm data | Backend + Flutter | Capability decided, transport and event list TBD (OQ-09) | FR-SETT-05 | [I11](contracts/I11-notifications.md) |
 
-## What was settled on 2026-12-01 and what is still proposed
+## What was settled on 2026-12-01 and what is still open
 
 | ID | Status | Which ADR |
 | :-- | :-- | :-- |

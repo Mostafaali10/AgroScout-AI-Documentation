@@ -57,5 +57,5 @@ The software stack combines affirmed design patterns with open technology candid
 | **Backend Framework** | **FastAPI** for application APIs, data coordination and authentication (primary auth provider). Database, object storage and hosting remain `[TBD]` | **Confirmed** `[Confirmed]` (framework only) | `§5; Decision: 2026-12-01, OQ-05` |
 | **IoT Protocol** | **HTTP REST POST** for ground-node sensor telemetry, every ~5 to 15 minutes; MQTT and websockets deferred | **Confirmed** `[Confirmed]` | `§5; Decision: 2026-12-01, OQ-06` |
 | **Map Rendering** | **`flutter_map`** with **OpenStreetMap** tiles | **Confirmed** `[Confirmed]` | `§5; Decision: 2026-12-01, OQ-07` |
-| **Local Storage** | **SQLite** (drift or sqflite) for offline mobile cache | **Confirmed** `[Confirmed]` | `§5; Decision: 2026-12-01, OQ-07` |
+| **Local Storage** | **SQLite** (sqflite, not drift) for offline mobile cache | **Confirmed** `[Confirmed]` | `§5; Decision: 2026-12-01, OQ-07` |
 | **Firebase Cloud** | **Optional fallback** for authentication and push notifications only. FastAPI is the primary auth provider. Firebase Storage is not used; images go to the object store | **Confirmed** `[Confirmed]` (optional) | `§5; Decision: 2026-12-01, OQ-07` |
