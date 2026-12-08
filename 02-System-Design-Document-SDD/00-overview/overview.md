@@ -58,9 +58,9 @@ PRD refs: `system-flow.md`, `constraints-and-assumptions.md`. Owner: Backend lea
 | Name | Track | Responsibility | Note |
 | :-- | :-- | :-- | :-- |
 | App | Flutter | UI, image capture, sync queue, showing results and the map | Clean Architecture and BLoC (NFR-ARCH-01/02) |
-| Local DB | Flutter | Stores images, metadata and the state of every item before anything is sent (NFR-REL-01) | SQLite (drift or sqflite), not Hive (ADR-007) |
-| Backend | Backend | The API, auth, ingestion, calls the AI Service and the AI Agent, receives telemetry and stores it as a stream independent of the images, aggregates analytics, generates PDFs | FastAPI (ADR-005). The modular monolith shape is still proposed (ADR-001). The background worker runs inside it |
-| Database | Backend | Source of truth for farms, detections and readings | PostgreSQL proposed (ADR-001) |
+| Local DB | Flutter | Stores images, metadata and the state of every item before anything is sent (NFR-REL-01) | SQLite via `sqflite`, not Hive (ADR-007, accepted 2026-12-08) |
+| Backend | Backend | The API, auth, ingestion, calls the AI Service and the AI Agent, receives telemetry and stores it as a stream independent of the images, aggregates analytics, generates PDFs | FastAPI (ADR-005). The modular monolith shape is ADR-001, accepted 2026-12-08. The background worker runs inside it |
+| Database | Backend | Source of truth for farms, detections and readings | PostgreSQL (ADR-001, accepted 2026-12-08) |
 | Object Store | Backend | Image files | Provider TBD |
 | AI Service | AI | image to label + confidence + bbox | server-side only (ADR-003). Model TBD |
 | AI Agent | AI | chat advisor; the Backend attaches the mandatory advisory notice | The LLM / RAG options are in ADR-009 (Accepted 2026-12-08, free options); the provider and the model are still TBD in the AI track |

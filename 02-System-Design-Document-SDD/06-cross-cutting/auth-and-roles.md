@@ -16,7 +16,7 @@ Who can do what, and how the Backend identifies the user. The PRD set no authent
 | Password | Stored as a slow salted hash. The algorithm is the Backend owner's choice |
 | Logout (FR-SETT-04) | `POST /auth/logout` increments `users.token_version`. Any old refresh token is then rejected. The access token stays valid until it expires, which is short. The App clears the tokens from the device |
 | Signing secret | An environment variable in the container, never in the repo |
-| ESP32 Node | `X-Node-Key` in the header. The key is generated when the node is registered and shown once. Only its hash is stored (`sensor_nodes.node_key_hash`). The I3 protocol is settled (HTTP REST POST, ADR-006); the `X-Node-Key` mechanism comes from ADR-002 and is still Proposed |
+| ESP32 Node | `X-Node-Key` in the header. The key is generated when the node is registered and shown once. Only its hash is stored (`sensor_nodes.node_key_hash`). The I3 protocol is settled (HTTP REST POST, ADR-006); the `X-Node-Key` mechanism comes from ADR-002, which is Superseded (partly); the node key is one of the parts that still stands |
 | AI Service / AI Agent | Internal. Never exposed to the internet. They talk to the Backend only |
 | Images | No public links. `GET /detections/{id}/image` needs a token and membership |
 | Transport | HTTPS only |

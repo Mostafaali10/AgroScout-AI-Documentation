@@ -17,7 +17,7 @@ Provider: Backend. Consumer: ESP32 Node.
 
 ## Request
 
-`POST /api/v1/telemetry`, `Content-Type: application/json`, header `X-Node-Key: <node key>` (the header comes from ADR-002, which is Proposed).
+`POST /api/v1/telemetry`, `Content-Type: application/json`, header `X-Node-Key: <node key>` (the header comes from ADR-002, which is Superseded (partly); the node key is one of the parts that still stands).
 
 ```json
 {

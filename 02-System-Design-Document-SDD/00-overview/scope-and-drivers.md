@@ -56,7 +56,7 @@ OQ-09 is partly confirmed. Seven ADRs are **Status: Accepted**: the owner accept
 | OQ-4 | Model and taxonomy | **TBD.** The contract is fixed and the model is open (YOLOv8 candidate) | ADR-003 |
 | OQ-5 | Backend stack | **Resolved (2026-12-01).** FastAPI. `openapi.yaml` is the contract FastAPI implements, and it is generated from the code from here on | ADR-005 |
 | OQ-6 | Telemetry protocol and cadence | **Resolved (2026-12-01).** HTTP REST POST every 5 to 15 minutes, the ESP32 deep-sleeps between reports. No MQTT, no broker, no permanent connection | ADR-006 |
-| OQ-7 | Map / Local DB / Firebase | **Resolved (2026-12-01).** `flutter_map` with OpenStreetMap. SQLite (drift or sqflite), not Hive. Firebase is an optional fallback for auth and push only, and Storage is not used | ADR-007 |
+| OQ-7 | Map / Local DB / Firebase | **Resolved (2026-12-01).** `flutter_map` with OpenStreetMap. SQLite via `sqflite` (ADR-007, accepted 2026-12-08), not Hive. Firebase is an optional fallback for auth and push only, and Storage is not used | ADR-007 |
 | OQ-8 | Drone autonomous navigation | **Out of scope (the PRD confirms it). Still open** under a temporary assumption: no flight control in the first release | None |
 | OQ-09 | Notification events | **The capability is in v1 (FR-SETT-05); the event list, provider and category controls remain TBD** | I11 |
 | OQ-10 | Retained node reactivation | **The route is TBD:** `PATCH is_active=true`, pairing again, or issuing a new API key; `PATCH` cannot set `field_id` or mint an API key | None |
