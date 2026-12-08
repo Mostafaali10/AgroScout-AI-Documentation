@@ -1,6 +1,6 @@
 # Notification & Alert Dispatch Engine
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 FCM (Firebase Cloud Messaging) push notifications and SMS alerts.
 

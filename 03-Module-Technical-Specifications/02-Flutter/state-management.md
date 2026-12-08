@@ -1,6 +1,6 @@
 # State Management Specification (BLoC)
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Event and State definitions across mobile feature modules.
 

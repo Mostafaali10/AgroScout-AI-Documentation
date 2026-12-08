@@ -1,6 +1,6 @@
 # Camera Hardware & Frame Capture Integration
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Camera2/AVFoundation APIs, autofocus, resolution settings, and flash control.
 

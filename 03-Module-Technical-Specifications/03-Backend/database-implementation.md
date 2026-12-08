@@ -1,6 +1,6 @@
 # Database Implementation & Migrations
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Alembic migration workflow, PostGIS geometry types, and connection pooling.
 

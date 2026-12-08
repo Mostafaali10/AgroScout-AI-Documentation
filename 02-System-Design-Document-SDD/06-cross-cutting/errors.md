@@ -1,7 +1,7 @@
 # Error Handling
-Status: Draft    Owner: Backend    Version: 0.4
-Updated: 2026-12-03 (NODE_ALREADY_PAIRED for QR node pairing, FR-MON-06; VERIFICATION_TOKEN_INVALID for the email-verification loop, FR-AUTH-05)
-PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-06, FR-MON-06
+Status: Draft    Owner: Backend    Version: 0.5
+Updated: 2026-12-08 (FARM_HAS_ACTIVE_MISSIONS for farm deletion, FR-FRM-01; LAST_OWNER for the member role change and removal, FR-FRM-07); 2026-12-03 (NODE_ALREADY_PAIRED for QR node pairing, FR-MON-06; VERIFICATION_TOKEN_INVALID for the email-verification loop, FR-AUTH-05)
+PRD refs: NFR-REL-02, NFR-REL-03, NFR-USE-01, FR-SYNC-03/04, FR-SETT-01, FR-AUTH-05, FR-AUTH-06, FR-FRM-01, FR-FRM-06, FR-FRM-07, FR-MON-06
 
 ## Purpose
 
@@ -43,7 +43,8 @@ Every error returns the same body:
 | 409 | EMAIL_ALREADY_REGISTERED | The address is taken on `POST /auth/register` | No. Message on the email field |
 | 409 | CONFLICT | Another conflict, such as a reserved name | No |
 | 409 | NODE_ALREADY_PAIRED | The `hardware_id` read from the QR code is assigned to an active node (FR-MON-06). An inactive retained row may be re-paired under FR-MON-07. | No. Show that the code is assigned to an active node and let the user scan another code or open the existing node. |
-| 409 | FARM_HAS_ACTIVE_MISSIONS | A mission on the farm is still open, so `DELETE /farms/{farm_id}` is refused | No. Show that a mission on the farm is still open |
+| 409 | FARM_HAS_ACTIVE_MISSIONS | A mission on the farm is not completed, so `DELETE /farms/{farm_id}` is refused | No. Show that a mission on the farm is not completed |
+| 409 | LAST_OWNER | The change would leave the farm with no Owner, on `PATCH` and `DELETE /farms/{farm_id}/members/{user_id}` (FR-FRM-05, FR-FRM-07) | No. Show that a farm keeps at least one Owner |
 | 413 | PAYLOAD_TOO_LARGE | The image is over the limit (TBD) | No |
 | 415 | UNSUPPORTED_MEDIA_TYPE | Unsupported image format | No |
 | 422 | VALIDATION_ERROR | A missing field or a bad value | No |

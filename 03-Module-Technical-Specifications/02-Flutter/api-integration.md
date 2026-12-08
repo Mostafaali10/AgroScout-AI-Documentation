@@ -1,6 +1,6 @@
 # API Integration & Network Layer
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Dio HTTP client, interceptors, token refresh, and retry policies.
 

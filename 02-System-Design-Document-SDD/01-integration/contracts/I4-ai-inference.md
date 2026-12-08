@@ -8,7 +8,7 @@ One endpoint: an image goes in, a class, a confidence and a bbox come out. The c
 
 ## Shape
 
-The Backend (its worker) is the only consumer. The v1 proposal (ADR-003) is that the AI Service runs inside the same container, so the "protocol" can be a function call with this same shape. If it is split out later it becomes an internal `POST /infer`. The contract holds either way.
+The Backend (its worker) is the only consumer. The v1 decision (ADR-003, accepted 2026-12-08) is that the AI Service runs inside the same container, so the "protocol" can be a function call with this same shape. If it is split out later it becomes an internal `POST /infer`. The contract holds either way.
 
 ### Request
 

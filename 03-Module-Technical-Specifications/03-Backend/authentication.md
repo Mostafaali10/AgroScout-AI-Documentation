@@ -1,6 +1,6 @@
 # Backend Authentication & RBAC Implementation
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Password hashing (Argon2id), JWT generation, and OAuth2 security scopes.
 

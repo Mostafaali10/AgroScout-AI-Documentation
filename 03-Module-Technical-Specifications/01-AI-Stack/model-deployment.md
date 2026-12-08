@@ -1,6 +1,6 @@
 # Model Deployment & Continuous Learning (MLOps)
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Automated CI/CD for models, drift detection, and shadow deployments.
 

@@ -1,6 +1,6 @@
 # Agricultural AI Agent Architecture
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 LLM agent tool-use, RAG retrieval chain, and memory design.
 

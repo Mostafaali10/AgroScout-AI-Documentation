@@ -1,6 +1,6 @@
 # Sensor Fusion & Disease Risk Scoring
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Combining microclimate IoT telemetry with visual foliar symptoms.
 

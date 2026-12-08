@@ -1,6 +1,6 @@
 # AI System Architecture Overview
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Architectural overview of vision models, sensor fusion networks, and LLM agronomic agents.
 

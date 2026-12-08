@@ -1,6 +1,6 @@
 # Geospatial Map Integration (Mapbox / Flutter Map)
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Polygon rendering, tile caching, and offline GPS tracking.
 

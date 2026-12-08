@@ -1,6 +1,6 @@
 # Mobile Project Directory Structure
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Standardized repository layout following Feature-First Clean Architecture.
 

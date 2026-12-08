@@ -1,6 +1,6 @@
 # Circuit Design & PCB Layout Specifications
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Power rails, decoupling capacitors, surge protection, and ground planes.
 

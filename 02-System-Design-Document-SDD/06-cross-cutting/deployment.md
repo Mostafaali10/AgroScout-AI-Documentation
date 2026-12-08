@@ -34,13 +34,13 @@ flowchart LR
   classDef other fill:#EEEEEE,stroke:#777777,color:#222222
 ```
 
-**Legend**: solid = Confirmed, Resolved, or part of the base proposal. Dashed = TBD (I5 only). Element count: 7, against a limit of 12.
+**Legend**: solid = Confirmed, Resolved, or part of the accepted decision. Dashed = TBD (I5 only). Element count: 7, against a limit of 12.
 
 **The 12-element limit (2026-12-03):** the number written here used to be 10 and is now 12, because D2 legitimately draws 12 elements: 6 containers inside the system (App, Backend, Database, Object Store, AI Service, AI Agent), the camera and the Local DB inside the App box, the ESP32, the drone, the Map Provider and the user. No two of them merge without deleting an interface or a real container, so the limit is 12, and D13 (7 elements) and D1 (7 outside plus 3 inside) sit under it.
 
 PRD refs: above. Owner: Backend.
 
-## The proposed shape
+## The shape (ADR-001, accepted 2026-12-08)
 
 - **One container** on Render **or** Railway (the choice is TBD). Inside it: the Backend, the AI Service as a module in the same process, and the background worker.
 - **One managed Postgres** from the same provider.

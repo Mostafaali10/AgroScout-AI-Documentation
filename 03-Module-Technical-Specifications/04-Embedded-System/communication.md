@@ -1,6 +1,6 @@
 # Communication Protocols (LoRaWAN, 4G-LTE & Wi-Fi)
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Multi-bearer failover logic between Wi-Fi, LTE-M, and LoRaWAN.
 

@@ -1,6 +1,6 @@
 # Data Preprocessing & Augmentation Pipeline
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Image normalization, color space transforms, and albumentations augmentations.
 

@@ -9,12 +9,12 @@ Who can do what, and how the Backend identifies the user. The PRD set no authent
 
 ## Authentication (ADR-001, accepted 2026-12-08)
 
-| Topic | Proposal |
+| Topic | Decision |
 | :-- | :-- |
 | Sign-in | email plus password (`POST /auth/login`) |
 | Tokens | A short-lived access token plus a longer refresh token, both JWT. Lifetimes TBD (Backend owner) |
 | Password | Stored as a slow salted hash. The algorithm is the Backend owner's choice |
-| Logout (FR-SETT-04) | `POST /auth/logout` increments `users.token_version`. Any old refresh token is then rejected. The access token stays valid until it expires, which is short. The App clears the tokens from the device |
+| Logout (FR-SETT-04) | `POST /auth/logout` increments `users.token_version`. Both tokens are then dead: an old refresh token is rejected, and an access token carrying the old `token_version` is refused with `401 UNAUTHENTICATED` on its next request (see the permission check below). The App clears the tokens from the device |
 | Signing secret | An environment variable in the container, never in the repo |
 | ESP32 Node | `X-Node-Key` in the header. The key is generated when the node is registered and shown once. Only its hash is stored (`sensor_nodes.node_key_hash`). The I3 protocol is settled (HTTP REST POST, ADR-006); the `X-Node-Key` mechanism comes from ADR-002, which is Superseded (partly); the node key is one of the parts that still stands |
 | AI Service / AI Agent | Internal. Never exposed to the internet. They talk to the Backend only |

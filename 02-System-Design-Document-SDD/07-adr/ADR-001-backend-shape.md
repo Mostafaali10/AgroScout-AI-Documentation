@@ -45,7 +45,7 @@ The App talks to Supabase directly for most things.
 
 The PRD mentions Firebase as TBD (OQ-7). It is a poor fit as the main Backend here: the data in the ERD is relational (farms to fields to detections) and the analytics (group by day, disease or field) are far easier in SQL. It may remain a candidate for push notifications only, which is a separate decision (OQ-7).
 
-## Proposed decision (recommendation)
+## The decision (accepted 2026-12-08)
 
 **Option A**: a modular monolith with FastAPI + PostgreSQL + JWT, one container on Render or Railway (D13), and an Object Store for images.
 

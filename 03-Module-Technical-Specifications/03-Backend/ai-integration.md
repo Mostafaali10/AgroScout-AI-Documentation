@@ -1,6 +1,6 @@
 # Backend AI Integration & Triton Client
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 gRPC integration between FastAPI backend and Triton Inference Server.
 

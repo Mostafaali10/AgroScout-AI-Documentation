@@ -1,6 +1,6 @@
 # Device Management & OTA Firmware Updates
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Secure boot, A/B partition updates, and remote diagnostic telemetry.
 

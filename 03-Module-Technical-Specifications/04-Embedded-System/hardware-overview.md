@@ -1,6 +1,6 @@
 # Embedded System & Scouting Rover Hardware Overview
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Autonomous scouting rover, edge camera pod, and field environmental station.
 

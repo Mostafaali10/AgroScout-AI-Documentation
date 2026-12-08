@@ -1,6 +1,6 @@
 # Offline-First Synchronization Engine
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Queue management, dirty-flag tracking, and conflict resolution.
 

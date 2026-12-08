@@ -1,6 +1,6 @@
 # Firmware Architecture (FreeRTOS & Embedded Linux)
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Dual-core task allocation, watchdogs, and state machine transitions.
 

@@ -1,6 +1,6 @@
 # Edge Camera Integration & Optical Setup
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Lens focal length, aperture tuning, and mechanical pan-tilt mount.
 

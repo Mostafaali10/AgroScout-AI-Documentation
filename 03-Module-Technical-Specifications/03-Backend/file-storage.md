@@ -1,6 +1,6 @@
 # Object Storage & Asset Management
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 MinIO / AWS S3 presigned URLs, bucket policies, and lifecycle rules.
 

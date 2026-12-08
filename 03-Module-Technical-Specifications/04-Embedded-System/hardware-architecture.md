@@ -1,6 +1,6 @@
 # Hardware Architecture & Schematic Blueprint
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 System buses, pinouts, voltage regulators, and peripheral interconnects.
 

@@ -385,7 +385,7 @@ paths:
       tags:
       - Farms
       summary: Delete a farm
-      description: 'Permanently deletes the farm, its fields, its detections and their images, its sensor readings and its missions, and removes all members. Refused with `409 FARM_HAS_ACTIVE_MISSIONS` while a mission on the farm is open.'
+      description: 'Permanently deletes the farm, its fields, its detections and their images, its sensor readings and its missions, and removes all members. Refused with `409 FARM_HAS_ACTIVE_MISSIONS` while a mission on the farm is not completed.'
       x-roles: owner, farm_manager
       x-prd: FR-FRM-01
       x-integration: I9
@@ -397,7 +397,7 @@ paths:
         '403': *id003
         '404': *id004
         '409':
-          description: A mission on the farm is still open (FARM_HAS_ACTIVE_MISSIONS).
+          description: A mission on the farm is not completed (FARM_HAS_ACTIVE_MISSIONS).
           content:
             application/json:
               schema:
@@ -565,6 +565,12 @@ paths:
         '401': *id002
         '403': *id003
         '404': *id004
+        '409':
+          description: A change that would leave the farm with no Owner is refused (LAST_OWNER).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '422': *id001
     delete:
       tags:
@@ -581,6 +587,12 @@ paths:
         '401': *id002
         '403': *id003
         '404': *id004
+        '409':
+          description: Removing the last Owner is refused (LAST_OWNER).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /farms/{farm_id}/fields:
     parameters:
     - $ref: '#/components/parameters/farm_id'

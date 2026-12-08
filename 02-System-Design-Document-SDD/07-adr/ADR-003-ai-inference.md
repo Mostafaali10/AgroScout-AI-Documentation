@@ -23,7 +23,7 @@ The PRD confirms that inference runs on the Backend (CAP-AI-01), not on the phon
 **C. On-device inference on the phone**
 - Against the PRD (CAP-AI-01, FR-SYNC-05). Rejected.
 
-## Proposed decision (recommendation)
+## The decision (accepted 2026-12-08)
 
 **Option A.**
 
@@ -31,7 +31,7 @@ The PRD confirms that inference runs on the Backend (CAP-AI-01), not on the phon
 2. **One endpoint**: an image in, `label` plus `confidence` plus `bbox` out (`contracts/I4-ai-inference.md`). bbox may be null.
 3. **The model is open**: YOLOv8 (the PRD candidate), YOLOv11, or another. The AI team compares them on **mAP** over the same validation split and decides. That decision is recorded in its own ADR after measurement. This ADR **does not choose** the model.
 4. The Backend treats `label` as an open string and `model_version` as a string. There is no disease enum in the API (OQ-4).
-5. **Hosting (v1 proposal)**: the AI Service is a module in the same container (D13). If it is split out later it becomes an internal `POST /infer` with the same contract. CPU or GPU is still TBD.
+5. **Hosting (v1 decision)**: the AI Service is a module in the same container (D13). If it is split out later it becomes an internal `POST /infer` with the same contract. CPU or GPU is still TBD.
 
 ## Consequences
 

@@ -1,6 +1,6 @@
 # Background Jobs & Task Scheduling
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Celery distributed task queue powered by Redis broker.
 

@@ -1,6 +1,6 @@
 # Model Evaluation & Validation Protocol
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Validation benchmarks, confusion matrices, and precision-recall trade-offs.
 

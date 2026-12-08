@@ -1,6 +1,6 @@
 # Power Management, Battery & Solar Charging
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 MPPT solar charge controller, LiFePO4 battery pack, and deep-sleep profiling.
 

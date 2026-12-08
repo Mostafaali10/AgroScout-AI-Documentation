@@ -1,6 +1,6 @@
 # Model Training Pipeline & Hyperparameters
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 Training environment, loss functions, learning rate schedules, and optimization.
 

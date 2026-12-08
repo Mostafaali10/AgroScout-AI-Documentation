@@ -1,6 +1,6 @@
 # GPS & RTK Localization Integration
 
-> **Module**: Technical Specifications | **Status**: Approved Baseline
+> **Module**: Technical Specifications | **Status**: Reference only (pre-SDD, see the folder README)
 
 u-blox NEO-M8N NMEA sentence parsing and sub-meter RTK positioning.
 

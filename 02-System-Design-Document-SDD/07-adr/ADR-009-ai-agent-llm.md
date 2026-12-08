@@ -38,7 +38,7 @@ The contract (I5) is fixed and does not change with this decision: the Backend s
 - The best quality and stability.
 - **Rejected** by the budget constraint (2026-12-02). If the team finds funding later, that changes with a new ADR.
 
-## Proposed decision (the recommendation)
+## The decision (accepted 2026-12-08)
 
 1. **A for the demo and the deployment, and B as a local fallback.** Both behind one interface (`AgentClient` with one method: `answer(question, context) -> reply, confidence, sources`), so switching provider is a settings change, not a code change.
 2. **RAG over the team's own library** (the plant and disease PDFs). Chunking and embeddings are in the AI track, and the vectors are in Postgres. If the library is small (thousands of chunks, not millions), computing similarity in Python is enough and does not need an extension like pgvector on the free Postgres.
