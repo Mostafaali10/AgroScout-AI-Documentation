@@ -33,8 +33,8 @@ Every file in this folder carried the line `Status: Approved Baseline`. **That l
 
 | File | What it says | What the project decided |
 | :-- | :-- | :-- |
-| `01-AI-Stack/Computer-Vision/disease-detection.md` | YOLOv11 with 38 disease categories | The model and the taxonomy are open under `OQ-04`; no architecture and no class list is chosen. `ADR-003` (accepted 2026-12-08) keeps the model open inside it |
-| `02-Flutter/local-storage.md` | Hive and Isar for the offline store | The local storage is `sqflite` (`ADR-007`, accepted 2026-12-08). `drift` and Hive are not taken |
+| `02-Computer-Vision/disease-detection.md` | YOLOv11 with 38 disease categories | The model and the taxonomy are open under `OQ-04`; no architecture and no class list is chosen. `ADR-003` (accepted 2026-12-08) keeps the model open inside it |
+| `03-Flutter/local-storage.md` | Hive and Isar for the offline store | The local storage is `sqflite` (`ADR-007`, accepted 2026-12-08). `drift` and Hive are not taken |
 
 ## What to do with it
 
