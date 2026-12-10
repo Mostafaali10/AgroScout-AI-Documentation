@@ -1,5 +1,24 @@
 # Module Technical Specifications: how this folder relates to the SDD
 
+## What you do in this file
+
+**Owner:** Mostafa · **Track:** all four tracks (documentation) · **Sprint 1**
+
+**You do:**
+- One block only: this file explains the folder, and every `.md` file in it now opens with its own brief.
+- Keep the three rules below unchanged. They are still the rule for the folder.
+- Add no second copy of the design here. The design work is written in `growly-module-specs-v1/`, and this folder is reference only.
+- Keep the conflicts table: it is the list of claims that contradict settled decisions, and each row now has a brief in the file that owns it.
+
+**Read first:**
+- `growly-module-specs-v1/README.md`: the whole file.
+- `02-System-Design-Document-SDD/00-overview/scope-and-drivers.md`.
+- `02-System-Design-Document-SDD/07-adr/ADR-003-ai-inference.md` and `ADR-007-flutter-mobile-stack.md`.
+
+**Done when:**
+- A reader knows from this file alone that every file here opens with its owner's brief, and where the design work is written.
+- No row of the conflicts table is left without a file that owns it.
+
 **Status**: reference material, not a specification. Written 2026-12-08.
 
 Every file in this folder carried the line `Status: Approved Baseline`. **That line was the folder's own claim.** No approval from the product owner, the team, or any review exists for it, and none was ever recorded. It is replaced in every file with `Reference only`, so nobody reads it as a decision.
