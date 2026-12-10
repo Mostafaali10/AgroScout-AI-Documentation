@@ -9,7 +9,7 @@
 - Split this page into two pointers: the vision half is designed in `growly-module-specs-v1/01-AI-Stack/Computer-Vision/ai-service-architecture.md`, the agent half in `growly-module-specs-v1/01-AI-Stack/RAG-System/agent-service.md`.
 - Mark the ConvNeXt-Base cloud ensemble line as a proposal that the deployment rules out: one container and no GPU in `02-System-Design-Document-SDD/06-cross-cutting/deployment.md` line 44, and a zero budget in `ADR-009`.
 - Keep the three blocks (vision, fusion, LLM agent) as the coverage checklist you tick against the ten AI pack files.
-- Send the fusion item to `sensor-fusion.md` in this folder: it is deferred under `TBD-RISK-01`.
+- Send the fusion item to `Computer-Vision/sensor-fusion.md` in this folder: it is deferred under `TBD-RISK-01`.
 
 **Read first:**
 - `growly-module-specs-v1/README.md`: "Who delivers what to whom" and "Assumptions in the old stubs that contradict settled decisions".
