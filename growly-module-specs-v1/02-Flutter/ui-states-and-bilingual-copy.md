@@ -58,7 +58,7 @@ so nine screen designs do not each invent their own spinner, message and retry.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/screen-specifications.md` is a stub. The real
+- `03-Module-Technical-Specifications/03-Flutter/screen-specifications.md` is a stub. The real
   screen decisions are the 35 in `ui-behaviour.md` line 49, and they are not optional.
 - No screen may hard-code a user-visible string (NFR-USE-02). That includes the four states.
 - The notice in the chat is not the Agent's text and not the app's text: it comes from the Backend

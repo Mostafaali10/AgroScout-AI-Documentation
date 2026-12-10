@@ -64,7 +64,7 @@ first screen a new user meets, because a user with no farm has nowhere else to g
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/map-integration.md` says Mapbox. That contradicts
+- `03-Module-Technical-Specifications/03-Flutter/map-integration.md` says Mapbox. That contradicts
   ADR-007, which chose `flutter_map` with OpenStreetMap because the product is free.
 - There is no farm polygon: a farm is a group of fields (feature catalog FEAT-02, and the
   2026-12-02 decision).

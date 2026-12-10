@@ -59,7 +59,7 @@ believable.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/model-evaluation.md` states mAP@0.5:0.95 of
+- `03-Module-Technical-Specifications/02-Computer-Vision/model-evaluation.md` states mAP@0.5:0.95 of
   88.4%, top-1 precision of 96.2% and a false-positive rate under 2.1%. No run ever produced those
   numbers. They must not appear in any document the team shares.
 - Do not present a single accuracy number as the result. The PRD asks for detection, so per-class

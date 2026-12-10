@@ -59,7 +59,7 @@ happens on a retry after a failure.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/file-storage.md` and `image-processing.md` are
+- `03-Module-Technical-Specifications/04-Backend/file-storage.md` and `image-processing.md` are
   three-line stubs. They name no key scheme and no provider.
 - Firebase Storage is not used (ADR-007 item 3). Images go to the Object Store.
 - A retry of a failed record restarts inference on the stored image; the image sent with the retry

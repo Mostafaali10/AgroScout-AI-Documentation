@@ -65,7 +65,7 @@ budget, where the vectors live, and how the library is refreshed when a document
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/knowledge-base-design.md` claims 12,000 papers
+- `03-Module-Technical-Specifications/01-RAG-System/knowledge-base-design.md` claims 12,000 papers
   in ChromaDB with BGE-M3 and hybrid BM25. No decision supports that, and the library is still
   being collected (SCRUM-7, ADR-009 line 61).
 - Do not add a vector database service. ADR-009 line 43 says similarity in Python is enough at this

@@ -70,7 +70,7 @@ designs the middle: the query, the chunks, the prompt, the citation, and the ref
 - The notice is the Backend's, not the agent's (I5 line 65). The agent returning one has it ignored.
 - `confidence` and `sources` are optional, "if supported" (I5 lines 62 and 63). Never invent one.
 - No account data reaches the prompt: no email, no name, no user id (D7 line 45, I5 line 47).
-- `03-Module-Technical-Specifications/01-AI-Stack/ai-agent-architecture.md` describes a fine-tuned
+- `03-Module-Technical-Specifications/01-RAG-System/ai-agent-architecture.md` describes a fine-tuned
   LLM; the decision is a hosted free model behind one interface (ADR-009 line 42).
 
 ## Open items, do not invent an answer

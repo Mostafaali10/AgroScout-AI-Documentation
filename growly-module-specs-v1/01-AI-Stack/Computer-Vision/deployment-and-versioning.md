@@ -62,7 +62,7 @@ versioning, rollback, and the environment variables the deployment already names
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/model-deployment.md` describes continuous
+- `03-Module-Technical-Specifications/02-Computer-Vision/model-deployment.md` describes continuous
   training and a full MLOps loop. There is no such pipeline and no budget for one.
 - Do not introduce a model registry, a feature store or a second container. Each needs an ADR and a
   free tier that covers it.

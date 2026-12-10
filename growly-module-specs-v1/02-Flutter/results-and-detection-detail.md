@@ -62,7 +62,7 @@ is a read; the app never computes a diagnosis.
 
 ## Watch out
 
-- The old stub `03-Module-Technical-Specifications/02-Flutter/screen-specifications.md` is a
+- The old stub `03-Module-Technical-Specifications/03-Flutter/screen-specifications.md` is a
   three-line placeholder. The screen decisions live in `06-cross-cutting/ui-behaviour.md`.
 - Do not compute a risk ratio or a severity from sensor readings. TBD-RISK-01 has no formula and
   no field in the API.

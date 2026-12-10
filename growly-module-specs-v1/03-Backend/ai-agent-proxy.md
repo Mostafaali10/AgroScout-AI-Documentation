@@ -53,7 +53,7 @@ keeps, what it sends, what it refuses, and how it behaves when the model is slow
 
 ## Watch out
 
-- The stub folder has no agent file at all. `03-Module-Technical-Specifications/03-Backend/`
+- The stub folder has no agent file at all. `03-Module-Technical-Specifications/04-Backend/`
   `service-design.md` invents an "AI Dispatcher" service with a queue; the SDD has neither.
   Do not design tools or autonomous actions: the SDD has a chat that reads farm context and
   answers.

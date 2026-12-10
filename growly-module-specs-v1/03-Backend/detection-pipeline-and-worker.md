@@ -57,7 +57,7 @@ the middle. It is the part most likely to leave a record stuck forever.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/background-jobs.md` is a three-line stub naming a
+- `03-Module-Technical-Specifications/04-Backend/background-jobs.md` is a three-line stub naming a
   scheduler that was never designed.
 - There is no broker and no queue service (ADR-006, `deployment.md` line 44). The worker runs in
   the same process and finds work in the database.

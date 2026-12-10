@@ -60,7 +60,7 @@ the file is generated from the code rather than edited by hand.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/backend-overview.md` and `file-storage.md` are
+- `03-Module-Technical-Specifications/04-Backend/backend-overview.md` and `file-storage.md` are
   three-line stubs; they describe no conventions at all.
 - The OpenAPI file is a contract, not a wish list. Do not add an operation to make a screen easier;
   that is a contract change with the App's agreement.

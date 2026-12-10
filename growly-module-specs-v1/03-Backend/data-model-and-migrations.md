@@ -63,7 +63,7 @@ matter.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/database-implementation.md` is a three-line stub.
+- `03-Module-Technical-Specifications/04-Backend/database-implementation.md` is a three-line stub.
   The ERD and the data dictionary are the only sources.
 - Do not add a `disclaimer` column. It was removed on 2026-12-03; the notice is the Backend
   constant `DISCLAIMER_TEXT` (ERD line 98).

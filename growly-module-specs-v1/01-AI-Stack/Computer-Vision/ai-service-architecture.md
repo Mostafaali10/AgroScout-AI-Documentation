@@ -2,7 +2,7 @@
 
 > Brief for the Computer Vision track. Written 2026-12-10 against commit `7c04ae1`. Owner: Mostafa, with Omnia.
 > This file is a design, not a summary. Design starts from the contracts, not from
-> `03-Module-Technical-Specifications/01-AI-Stack/`, which is pre-SDD reference material.
+> `03-Module-Technical-Specifications/02-Computer-Vision/`, which is pre-SDD reference material.
 
 ## What this file is for
 
@@ -65,10 +65,10 @@ replaced behind it without either side changing.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/ai-system-overview.md` describes a dual-tier
+- `03-Module-Technical-Specifications/ai-system-overview.md` describes a dual-tier
   vision pipeline with ConvNeXt-Base ensembles on cloud GPUs. There is no GPU in the deployment
   shape and the budget is zero. Do not carry that over.
-- `03-Module-Technical-Specifications/01-AI-Stack/inference-pipeline.md` and `model-deployment.md`
+- `03-Module-Technical-Specifications/02-Computer-Vision/inference-pipeline.md` and `model-deployment.md`
   talk about Triton and MLOps tooling. ADR-003 puts one model in one container behind one contract.
 - Do not describe the Agent here. I5 and ADR-009 own it, and it is a separate file.
 

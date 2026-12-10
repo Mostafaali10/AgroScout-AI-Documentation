@@ -62,7 +62,7 @@ that path end to end inside the app.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/camera-integration.md` describes frame capture
+- `03-Module-Technical-Specifications/03-Flutter/camera-integration.md` describes frame capture
   and a camera feed. There is no live stream: the camera takes a photo and the result comes back
   (ADR-008, FEAT-03).
 - The drone `source` value exists in I1 but the drone path is TBD (OQ-02, I7). Send `phone` only.

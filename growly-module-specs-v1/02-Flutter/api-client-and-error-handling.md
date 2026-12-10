@@ -62,7 +62,7 @@ screen depends on it, so it is written once and used everywhere.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/api-integration.md` is a three-line stub. It names
+- `03-Module-Technical-Specifications/03-Flutter/api-integration.md` is a three-line stub. It names
   no client library and no policy.
 - The Backend returns codes, never sentences (I9 rule 3). The app owns the text, in two languages.
 - Do not retry `403`, `409`, `413`, `415` or `422`. `errors.md` line 31 says so for each of them.

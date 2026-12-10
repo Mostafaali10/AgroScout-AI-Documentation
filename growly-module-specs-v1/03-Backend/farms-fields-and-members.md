@@ -62,7 +62,7 @@ farms, and the membership rules that decide who may do what.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/database-implementation.md` and `file-storage.md`
+- `03-Module-Technical-Specifications/04-Backend/database-implementation.md` and `file-storage.md`
   say nothing about this domain; the requirements are the source.
 - There is no invitation, no acceptance step and no join code anywhere in the product
   (2026-12-02 decision). A member is added directly by email.

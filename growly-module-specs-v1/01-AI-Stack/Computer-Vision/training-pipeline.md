@@ -59,9 +59,9 @@ have and produce a versioned artifact the Backend can serve.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/model-training.md` is a 13-line stub naming a
+- `03-Module-Technical-Specifications/02-Computer-Vision/model-training.md` is a 13-line stub naming a
   training setup that was never run. It is a topic, not a design.
-- `03-Module-Technical-Specifications/01-AI-Stack/model-deployment.md` describes continuous
+- `03-Module-Technical-Specifications/02-Computer-Vision/model-deployment.md` describes continuous
   training and MLOps. v1 has one container and a hand-made artifact; anything more needs an ADR.
 - Do not invent a dataset size, an epoch count or an accuracy target. Those come from
   `dataset-and-taxonomy.md` and from the owner.

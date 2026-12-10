@@ -63,7 +63,7 @@ guarantees on each field, what the Backend may assume, and what it must do when 
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/ai-integration.md` describes a Triton client.
+- `03-Module-Technical-Specifications/04-Backend/ai-integration.md` describes a Triton client.
   That is not the decision: ADR-003 puts the model in the same container behind this contract.
 - Do not add fields to the response for the UI's convenience. The App reads `disease_label`,
   `confidence` and the disclaimer through I2, not through I4.

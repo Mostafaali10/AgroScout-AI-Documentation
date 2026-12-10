@@ -62,7 +62,7 @@ Agro"). Both have rules about what the app does and does not own.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/screen-specifications.md` says nothing useful
+- `03-Module-Technical-Specifications/03-Flutter/screen-specifications.md` says nothing useful
   here. The screen decisions are in `06-cross-cutting/ui-behaviour.md` line 49.
 - The Agent does not own the notice. `DISCLAIMER_TEXT` is a Backend constant in `ar` and `en`
   (I5 line 51), and an Agent that returns its own notice has it ignored.

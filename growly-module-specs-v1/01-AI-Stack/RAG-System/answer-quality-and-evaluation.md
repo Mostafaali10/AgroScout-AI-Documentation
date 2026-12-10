@@ -64,10 +64,10 @@ retrieval is scored apart from the model, and the pass bar for v1.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/model-evaluation.md` carries invented numbers
+- `03-Module-Technical-Specifications/02-Computer-Vision/model-evaluation.md` carries invented numbers
   (mAP@0.5:0.95 88.4%, top-1 96.2%, false positives under 2.1%). No measurement exists behind them.
   Do not carry that style into an answer-quality claim.
-- `03-Module-Technical-Specifications/01-AI-Stack/explainable-ai.md` assumes a certified agronomist
+- `03-Module-Technical-Specifications/02-Computer-Vision/explainable-ai.md` assumes a certified agronomist
   reviews outputs. There is no agronomist on the team, so say what the review actually is.
 - A provider outage is `AGENT_UNAVAILABLE` (I5 line 90), not a wrong answer. Keep it out of the
   quality score.

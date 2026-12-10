@@ -58,10 +58,10 @@ boundaries between them, where the worker lives, and what runs at startup.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/03-Backend/backend-overview.md` is a three-line stub, and
+- `03-Module-Technical-Specifications/04-Backend/backend-overview.md` is a three-line stub, and
   `service-design.md` splits the system into a core API, an MQTT ingestion daemon and an AI
   dispatcher. None of those exist: ADR-001 is a modular monolith in one container.
-- `03-Module-Technical-Specifications/03-Backend/iot-ingestion.md` describes an MQTT consumer.
+- `03-Module-Technical-Specifications/04-Backend/iot-ingestion.md` describes an MQTT consumer.
   ADR-006 settled periodic HTTP REST POST with no broker.
 - Supabase as managed Postgres and Storage is still undecided (ADR-001). Do not build on it, and
   do not rule it out in this file.

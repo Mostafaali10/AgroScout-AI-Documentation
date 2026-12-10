@@ -67,10 +67,10 @@ because every other track depends on the answer through the `label` field.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/disease-detection.md` states YOLOv11 with 38
+- `03-Module-Technical-Specifications/02-Computer-Vision/disease-detection.md` states YOLOv11 with 38
   disease categories. That is a pre-SDD proposal, it contradicts OQ-04, and the count of 38 is not
   supported anywhere in the PRD. Start from the crops and diseases the PRD actually names.
-- `03-Module-Technical-Specifications/01-AI-Stack/dataset-specification.md` is a two-line stub, a
+- `03-Module-Technical-Specifications/02-Computer-Vision/dataset-specification.md` is a two-line stub, a
   topic list rather than a source. Do not copy accuracy figures from anywhere.
 
 ## Open items, do not invent an answer

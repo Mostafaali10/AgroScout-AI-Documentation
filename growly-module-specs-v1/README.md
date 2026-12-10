@@ -119,16 +119,16 @@ Read this before opening `03-Module-Technical-Specifications/`, or the same mist
 
 | Old stub | It says | What is settled |
 | :-- | :-- | :-- |
-| `01-AI-Stack/disease-detection.md` | YOLOv11, 38 disease categories | The model and the taxonomy are open (OQ-04); ADR-003 keeps the model open inside a fixed contract |
-| `01-AI-Stack/model-evaluation.md` | mAP@0.5:0.95 88.4%, top-1 96.2%, false positives under 2.1% | No measurement exists. No accuracy target is agreed anywhere in the PRD |
-| `01-AI-Stack/ai-system-overview.md` | ConvNeXt-Base ensembles on cloud GPU | No GPU is in the deployment shape (`06-cross-cutting/deployment.md` line 44) and the budget is zero (ADR-009) |
-| `01-AI-Stack/knowledge-base-design.md` | 12,000 curated papers, BGE-M3, ChromaDB, hybrid BM25 | ADR-009 puts the chunks in Postgres with CPU embeddings and needs no vector service; the library is still being collected (SCRUM-7) |
-| `01-AI-Stack/explainable-ai.md` | Grad-CAM reviewed by a certified agronomist | No agronomist reviews outputs and no requirement asks for Grad-CAM |
-| `02-Flutter/local-storage.md` | Hive and Isar | `sqflite` (ADR-007, accepted 2026-12-08) |
-| `02-Flutter/map-integration.md` | Mapbox | `flutter_map` with OpenStreetMap (ADR-007) |
-| `03-Backend/iot-ingestion.md`, `03-Backend/service-design.md` | MQTT consumer, ingestion daemon | Periodic HTTP REST POST, no broker (ADR-006) |
-| `03-Backend/ai-integration.md` | Triton inference client | The AI Service is a module in the same container behind I4 (ADR-003) |
-| `04-Embedded-System/*` | Scouting rover, Raspberry Pi CM4, GPS/RTK | Out of scope this round |
+| `02-Computer-Vision/disease-detection.md` | YOLOv11, 38 disease categories | The model and the taxonomy are open (OQ-04); ADR-003 keeps the model open inside a fixed contract |
+| `02-Computer-Vision/model-evaluation.md` | mAP@0.5:0.95 88.4%, top-1 96.2%, false positives under 2.1% | No measurement exists. No accuracy target is agreed anywhere in the PRD |
+| `ai-system-overview.md` | ConvNeXt-Base ensembles on cloud GPU | No GPU is in the deployment shape (`06-cross-cutting/deployment.md` line 44) and the budget is zero (ADR-009) |
+| `01-RAG-System/knowledge-base-design.md` | 12,000 curated papers, BGE-M3, ChromaDB, hybrid BM25 | ADR-009 puts the chunks in Postgres with CPU embeddings and needs no vector service; the library is still being collected (SCRUM-7) |
+| `02-Computer-Vision/explainable-ai.md` | Grad-CAM reviewed by a certified agronomist | No agronomist reviews outputs and no requirement asks for Grad-CAM |
+| `03-Flutter/local-storage.md` | Hive and Isar | `sqflite` (ADR-007, accepted 2026-12-08) |
+| `03-Flutter/map-integration.md` | Mapbox | `flutter_map` with OpenStreetMap (ADR-007) |
+| `04-Backend/iot-ingestion.md`, `04-Backend/service-design.md` | MQTT consumer, ingestion daemon | Periodic HTTP REST POST, no broker (ADR-006) |
+| `04-Backend/ai-integration.md` | Triton inference client | The AI Service is a module in the same container behind I4 (ADR-003) |
+| `05-Embedded-System/*` | Scouting rover, Raspberry Pi CM4, GPS/RTK | Out of scope this round |
 
 ## How a file counts as done
 

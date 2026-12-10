@@ -66,7 +66,7 @@ stays free.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/01-AI-Stack/ai-agent-architecture.md` and
+- `03-Module-Technical-Specifications/01-RAG-System/ai-agent-architecture.md` and
   `knowledge-base-design.md` are three-line stubs naming a fine-tuned LLM and a vector store, with
   no decision behind either.
 - The Agent does not write the advisory notice. It is the Backend constant `DISCLAIMER_TEXT` in

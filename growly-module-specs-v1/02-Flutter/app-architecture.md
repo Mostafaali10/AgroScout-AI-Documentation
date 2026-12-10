@@ -2,7 +2,7 @@
 
 > Brief for the Flutter track. Written 2026-12-10 against commit `7c04ae1`. Owner: Mahmoud.
 > Design starts from the SDD contracts, not from
-> `03-Module-Technical-Specifications/02-Flutter/`, which is pre-SDD reference material.
+> `03-Module-Technical-Specifications/03-Flutter/`, which is pre-SDD reference material.
 
 ## What this file is for
 
@@ -63,9 +63,9 @@ the local database lives, how state is held, and what each layer may call.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/local-storage.md` says Hive and Isar. The decision
+- `03-Module-Technical-Specifications/03-Flutter/local-storage.md` says Hive and Isar. The decision
   is `sqflite` (ADR-007, accepted 2026-12-08). Do not design around Hive.
-- `03-Module-Technical-Specifications/02-Flutter/state-management.md` and `project-structure.md` are
+- `03-Module-Technical-Specifications/03-Flutter/state-management.md` and `project-structure.md` are
   three-line stubs. They name BLoC, which matches Sprint 0, but they contain no design.
 - Firebase is a fallback for auth and push only. Firebase Storage is not used (ADR-007 item 3).
 

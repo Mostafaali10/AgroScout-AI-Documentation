@@ -61,7 +61,7 @@ while the user is offline in a field. Eight requirements, one design.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/local-storage.md` suggests storing tokens in a
+- `03-Module-Technical-Specifications/03-Flutter/local-storage.md` suggests storing tokens in a
   secure store but also proposes Hive for the rest. Hive is out (ADR-007). Say which store holds
   tokens and which holds data, and keep them apart.
 - Firebase auth is a fallback only (ADR-007 item 3). Do not design the primary flow around it.

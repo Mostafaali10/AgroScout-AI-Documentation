@@ -62,7 +62,7 @@ every other module calls first, so it is designed before farms, detections or re
 - The PRD's roles are marked Proposed in `auth-and-roles.md` line 74. Check with the owner before
   treating them as final, and do not hard-code a role list that may change.
 - Email verification is not a gate on any operation (I9 line 11). Do not make it one.
-- The old stub `03-Module-Technical-Specifications/03-Backend/authentication.md` is a three-line
+- The old stub `03-Module-Technical-Specifications/04-Backend/authentication.md` is a three-line
   placeholder; it names RBAC but no model.
 
 ## Open items, do not invent an answer

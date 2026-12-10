@@ -63,7 +63,7 @@ duplicated when the network comes back.
 
 ## Watch out
 
-- `03-Module-Technical-Specifications/02-Flutter/offline-sync.md` is a three-line stub naming a
+- `03-Module-Technical-Specifications/03-Flutter/offline-sync.md` is a three-line stub naming a
   sync protocol that was never designed. D5 and D8 are the design.
 - Hive and Isar are out (ADR-007). Do not carry the stub's storage choice over.
 - The server has only three statuses. `pending_upload` and `uploading` are the app's own, and

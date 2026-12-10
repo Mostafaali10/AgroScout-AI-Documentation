@@ -58,7 +58,7 @@ produces, and the honest answer when there is nothing to report.
 
 ## Watch out
 
-- The stub folder has no report file. `03-Module-Technical-Specifications/03-Backend/`
+- The stub folder has no report file. `03-Module-Technical-Specifications/04-Backend/`
   `service-design.md` lists "report generation" under the Core API in one line and says nothing
   about contents. Do not carry over a scheduled email delivery or a dozen report types: no
   endpoint, table or requirement supports them.
